@@ -1,0 +1,19 @@
+{
+ "seed": 7,
+ "params": {
+  "mass": 4,
+  "u": 0,
+  "a": 2,
+  "t_accel": 6,
+  "a_brake": 2,
+  "force": 8,
+  "v_final": 12,
+  "s_accel": 36.0,
+  "friction": 8,
+  "t_brake": 6.0,
+  "s_brake": 36.0,
+  "s_total": 72.0,
+  "t_total": 12.0,
+  "momentum": 48
+ }
+}

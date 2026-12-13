@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemistry Lab — SciencePrep</title>
+<style>
+  @font-face{font-family:'Outfit';src:url('../fonts/Outfit-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:'Outfit';src:url('../fonts/Outfit-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+  @font-face{font-family:'Bricolage Grotesque';src:url('../fonts/BricolageGrotesque-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+  :root{
+    --paper:#F7F3EC; --card:#FFFDF8; --ink:#26302B; --ink-soft:#5A675F;
+    --green-deep:#123B2A; --green:#147A4A; --green-soft:#E3F0E7; --amber:#F59E0B; --amber-dark:#B45309;
+    --line:#E4DCC8; --line-strong:#CFC4A6; --red:#B91C1C; --red-bg:#FDECEC; --red-line:#F3B4B4;
+    --radius:18px; --shadow:0 10px 28px rgba(18,59,42,.10),0 2px 6px rgba(18,59,42,.06);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.5;
+    background-image:radial-gradient(rgba(20,122,74,.07) 1px,transparent 1.4px);background-size:22px 22px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--green-deep);color:#fff;padding:.7rem 1rem;z-index:50;border-radius:0 0 10px 0}
+  .skip:focus{left:0}
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+
+  /* ---------- Header ---------- */
+  .topbar{background:var(--green-deep);color:#F7F3EC;padding:1.1rem clamp(1rem,3vw,2rem) 1.25rem;position:relative;overflow:hidden}
+  .topbar::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.28),transparent 65%);pointer-events:none}
+  .topbar-inner{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:.7rem 1.4rem;align-items:center;position:relative;z-index:1}
+  .back-link{color:#F7F3EC;text-decoration:none;font-weight:700;font-size:.92rem;border:1.5px solid rgba(247,243,236,.45);border-radius:999px;padding:.45rem .95rem;min-height:44px;display:inline-flex;align-items:center;gap:.4rem;transition:background .15s,border-color .15s}
+  .back-link:hover{background:rgba(247,243,236,.12);border-color:var(--amber)}
+  .topbar h1{font-family:'Bricolage Grotesque','Outfit',system-ui,sans-serif;font-size:clamp(1.7rem,3.4vw,2.3rem);margin:0;line-height:1.1;letter-spacing:.01em}
+  .topbar h1 .flask{display:inline-block;vertical-align:-4px;margin-right:.45rem}
+  .subtitle{margin:.25rem 0 0;color:#CFE3D6;font-size:clamp(.92rem,1.6vw,1.05rem);max-width:640px}
+  .top-scores{margin-left:auto;display:flex;gap:.6rem;flex-wrap:wrap}
+  .score-pill{background:rgba(247,243,236,.10);border:1px solid rgba(247,243,236,.30);border-radius:14px;padding:.45rem .9rem;text-align:center;min-width:92px}
+  .score-pill .num{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:1.35rem;line-height:1;color:#FFD88A;display:block}
+  .score-pill .lab{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:#CFE3D6}
+
+  /* ---------- Layout ---------- */
+  .layout{max-width:1280px;margin:0 auto;padding:1.1rem clamp(.8rem,2.5vw,1.6rem) 1.6rem;display:grid;grid-template-columns:284px minmax(0,1fr) 324px;gap:1.1rem;align-items:start}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem 1.05rem 1.1rem}
+  .panel h2{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:1.12rem;margin:0 0 .15rem;color:var(--green-deep)}
+  .panel .hint{margin:.1rem 0 .8rem;color:var(--ink-soft);font-size:.86rem}
+  .aside-col{display:flex;flex-direction:column;gap:1.1rem}
+
+  /* ---------- Shelf ---------- */
+  .shelf{display:flex;flex-direction:column;gap:.5rem}
+  .reagent{display:flex;align-items:center;gap:.65rem;text-align:left;width:100%;min-height:48px;background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:.5rem .7rem;color:var(--ink);transition:border-color .15s,transform .12s,box-shadow .15s}
+  .reagent:hover{border-color:var(--green);transform:translateY(-1px);box-shadow:0 4px 12px rgba(18,59,42,.10)}
+  .reagent:active{transform:translateY(0)}
+  .reagent .dot{width:20px;height:20px;border-radius:50%;flex:0 0 20px;border:2px solid rgba(38,48,43,.22)}
+  .reagent .rname{font-weight:700;font-size:.92rem;line-height:1.2;display:block}
+  .reagent .rformula{font-size:.76rem;color:var(--ink-soft);display:block}
+  .reagent .in-tag{margin-left:auto;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:var(--green);color:#fff;border-radius:999px;padding:.18rem .5rem;flex:none}
+  .reagent[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+  .reagent[aria-pressed="true"] .in-tag{display:inline-block}
+  .reagent .in-tag{display:none}
+  .shelf-note{font-size:.8rem;color:var(--ink-soft);margin:.7rem 0 0;border-top:1px dashed var(--line);padding-top:.6rem}
+
+  /* ---------- Stage / beaker ---------- */
+  .stage-panel{padding-bottom:1.2rem}
+  .stage-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1rem}
+  .mix-status{margin-left:auto;font-size:.8rem;font-weight:700;color:var(--green-deep);background:var(--green-soft);border:1px solid #BFD9C8;border-radius:999px;padding:.25rem .75rem}
+  .beaker-scene{position:relative;margin:.4rem auto 0;max-width:520px;background:linear-gradient(180deg,#FDFBF4 0%,#F3EFE0 78%,#E9E0C8 78.2%,#DCCFAE 100%);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem 1rem 1.1rem;display:flex;justify-content:center;align-items:flex-end;gap:1.2rem;min-height:380px;overflow:hidden}
+  .beaker-wrap{position:relative;width:250px;height:300px;flex:none}
+  .beaker{position:absolute;inset:0;border:4px solid rgba(38,48,43,.55);border-top:none;border-radius:6px 6px 22px 22px;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.06) 30%,rgba(255,255,255,.04) 70%,rgba(38,48,43,.05));overflow:hidden}
+  .beaker::before{content:"";position:absolute;top:-2px;left:-9px;right:-9px;height:10px;border-top:4px solid rgba(38,48,43,.55);border-radius:4px;background:transparent}
+  .liquid{position:absolute;left:0;right:0;bottom:0;height:0;background:#CFE8DC;transition:background-color .7s ease,height .7s ease}
+  .liquid::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:rgba(255,255,255,.55);border-radius:50%}
+  .precipitate{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .9s ease;background:repeating-linear-gradient(180deg,rgba(255,255,255,.16) 0 3px,transparent 3px 7px)}
+  #bubblesCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .beaker.shake{animation:shake .45s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-.6deg)}40%{transform:translateX(7px) rotate(.6deg)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+  .graduations{position:absolute;right:10px;top:52px;bottom:34px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+  .graduations span{display:block;width:16px;height:2px;background:rgba(38,48,43,.35)}
+  .graduations span:nth-child(odd){width:24px}
+  .gas-cloud{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:190px;height:86px;pointer-events:none;opacity:0;transition:opacity .6s}
+  .gas-cloud.on{opacity:1}
+  .gas-cloud i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(214,214,120,.85),rgba(214,214,120,0) 70%);animation:cloudpuff 2.6s ease-in-out infinite}
+  .gas-cloud i:nth-child(1){width:90px;height:60px;left:8px;top:14px}
+  .gas-cloud i:nth-child(2){width:110px;height:72px;left:55px;top:2px;animation-delay:.7s}
+  .gas-cloud i:nth-child(3){width:80px;height:54px;left:100px;top:20px;animation-delay:1.3s}
+  @keyframes cloudpuff{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.18) translateY(-5px);opacity:1}}
+  .empty-hint{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);color:var(--ink-soft);font-size:.86rem;font-weight:700;background:rgba(255,253,248,.85);border:1.5px dashed var(--line-strong);border-radius:12px;padding:.5rem .8rem;text-align:center;width:82%;pointer-events:none}
+
+  /* metal visuals */
+  .metal{position:absolute;inset:0;pointer-events:none}
+  .nail{position:absolute;right:52px;bottom:8px;width:13px;height:128px;background:linear-gradient(90deg,#8B949E,#C3CAD2 45%,#79828C);border-radius:5px 5px 0 0}
+  .nail::before{content:"";position:absolute;top:-9px;left:-6px;width:25px;height:10px;border-radius:5px;background:#9AA3AD}
+  .nail::after{content:"";position:absolute;bottom:-13px;left:1px;border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-top:14px solid #79828C}
+  .nail.coated{background:linear-gradient(90deg,#8A4B21,#C47B3D 45%,#7C431D)}
+  .nail.coated::after{border-top-color:#7C431D}
+  .zinc-chips{position:absolute;left:26px;bottom:6px;display:flex;gap:5px;align-items:flex-end}
+  .zinc-chips i{display:block;width:26px;height:15px;background:linear-gradient(160deg,#C9D1D9,#8B949E);clip-path:polygon(12% 30%,55% 0,100% 35%,88% 100%,15% 92%)}
+  .zinc-chips i:nth-child(2){height:20px;width:22px}
+  .zinc-chips i:nth-child(3){height:12px}
+  .zinc-chips.dissolving i{height:8px;width:17px;opacity:.75}
+  .zinc-chips.dissolving i:nth-child(2){height:10px}
+  .wire{position:absolute;left:44px;bottom:16px;width:74px;height:52px;border:5px solid #B87333;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(146,84,32,.5)}
+  .wire::after{content:"";position:absolute;left:-16px;top:20px;width:22px;height:5px;background:#B87333;border-radius:3px}
+
+  /* thermometer */
+  .thermo-wrap{display:flex;flex-direction:column;align-items:center;gap:.3rem;flex:none;padding-bottom:.2rem}
+  .thermo{width:16px;height:196px;background:var(--card);border:2.5px solid rgba(38,48,43,.5);border-radius:10px 10px 10px 10px;position:relative;overflow:visible}
+  .thermo .tube-fill{position:absolute;left:3px;right:3px;bottom:3px;height:38%;background:linear-gradient(180deg,#F87171,#DC2626);border-radius:6px;transition:height .8s ease}
+  .thermo .bulb{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:#DC2626;border:2.5px solid rgba(38,48,43,.5)}
+  .thermo-ticks{position:absolute;right:-13px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-between}
+  .thermo-ticks span{display:block;width:7px;height:2px;background:rgba(38,48,43,.45)}
+  .temp-readout{margin-top:1.15rem;text-align:center;background:var(--card);border:1.5px solid var(--line-strong);border-radius:12px;padding:.3rem .6rem;min-width:96px}
+  .temp-readout .tval{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:1.35rem;color:var(--green-deep);line-height:1.1;display:block}
+  .temp-readout .tlab{font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);font-weight:700}
+
+  /* chips + actions */
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;min-height:40px;margin:.95rem auto 0;max-width:620px}
+  .chips-label{font-size:.8rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+  .chip{display:inline-flex;align-items:center;gap:.45rem;background:var(--green-deep);color:#F7F3EC;border:none;border-radius:999px;padding:.42rem .5rem .42rem .8rem;font-weight:700;font-size:.86rem;min-height:40px;transition:background .15s}
+  .chip:hover{background:#1D5C3D}
+  .chip .x{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(247,243,236,.22);font-size:.85rem;line-height:1}
+  .chip .cdot{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);flex:none}
+  .no-chips{font-size:.88rem;color:var(--ink-soft);font-style:italic}
+  .actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:.9rem}
+  .btn-react{background:var(--green);color:#fff;border:none;border-radius:999px;font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:1.12rem;padding:.8rem 2.1rem;min-height:52px;box-shadow:0 6px 16px rgba(20,122,74,.35);transition:transform .12s,background .15s,box-shadow .15s}
+  .btn-react:hover{background:#0F6B3E;transform:translateY(-1px)}
+  .btn-react:active{transform:translateY(0) scale(.98)}
+  .btn-ghost{background:var(--card);color:var(--green-deep);border:1.5px solid var(--line-strong);border-radius:999px;font-weight:700;font-size:.92rem;padding:.7rem 1.3rem;min-height:48px;transition:border-color .15s,background .15s}
+  .btn-ghost:hover{border-color:var(--green);background:var(--green-soft)}
+  .btn-ghost.armed{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+  .feedback{min-height:2.9em;margin:.85rem auto 0;max-width:640px;text-align:center;font-weight:700;color:var(--green-deep);background:var(--green-soft);border:1px solid #BFD9C8;border-radius:13px;padding:.55rem 1rem;font-size:.95rem}
+  .feedback.warn{background:var(--red-bg);border-color:var(--red-line);color:var(--red)}
+
+  /* safety + result + gas test */
+  .safety{display:none;margin:1rem auto 0;max-width:640px;background:var(--red-bg);border:2px solid var(--red);border-radius:14px;padding:.85rem 1rem;gap:.8rem;align-items:flex-start}
+  .safety.show{display:flex}
+  .safety h3{margin:0;color:var(--red);font-size:1.02rem;font-family:'Bricolage Grotesque','Outfit',sans-serif}
+  .safety p{margin:.25rem 0 0;color:#7F1D1D;font-size:.9rem}
+  .result{display:none;margin:1rem auto 0;max-width:640px;background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--green);border-radius:14px;padding:.9rem 1.05rem;box-shadow:0 4px 14px rgba(18,59,42,.07)}
+  .result.show{display:block}
+  .result h3{margin:0 0 .3rem;font-family:'Bricolage Grotesque','Outfit',sans-serif;color:var(--green-deep);font-size:1.08rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .result .obs{margin:0;font-size:.96rem}
+  .result .eq{margin:.55rem 0 0;background:var(--paper);border:1px dashed var(--line-strong);border-radius:10px;padding:.5rem .75rem;font-weight:700;color:var(--green-deep);font-size:.93rem}
+  .result .expl{margin:.55rem 0 0;color:var(--ink-soft);font-size:.9rem}
+  .quest-badge{display:none;background:var(--amber);color:#3B2A00;font-size:.72rem;font-weight:800;border-radius:999px;padding:.2rem .6rem;letter-spacing:.03em}
+  .quest-badge.show{display:inline-block;animation:badgepop .45s ease}
+  @keyframes badgepop{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .gas-panel{display:none;margin:1rem auto 0;max-width:640px;background:#FFFBEB;border:1.5px solid #F5D67A;border-radius:14px;padding:.9rem 1.05rem}
+  .gas-panel.show{display:block}
+  .gas-panel h3{margin:0 0 .2rem;font-family:'Bricolage Grotesque','Outfit',sans-serif;color:#92400E;font-size:1rem}
+  .gas-panel p{margin:.1rem 0 .65rem;font-size:.88rem;color:#78350F}
+  .gas-btns{display:flex;flex-wrap:wrap;gap:.55rem}
+  .btn-gas{background:var(--card);border:1.5px solid var(--amber-dark);color:#92400E;border-radius:999px;font-weight:700;padding:.6rem 1.1rem;min-height:46px;transition:background .15s}
+  .btn-gas:hover{background:#FDE68A}
+
+  /* ---------- Quests ---------- */
+  .score-row{display:flex;gap:.6rem;margin-bottom:.9rem}
+  .score-box{flex:1;background:var(--green-deep);color:#F7F3EC;border-radius:14px;padding:.55rem .4rem;text-align:center}
+  .score-box .num{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:1.5rem;line-height:1.1;color:#FFD88A;display:block}
+  .score-box .lab{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:#CFE3D6;font-weight:700}
+  .score-box.amber-box{background:var(--amber)}
+  .score-box.amber-box .num{color:#3B2A00}
+  .score-box.amber-box .lab{color:#6B4E00}
+  .quest-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+  .quest{display:flex;gap:.65rem;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:.6rem .7rem}
+  .quest .tick{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;background:var(--paper);margin-top:.1rem}
+  .quest .tick svg{width:15px;height:15px}
+  .quest .tick path{stroke:transparent;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .quest .qtitle{font-weight:700;font-size:.92rem;line-height:1.25;display:block}
+  .quest .qhint{font-size:.79rem;color:var(--ink-soft);display:block}
+  .quest .qpts{margin-left:auto;font-size:.72rem;font-weight:800;color:var(--amber-dark);background:#FEF3C7;border-radius:999px;padding:.15rem .5rem;flex:none}
+  .quest.done{border-color:var(--green);background:var(--green-soft)}
+  .quest.done .tick{background:var(--green);border-color:var(--green);animation:tickpop .5s ease}
+  .quest.done .tick path{stroke:#fff;stroke-dasharray:20;stroke-dashoffset:20;animation:drawcheck .45s .08s ease forwards}
+  .quest.done .qtitle{color:var(--green-deep)}
+  @keyframes tickpop{0%{transform:scale(.5)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+  @keyframes drawcheck{to{stroke-dashoffset:0}}
+  .reset-row{margin-top:.85rem}
+  .btn-reset{width:100%;background:var(--card);color:var(--red);border:1.5px solid var(--red-line);border-radius:12px;font-weight:700;padding:.65rem 1rem;min-height:48px;transition:background .15s,border-color .15s}
+  .btn-reset:hover{background:var(--red-bg)}
+  .btn-reset.armed{background:var(--red);color:#fff;border-color:var(--red)}
+
+  /* ---------- Notebook ---------- */
+  .notebook-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55rem;max-height:300px;overflow:auto}
+  .notebook-list li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:.55rem .7rem;font-size:.84rem}
+  .notebook-list .ntime{font-size:.68rem;font-weight:800;color:var(--amber-dark);text-transform:uppercase;letter-spacing:.05em;display:block}
+  .notebook-list .ncombo{font-weight:700;color:var(--green-deep)}
+  .notebook-list .neq{display:block;color:var(--ink-soft);font-size:.8rem;margin-top:.15rem}
+  .notebook-empty{color:var(--ink-soft);font-size:.88rem;font-style:italic;margin:0}
+  .clear-notebook{margin-top:.7rem}
+
+
+  /* ---------- v2 stations: tabs + shared progress ---------- */
+  html,body{overflow-x:clip}
+  #main{max-width:1280px;margin:0 auto;padding:1.1rem clamp(.8rem,2.5vw,1.6rem) 1.6rem}
+  #stationBench{padding:0}
+  .tabbar{background:var(--card);border-bottom:1.5px solid var(--line);position:sticky;top:0;z-index:20}
+  .tabbar-inner{max-width:1280px;margin:0 auto;padding:.65rem clamp(.8rem,2.5vw,1.6rem);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .station-tab{background:var(--card);color:var(--green-deep);border:1.5px solid var(--line-strong);border-radius:999px;font-weight:700;font-size:.92rem;padding:.55rem 1.05rem;min-height:44px;transition:border-color .15s,background .15s}
+  .station-tab:hover{border-color:var(--green);background:var(--green-soft)}
+  .station-tab[aria-selected="true"]{background:var(--green-deep);color:#F7F3EC;border-color:var(--green-deep)}
+  #stationBench[hidden]{display:none}
+  .shared-progress{margin:0 0 0 auto;font-size:.86rem;font-weight:700;color:var(--green-deep);background:var(--green-soft);border:1px solid #BFD9C8;border-radius:999px;padding:.3rem .8rem}
+  .station{margin-top:0}
+  .station > h2,.station-head{margin-top:0}
+  .station-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.1rem;align-items:start}
+  .rates-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .quest-list{max-height:560px;overflow:auto;padding-right:.25rem}
+  .btn-mini{min-height:44px;padding:.5rem 1rem;font-size:.9rem}
+  .btn-mini[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+  .mini-safety{background:#FFFBEB;border:1.5px solid #F5D67A;border-radius:12px;padding:.6rem .85rem;font-size:.88rem;color:#78350F;margin:.8rem 0 0}
+  .mini-safety strong{color:#92400E}
+  .readout{background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:.7rem .9rem;font-size:.93rem}
+  .readout .eq-line{font-weight:700;color:var(--green-deep);background:var(--paper);border:1px dashed var(--line-strong);border-radius:9px;padding:.4rem .65rem;margin:.45rem 0 0;overflow-wrap:anywhere}
+  .ctl-row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:.6rem 0}
+  .ctl-row label{font-weight:700;font-size:.9rem;color:var(--green-deep)}
+  select.control{font-family:inherit;font-size:.95rem;font-weight:600;color:var(--ink);background:var(--card);border:1.5px solid var(--line-strong);border-radius:10px;padding:.55rem .7rem;min-height:44px}
+  .chart-canvas{width:100%;height:auto;display:block;background:var(--card);border:1.5px solid var(--line);border-radius:13px}
+  .data-caption{font-size:.82rem;color:var(--ink-soft);margin:.45rem 0 0}
+  .data-table{border-collapse:collapse;font-size:.85rem;margin-top:.5rem}
+  .data-table th,.data-table td{border:1px solid var(--line);padding:.25rem .55rem;text-align:center;background:var(--card)}
+  .data-table th{background:var(--green-soft);color:var(--green-deep)}
+
+  /* ---------- Periodic table ---------- */
+  .pt-scroll{overflow-x:auto;padding-bottom:.3rem}
+  .pt-grid{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));gap:4px;min-width:790px}
+  .pt-tile{min-height:54px;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--card);color:var(--ink);padding:.18rem .1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:border-color .15s,transform .12s}
+  .pt-tile:hover{border-color:var(--green);transform:translateY(-1px)}
+  .pt-tile .tz{font-size:.62rem;font-weight:700;color:var(--ink-soft);align-self:flex-start;margin-left:.2rem}
+  .pt-tile .tsym{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:1.05rem;font-weight:700;color:var(--green-deep)}
+  .pt-tile .tname{font-size:.55rem;color:var(--ink-soft);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pt-tile[aria-pressed="true"]{border:2.5px solid var(--amber-dark);outline:2px solid #FDE68A;outline-offset:1px}
+  .pt-tile.cat-alkali{background:#FDECEC}.pt-tile.cat-alkaline{background:#FEF3C7}.pt-tile.cat-halogen{background:#E3F0E7}
+  .pt-tile.cat-noble{background:#E8EDF2}.pt-tile.cat-transition{background:#F3E8D8}.pt-tile.cat-metal{background:#EDF2F7}
+  .pt-tile.cat-nonmetal{background:#FFFDF4}.pt-tile.cat-metalloid{background:#E6F4EA}
+  .pt-legend{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.78rem;color:var(--ink-soft);margin:.45rem 0 0}
+  .pt-legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--line-strong);border-radius:3px;margin-right:.3rem;vertical-align:-1px}
+  .challenge-box{background:#FFFBEB;border:1.5px solid #F5D67A;border-radius:13px;padding:.7rem .9rem;margin-bottom:1rem}
+  .challenge-box p{margin:.15rem 0 .55rem;font-weight:700;color:#92400E;font-size:.95rem}
+  .el-stats{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.6rem}
+  .el-stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem}
+  .el-stat .v{font-weight:800;color:var(--green-deep);display:block;font-size:1.02rem}
+  .el-stat .l{font-size:.7rem;text-transform:none;color:var(--ink-soft);font-weight:700}
+  .el-bigsym{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:2.2rem;line-height:1;color:var(--green-deep)}
+
+  /* ---------- Organic builder ---------- */
+  .chain{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;margin:.7rem 0}
+  .atom{width:58px;height:58px;border-radius:50%;background:var(--green-deep);color:#F7F3EC;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;flex:none}
+  .atom .asym{font-weight:800;font-size:1.05rem}
+  .atom .ah{font-size:.68rem;color:#FFD88A;font-weight:700}
+  .bond-btn{border:1.5px solid var(--line-strong);background:var(--card);color:var(--green-deep);border-radius:999px;font-weight:800;min-width:48px;min-height:44px;padding:.3rem .6rem;font-size:.95rem}
+  .bond-btn:hover{border-color:var(--amber-dark);background:#FEF3C7}
+  .flame-wrap{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.8rem 0 .2rem}
+  .flame{width:52px;height:84px;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;background:#E8EDF2;border:2px solid var(--line-strong);transition:background .3s}
+  .flame.clean{background:radial-gradient(ellipse at 50% 78%,#93C5FD 0%,#3B82F6 45%,rgba(59,130,246,.25) 78%,rgba(59,130,246,0) 100%)}
+  .flame.sooty{background:radial-gradient(ellipse at 50% 80%,#FDE68A 0%,#F59E0B 42%,#B45309 74%,rgba(120,53,15,.9) 100%)}
+  .flame.off{background:#EDF2F7}
+
+  /* ---------- Rates + pH sliders ---------- */
+  .slider-block{margin:.55rem 0}
+  .slider-block label{display:flex;justify-content:space-between;font-weight:700;color:var(--green-deep);font-size:.92rem}
+  .slider-block output{font-weight:800;color:var(--amber-dark)}
+  input[type="range"].control{width:100%;accent-color:var(--green);min-height:44px}
+  .ph-scene{display:flex;justify-content:center;padding:.6rem 0 .2rem}
+  .ph-beaker{position:relative;width:190px;height:210px;border:4px solid rgba(38,48,43,.55);border-top:none;border-radius:6px 6px 20px 20px;overflow:hidden;background:linear-gradient(90deg,rgba(255,255,255,.5),transparent 35%,transparent 70%,rgba(38,48,43,.05))}
+  .ph-liquid{position:absolute;left:0;right:0;bottom:0;height:45%;background:#E05252;transition:background-color .5s,height .5s}
+  .ph-scale{display:flex;gap:2px;margin-top:.5rem}
+  .ph-cell{flex:1;text-align:center;font-size:.68rem;font-weight:800;color:#fff;border-radius:5px;padding:.28rem 0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .ph-cell.now{outline:3px solid var(--green-deep);outline-offset:1px}
+  .ph-big{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:2rem;color:var(--green-deep);line-height:1.1}
+
+  /* ---------- Separation game ---------- */
+  .step-card{text-align:left;width:100%;min-height:48px;background:var(--card);border:1.5px solid var(--line-strong);border-radius:12px;padding:.6rem .8rem;font-weight:700;font-size:.93rem;color:var(--ink);transition:border-color .15s,background .15s}
+  .step-card:hover{border-color:var(--green);background:var(--green-soft)}
+  .step-seq{list-style:none;counter-reset:seq;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+  .step-seq li{counter-increment:seq;display:flex;gap:.5rem;align-items:center;background:var(--green-soft);border:1.5px solid #BFD9C8;border-radius:12px;padding:.55rem .7rem;font-weight:700;font-size:.93rem}
+  .step-seq li::before{content:counter(seq);flex:none;width:26px;height:26px;border-radius:50%;background:var(--green-deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+  .step-seq .rm{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--card);font-weight:800;color:var(--red)}
+  .seq-empty{color:var(--ink-soft);font-style:italic;font-size:.9rem;margin:0}
+  .mix-btn-row{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:.9rem}
+  @media (max-width:900px){.station-grid{grid-template-columns:1fr}.rates-grid{grid-template-columns:1fr}}
+  @media (max-width:680px){.shared-progress{margin-left:0}.tabbar-inner{gap:.4rem}.station-tab{font-size:.85rem;padding:.5rem .8rem}}
+
+  footer{max-width:1280px;margin:0 auto;padding:0 clamp(.8rem,2.5vw,1.6rem) 2rem}
+  .foot-note{background:var(--green-deep);color:#E7F0E9;border-radius:var(--radius);padding:1rem 1.2rem;display:flex;gap:.9rem;align-items:flex-start}
+  .foot-note p{margin:0;font-size:.92rem}
+  .foot-note strong{color:#FFD88A}
+
+  @media (max-width:1080px){
+    .layout{grid-template-columns:270px minmax(0,1fr)}
+    .aside-col{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  }
+  @media (max-width:680px){
+    .layout{grid-template-columns:1fr}
+    .aside-col{grid-template-columns:1fr}
+    .top-scores{margin-left:0}
+    .beaker-scene{gap:.7rem;padding-left:.5rem;padding-right:.5rem;min-height:360px}
+    .beaker-wrap{width:218px;height:272px}
+    .thermo{height:170px}
+    .shelf{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+    .reagent{padding:.5rem}
+    .shelf-note{grid-column:1 / -1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important;scroll-behavior:auto !important}
+    .beaker.shake{animation:none}
+    .gas-cloud i{animation:none}
+  }
+</style>
+<script>/* SP-THEME-BRIDGE:START */
+(function(){var THEMES={"paper-lab": {"--paper": "#F7F3EC", "--surface": "#FFFFFF", "--text": "#17201B", "--muted": "#5E6B63", "--faint": "#636C66", "--green": "#147A4A", "--amber": "#F59E0B", "--line": "#E4DDD0", "--line-strong": "#C9BBA0", "--mint": "#EAF6EF", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "midnight-phonk": {"--paper": "#101014", "--surface": "#1C1C24", "--text": "#ECECF1", "--muted": "#A7A7B5", "--faint": "#878795", "--green": "#A3E635", "--amber": "#FACC15", "--line": "#2C2C38", "--line-strong": "#454556", "--mint": "#232B26", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}, "ocean-depth": {"--paper": "#EDF4F7", "--surface": "#FFFFFF", "--text": "#12262E", "--muted": "#52707C", "--faint": "#586C74", "--green": "#0E7490", "--amber": "#F59E0B", "--line": "#D3E3E8", "--line-strong": "#A8C4CF", "--mint": "#D9EEF3", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "sunset-ember": {"--paper": "#FBF1E8", "--surface": "#FFF9F2", "--text": "#2B1A12", "--muted": "#836554", "--faint": "#81685A", "--green": "#C2410C", "--amber": "#F59E0B", "--line": "#EED9C4", "--line-strong": "#DBB894", "--mint": "#FDEBD7", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "cream-scholar": {"--paper": "#FAF6EE", "--surface": "#FFFDF8", "--text": "#2E2118", "--muted": "#7C6A57", "--faint": "#7B6E5D", "--green": "#B45309", "--amber": "#EAB308", "--line": "#E7DCC8", "--line-strong": "#CBB694", "--mint": "#F1EAD8", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "forest-mono": {"--paper": "#FFFFFF", "--surface": "#FFFFFF", "--text": "#171717", "--muted": "#6B7280", "--faint": "#6D727A", "--green": "#111111", "--amber": "#F59E0B", "--line": "#E5E7EB", "--line-strong": "#C9CDD3", "--mint": "#EDEDED", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "royal-gold": {"--paper": "#12141B", "--surface": "#1C1F2A", "--text": "#EDEDF2", "--muted": "#A9ADC0", "--faint": "#83879E", "--green": "#C9A227", "--amber": "#D4A95F", "--line": "#2A2E42", "--line-strong": "#454A66", "--mint": "#262A3C", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}, "rose-studio": {"--paper": "#FBF3F3", "--surface": "#FFFFFF", "--text": "#33202A", "--muted": "#83666E", "--faint": "#78636A", "--green": "#B02A4A", "--amber": "#F59E0B", "--line": "#EFD9DE", "--line-strong": "#DBAEB9", "--mint": "#F9E1E4", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "arctic-ice": {"--paper": "#F2F6FA", "--surface": "#FFFFFF", "--text": "#1B2A3A", "--muted": "#596D7E", "--faint": "#62717F", "--green": "#1D4ED8", "--amber": "#F59E0B", "--line": "#D9E4EE", "--line-strong": "#B3CBDF", "--mint": "#E1EEF7", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "neon-circuit": {"--paper": "#0A0F0D", "--surface": "#121916", "--text": "#E6F2EC", "--muted": "#8FA89B", "--faint": "#748D7D", "--green": "#00E676", "--amber": "#FFEA00", "--line": "#22352C", "--line-strong": "#38503F", "--mint": "#1B2A24", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}};
+function hx(c){c=c.replace('#','');if(c.length===3)c=c.split('').map(function(x){return x+x;}).join('');var n=parseInt(c,16);return [n>>16&255,n>>8&255,n&255];}
+function toHex(r){return '#'+r.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return ('0'+v.toString(16)).slice(-2);}).join('');}
+function blend(a,b,f){var A=hx(a),B=hx(b);return toHex([A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f]);}
+function lum(c){var x=hx(c).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*x[0]+0.7152*x[1]+0.0722*x[2];}
+function contrast(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
+function shadeForWhite(hex){var c=hex;for(var i=0;i<24;i++){if(contrast(c,'#FFFFFF')>=4.5)return c;c=blend(c,'#000000',0.08);}return c;}
+function applyTheme(id){var t=THEMES[id]||THEMES['paper-lab'];if(!t)return;var r=document.documentElement.style;
+function set(k,v){if(v)r.setProperty(k,v);}
+var green=shadeForWhite(t['--green']||'#147A4A');
+set('--paper',t['--paper']);set('--card',t['--surface']);set('--surface',t['--surface']);
+set('--ink',t['--text']);set('--ink-soft',t['--muted']);set('--muted',t['--muted']);set('--faint',t['--faint']);
+set('--green',green);set('--green-deep',shadeForWhite(blend(t['--green']||'#147A4A','#000000',0.22)));set('--green-mid',green);set('--green-mist',t['--mint']);set('--green-soft',t['--mint']);set('--mint',t['--mint']);
+set('--amber',t['--amber']);set('--amber-dark',blend(t['--amber']||'#F59E0B','#000000',0.25));set('--amber-deep',blend(t['--amber']||'#F59E0B','#000000',0.25));set('--amber-soft',t['--amber-soft']);
+set('--line',t['--line']);set('--line-strong',t['--line-strong']);
+set('--red',t['--danger']);set('--red-bg',t['--danger-soft']);set('--red-soft',t['--danger-soft']);set('--red-line',t['--danger']);
+document.documentElement.dataset.spTheme=id;}
+var q=null;try{q=new URLSearchParams(location.search).get('theme');}catch(e){}
+var ls=null;try{ls=localStorage.getItem('scienceprep_theme_v1');}catch(e){}
+applyTheme(q||ls||'paper-lab');
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='sp-theme')applyTheme(e.data.theme);});
+})();
+/* SP-THEME-BRIDGE:END */</script>
+</head>
+<body><div id="sp-lab-loading" style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--paper,#F7F3EC);color:var(--ink,#26302B);font:600 16px system-ui,sans-serif">Loading lab…</div><!-- /SP-LAB-LOADER -->
+<a class="skip" href="#main">Skip to lab bench</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="back-link" href="/#/labs" aria-label="Back to SciencePrep labs">&#8592; Back to SciencePrep</a>
+    <div>
+      <h1><svg class="flask" width="30" height="34" viewBox="0 0 30 34" aria-hidden="true" focusable="false"><path d="M12 2h6v9.2l6.8 11.1A5 5 0 0 1 20.5 31H9.5a5 5 0 0 1-4.3-8.7L12 11.2V2z" fill="none" stroke="#F59E0B" stroke-width="2.4"/><path d="M8.2 20h13.6l1.9 3.1a2.6 2.6 0 0 1-2.2 3.9h-13a2.6 2.6 0 0 1-2.2-3.9L8.2 20z" fill="#147A4A"/></svg>Chemistry Lab</h1>
+      <p class="subtitle">Mix and watch what happens. Add up to 3 reagents to the beaker, press <strong>React</strong>, then read the observation and test any gas you make. Six stations share one score: reaction bench, periodic table, organic builder, reaction rates, pH lab and separation game.</p>
+    </div>
+    <div class="top-scores" aria-label="Your progress">
+      <div class="score-pill"><span class="num" id="scoreValueTop">0</span><span class="lab">Points</span></div>
+      <div class="score-pill"><span class="num" id="questCountTop">0/17</span><span class="lab">Quests</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="Lab stations">
+  <div class="tabbar-inner" role="tablist" aria-label="Choose a station">
+    <button type="button" class="station-tab" role="tab" id="tab-bench" data-station="bench" aria-selected="true" aria-controls="stationBench">1 · Reaction Bench</button>
+    <button type="button" class="station-tab" role="tab" id="tab-periodic" data-station="periodic" aria-selected="false" aria-controls="stationPeriodic" tabindex="-1">2 · Periodic Table</button>
+    <button type="button" class="station-tab" role="tab" id="tab-organic" data-station="organic" aria-selected="false" aria-controls="stationOrganic" tabindex="-1">3 · Organic Builder</button>
+    <button type="button" class="station-tab" role="tab" id="tab-rates" data-station="rates" aria-selected="false" aria-controls="stationRates" tabindex="-1">4 · Reaction Rates</button>
+    <button type="button" class="station-tab" role="tab" id="tab-ph" data-station="ph" aria-selected="false" aria-controls="stationPh" tabindex="-1">5 · pH Lab</button>
+    <button type="button" class="station-tab" role="tab" id="tab-separation" data-station="separation" aria-selected="false" aria-controls="stationSeparation" tabindex="-1">6 · Separation Game</button>
+    <p class="shared-progress" id="sharedProgress" role="status" aria-live="polite">Score 0 pts · Quests 0/17</p>
+  </div>
+</nav>
+
+<main id="main">
+<div class="layout" id="stationBench" role="tabpanel" aria-labelledby="tab-bench">
+  <!-- Reagent shelf -->
+  <section class="panel" aria-labelledby="shelfHeading">
+    <h2 id="shelfHeading">Reagent shelf</h2>
+    <p class="hint">Click to add to the beaker. Max 3 at a time &mdash; click a chip in the beaker to remove it.</p>
+    <div class="shelf" id="shelf"></div>
+    <p class="shelf-note">Bleach is on the shelf for one reason: to learn what <strong>never</strong> to mix. Never mix bleach with acids &mdash; it makes toxic chlorine gas.</p>
+  </section>
+
+  <!-- Bench -->
+  <section class="panel stage-panel" aria-labelledby="benchHeading">
+    <div class="stage-head">
+      <h2 id="benchHeading">Station 1 &middot; Reaction bench</h2>
+      <span class="mix-status" id="mixStatus">Empty beaker</span>
+    </div>
+
+    <div class="beaker-scene">
+      <div class="beaker-wrap">
+        <div class="gas-cloud" id="gasCloud" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="beaker" id="beaker">
+          <div class="liquid" id="liquid"></div>
+          <div class="metal" id="metalVisual" aria-hidden="true"></div>
+          <div class="precipitate" id="precipitate"></div>
+          <canvas id="bubblesCanvas" aria-hidden="true"></canvas>
+          <div class="graduations" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="empty-hint" id="emptyHint">Add a reagent from the shelf to begin</div>
+      </div>
+      <div class="thermo-wrap" aria-hidden="true">
+        <div class="thermo"><div class="tube-fill" id="thermoFill"></div><div class="bulb"></div><div class="thermo-ticks"><span></span><span></span><span></span><span></span><span></span></div></div>
+        <div class="temp-readout"><span class="tval" id="tempValue">24&deg;C</span><span class="tlab">Bench temp</span></div>
+      </div>
+    </div>
+    <p class="hint" id="tempNote" style="text-align:center;margin:.55rem auto 0;max-width:520px">Room temperature. Exothermic reactions (like neutralisation) warm the beaker up.</p>
+
+    <div class="chips" id="beakerChips" aria-label="Reagents currently in the beaker"></div>
+
+    <div class="actions">
+      <button type="button" class="btn-react" id="reactBtn">React &#9654;</button>
+      <button type="button" class="btn-ghost" id="clearBeakerBtn">Clear beaker</button>
+    </div>
+
+    <p class="feedback" id="feedback" role="status" aria-live="polite">Welcome to the lab. Pick a reagent from the shelf, then press React.</p>
+
+    <div class="safety" id="safetyBanner" role="alert">
+      <svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true" focusable="false" style="flex:none;margin-top:.15rem"><path d="M17 3 32 29H2L17 3z" fill="#F59E0B" stroke="#B91C1C" stroke-width="2"/><rect x="15.6" y="13" width="2.8" height="8" fill="#26302B"/><circle cx="17" cy="25" r="1.8" fill="#26302B"/></svg>
+      <div>
+        <h3>TOXIC GAS WARNING &mdash; chlorine!</h3>
+        <p id="safetyText">Bleach + acid makes chlorine gas. In real life: step back, ventilate the room, tell your teacher. Do <strong>not</strong> lean in and sniff it, and do not try to test it. This is a safety lesson, not a win &mdash; no points.</p>
+      </div>
+    </div>
+
+    <div class="result" id="resultCard">
+      <h3><span id="resultTitle">Result</span><span class="quest-badge" id="questBadge">+100 Quest complete</span></h3>
+      <p class="obs" id="resultObs"></p>
+      <p class="eq" id="resultEquation"></p>
+      <p class="expl" id="resultExplain"></p>
+    </div>
+
+    <div class="gas-panel" id="gasPanel">
+      <h3 id="gasTitle">Gas made! Test it:</h3>
+      <p id="gasHint">A gas fizzed off. Which test proves what it is?</p>
+      <div class="gas-btns">
+        <button type="button" class="btn-gas" id="limewaterTestBtn">Limewater test</button>
+        <button type="button" class="btn-gas" id="popTestBtn">Squeaky pop test</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quests + notebook -->
+  <div class="aside-col">
+    <section class="panel" aria-labelledby="questHeading">
+      <h2 id="questHeading">Quests</h2>
+      <p class="hint">Complete each experiment to tick it off. <strong>+100 points</strong> per quest.</p>
+      <div class="score-row">
+        <div class="score-box"><span class="num" id="scoreValue">0</span><span class="lab">Points</span></div>
+        <div class="score-box amber-box"><span class="num" id="attemptsValue">0</span><span class="lab">Experiments</span></div>
+        <div class="score-box"><span class="num" id="questCount">0/17</span><span class="lab">Quests done</span></div>
+      </div>
+      <ol class="quest-list" id="questList"></ol>
+      <div class="reset-row">
+        <button type="button" class="btn-reset" id="resetLabBtn">Reset lab (clear score &amp; progress)</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="notebookHeading">
+      <h2 id="notebookHeading">Observation notebook</h2>
+      <p class="hint">Every experiment is written up here: what you mixed, what you saw, and the equation.</p>
+      <p class="notebook-empty" id="notebookEmpty">Nothing recorded yet &mdash; run your first reaction.</p>
+      <ol class="notebook-list" id="notebookList" aria-label="Recorded observations"></ol>
+      <button type="button" class="btn-ghost clear-notebook" id="clearNotebookBtn">Clear notebook</button>
+    </section>
+  </div>
+</div>
+
+  <!-- Station 2: Periodic Table Explorer -->
+  <section class="panel station" id="stationPeriodic" role="tabpanel" aria-labelledby="tab-periodic" hidden>
+    <h2>Station 2 &middot; Periodic Table Explorer</h2>
+    <p class="hint">Click any element tile to inspect it &mdash; proton, electron and neutron counts and the electron arrangement are worked out live. The mass number shown is the most abundant isotope&prime;s, so neutrons = mass number &minus; atomic number.</p>
+    <div class="challenge-box">
+      <p id="ptChallengeText">Challenge: pick a challenge below, then click the element that answers it.</p>
+      <div class="ctl-row" style="margin:0">
+        <button type="button" class="btn-ghost btn-mini" data-ptc="0" aria-pressed="false">Challenge 1: highest 1st ionisation energy in Period 2</button>
+        <button type="button" class="btn-ghost btn-mini" data-ptc="1" aria-pressed="false">Challenge 2: highest 1st ionisation energy in Period 3</button>
+        <button type="button" class="btn-ghost btn-mini" data-ptc="2" aria-pressed="false">Challenge 3: lowest 1st ionisation energy in Group 1</button>
+      </div>
+    </div>
+    <div class="station-grid">
+      <div>
+        <div class="pt-scroll"><div class="pt-grid" id="ptGrid" role="group" aria-label="Periodic table tiles: the first 20 elements, Groups 1 and 2 down to caesium and barium, plus iron, copper, zinc, silver, gold, bromine and iodine"></div></div>
+        <p class="pt-legend">
+          <span><i style="background:#FDECEC"></i>Group 1 alkali metals</span>
+          <span><i style="background:#FEF3C7"></i>Group 2 alkaline earth</span>
+          <span><i style="background:#FFFDF4"></i>Non-metals</span>
+          <span><i style="background:#E6F4EA"></i>Metalloids</span>
+          <span><i style="background:#EDF2F7"></i>Other metals</span>
+          <span><i style="background:#F3E8D8"></i>Transition metals</span>
+          <span><i style="background:#E3F0E7"></i>Group 7 halogens</span>
+          <span><i style="background:#E8EDF2"></i>Noble gases</span>
+        </p>
+        <div class="ctl-row">
+          <label for="ptMetric">Trend to plot</label>
+          <select class="control" id="ptMetric">
+            <option value="ie">First ionisation energy (kJ/mol)</option>
+            <option value="radius">Covalent radius (pm)</option>
+            <option value="en">Electronegativity (Pauling)</option>
+          </select>
+          <label for="ptSeries">Series</label>
+          <select class="control" id="ptSeries">
+            <option value="p2">Period 2 (Li&ndash;Ne)</option>
+            <option value="p3">Period 3 (Na&ndash;Ar)</option>
+            <option value="g1">Group 1 (Li&ndash;Cs)</option>
+            <option value="g2">Group 2 (Be&ndash;Ba)</option>
+          </select>
+        </div>
+        <canvas class="chart-canvas" id="ptChart" width="640" height="300" role="img" aria-label="Trend graph. Values are also listed in the data table below."></canvas>
+        <p class="data-caption" id="ptSource">Data: first ionisation energies and Pauling electronegativities as tabulated by the Royal Society of Chemistry / standard school tables; covalent radii after Pyykk&ouml; &amp; Atsumi via Wikipedia &ldquo;Atomic radii of the elements&rdquo;. Noble gases have no Pauling value &mdash; their electronegativity point is left out on purpose.</p>
+        <div id="ptDataTable"></div>
+      </div>
+      <div>
+        <div class="readout" id="elCard" aria-live="polite">
+          <p style="margin:0"><span class="el-bigsym" id="elBigSym">&mdash;</span> <strong id="elNameLine" style="font-size:1.15rem;color:var(--green-deep)">Click an element</strong></p>
+          <p id="elNote" style="margin:.4rem 0 0;color:var(--ink-soft)">Its card will show atomic number, mass number, proton/electron/neutron counts, electron arrangement, group and period &mdash; all computed when you click.</p>
+          <div class="el-stats" id="elStats"></div>
+        </div>
+        <p class="feedback" id="ptFeedback" role="status" aria-live="polite" style="text-align:left">Pick a challenge, study the graph, then hunt the tile.</p>
+        <div class="mini-safety"><strong>Reading the graph:</strong> across a period, ionisation energy generally rises (stronger nuclear pull, same shell) &mdash; watch the two real dips: beryllium &gt; boron and nitrogen &gt; oxygen. Down a group it falls as the outer electron gets further from the nucleus and better shielded.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Station 3: Organic Chemistry Builder -->
+  <section class="panel station" id="stationOrganic" role="tabpanel" aria-labelledby="tab-organic" hidden>
+    <h2>Station 3 &middot; Organic Chemistry Builder</h2>
+    <p class="hint">Build a carbon chain (up to 6 carbons). Tap a bond between two carbons to switch it between single and double. Hydrogens are counted for you: each carbon makes 4 bonds in total. One double bond is allowed &mdash; that is the alkane/alkene world of WAEC &amp; NECO tests.</p>
+    <div class="station-grid">
+      <div>
+        <div class="ctl-row">
+          <button type="button" class="btn-ghost btn-mini" id="orgAddBtn">+ Add a carbon</button>
+          <button type="button" class="btn-ghost btn-mini" id="orgRemoveBtn">&minus; Remove a carbon</button>
+          <button type="button" class="btn-ghost btn-mini" id="orgClearBtn">Start again (CH&#8324;)</button>
+        </div>
+        <div class="chain" id="orgChain" aria-label="Current carbon chain"></div>
+        <p class="hint" style="margin-top:0">The pill between two carbons is their bond &mdash; activate it to flip single &harr; double. The yellow number under each carbon is its hydrogen count.</p>
+        <div class="readout" aria-live="polite">
+          <div>Molecular formula: <strong id="orgFormula" style="color:var(--green-deep);font-size:1.15rem">&mdash;</strong></div>
+          <div style="margin-top:.25rem">Name: <strong id="orgName" style="color:var(--green-deep)">&mdash;</strong></div>
+          <p class="eq-line" id="orgGeneral">General formula check: &mdash;</p>
+          <p class="eq-line" id="orgCombustion">Combustion: &mdash;</p>
+        </div>
+        <p class="feedback" id="orgFeedback" role="status" aria-live="polite" style="text-align:left">Build methane first, then stretch the chain. Try a double bond somewhere.</p>
+      </div>
+      <div>
+        <div class="readout">
+          <strong style="color:var(--green-deep)">Burn test (virtual &mdash; nothing is lit for real)</strong>
+          <div class="flame-wrap"><div class="flame off" id="orgFlame" aria-hidden="true"></div></div>
+          <p id="orgBurnText" style="margin:.2rem 0 0;text-align:center;font-weight:700;color:var(--green-deep)">Press &ldquo;Burn it&rdquo; to see how your hydrocarbon burns in air.</p>
+          <div class="actions" style="margin-top:.7rem"><button type="button" class="btn-react" id="orgBurnBtn" style="font-size:1rem;padding:.65rem 1.5rem;min-height:48px">Burn it &#9654;</button></div>
+        </div>
+        <div class="mini-safety"><strong>Flammable!</strong> Alkanes and alkenes catch fire easily &mdash; petrol vapour and many solvents are hydrocarbons. In a real lab speeds like this are never allowed near a naked flame. Here the flame is only paint.</div>
+        <div class="mini-safety" style="background:var(--green-soft);border-color:#BFD9C8;color:var(--green-deep)"><strong style="color:var(--green-deep)">Why alkenes soot:</strong> an alkene carries proportionally more carbon per hydrogen, so in a limited air supply some carbon escapes unburnt as black soot instead of becoming CO&#8322;. Alkanes in excess air burn far more cleanly.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Station 4: Reaction Rates Lab -->
+  <section class="panel station" id="stationRates" role="tabpanel" aria-labelledby="tab-rates" hidden>
+    <h2>Station 4 &middot; Reaction Rates Lab</h2>
+    <p class="hint">Collision theory in action: particles only react when they collide with enough energy. Raise the temperature and they move faster and collide harder; raise the concentration or crush the solid and there are more collisions; a catalyst lowers the energy barrier so more collisions succeed. This is a teaching model &mdash; the numbers come from the model equation below, not from a real reaction.</p>
+    <div class="station-grid rates-grid">
+      <div>
+        <canvas class="chart-canvas" id="rateParticles" width="640" height="300" role="img" aria-label="Particle simulation. Particle speed follows the temperature slider; particle count follows the concentration slider."></canvas>
+        <div class="slider-block">
+          <label for="rateTemp">Temperature <output id="rateTempOut">25&deg;C</output></label>
+          <input type="range" class="control" id="rateTemp" min="20" max="80" step="1" value="25">
+        </div>
+        <div class="slider-block">
+          <label for="rateConc">Concentration <output id="rateConcOut">1.0 mol/dm&sup3;</output></label>
+          <input type="range" class="control" id="rateConc" min="0.2" max="2" step="0.1" value="1">
+        </div>
+        <div class="slider-block">
+          <label for="rateSurface">Surface area (1 = one lump, 3 = fine powder) <output id="rateSurfaceOut">1.0&times;</output></label>
+          <input type="range" class="control" id="rateSurface" min="1" max="3" step="0.5" value="1">
+        </div>
+        <div class="ctl-row">
+          <button type="button" class="btn-ghost btn-mini" id="rateCatalystBtn" aria-pressed="false">Add catalyst</button>
+          <button type="button" class="btn-ghost btn-mini" id="rateBaselineBtn">Record baseline rate</button>
+        </div>
+        <div class="readout" aria-live="polite">
+          <div>Rate now: <strong id="rateValue" style="color:var(--green-deep);font-size:1.2rem">&mdash;</strong> mol dm<sup>&minus;3</sup> s<sup>&minus;1</sup></div>
+          <p class="eq-line" id="rateBreakdown">rate = 0.020 &times; concentration &times; surface factor &times; temperature factor &times; catalyst factor</p>
+          <p id="rateBaselineInfo" style="margin:.5rem 0 0;color:var(--ink-soft)">No baseline yet. Record one, then change <em>only</em> the temperature and watch the x2 quest.</p>
+        </div>
+      </div>
+      <div>
+        <canvas class="chart-canvas" id="rateChart" width="640" height="300" role="img" aria-label="Rate against time graph, updated every second while this station is open and whenever a control changes."></canvas>
+        <p class="feedback" id="rateFeedback" role="status" aria-live="polite" style="text-align:left">Record a baseline at 25&deg;C, then slide the temperature up &mdash; alone &mdash; until the rate doubles.</p>
+        <div class="mini-safety"><strong>Collision theory:</strong> heating gives particles more kinetic energy &mdash; collisions are both more frequent <em>and</em> more likely to beat the activation energy, so rates roughly double for every 10&deg;C rise (Arrhenius rule of thumb). A catalyst opens a lower-energy pathway; it is not used up and does not change the products.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Station 5: pH & Neutralisation Lab -->
+  <section class="panel station" id="stationPh" role="tabpanel" aria-labelledby="tab-ph" hidden>
+    <h2>Station 5 &middot; pH &amp; Neutralisation Lab</h2>
+    <p class="hint">A titration you can compute. The beaker starts with 25 cm&sup3; of 0.1 mol/dm&sup3; hydrochloric acid. Every 1 cm&sup3; of 0.1 mol/dm&sup3; sodium hydroxide brings exactly 100 micromoles of OH<sup>&minus;</sup> to cancel H<sup>+</sup>. Watch the moles, the volume and the pH &mdash; all recomputed after every action.</p>
+    <div class="station-grid">
+      <div>
+        <div class="ph-scene">
+          <div class="ph-beaker"><div class="ph-liquid" id="phLiquid"></div></div>
+        </div>
+        <p style="text-align:center;font-weight:700;color:var(--green-deep);margin:.15rem 0 0">Volume in beaker: <span id="phVolLabel">&mdash;</span></p>
+        <p style="text-align:center;margin:.35rem 0 0"><span class="ph-big">pH <span id="phValue">&mdash;</span></span><br><span id="phColourName" style="font-weight:700;color:var(--ink-soft)">&mdash;</span></p>
+        <div class="ph-scale" id="phScale" aria-hidden="true"></div>
+        <p class="hint" style="text-align:center;margin-top:.3rem">Universal indicator scale, 0 (strong acid) to 14 (strong alkali). The outlined cell is your current pH.</p>
+        <div class="readout" aria-live="polite">
+          <div id="phMoles">&mdash;</div>
+          <p class="eq-line">Endpoint: <span id="phEndpoint">acid still in excess &mdash; keep adding alkali drop by drop near the end.</span></p>
+        </div>
+      </div>
+      <div>
+        <div class="ctl-row">
+          <button type="button" class="btn-ghost btn-mini" id="phStartBtn">Fresh beaker: 25 cm&sup3; 0.1 M HCl</button>
+        </div>
+        <div class="ctl-row">
+          <button type="button" class="btn-ghost btn-mini" id="phAddAlkali1">+1 cm&sup3; NaOH (0.1 M)</button>
+          <button type="button" class="btn-ghost btn-mini" id="phAddAlkali5">+5 cm&sup3; NaOH</button>
+        </div>
+        <div class="ctl-row">
+          <button type="button" class="btn-ghost btn-mini" id="phAddAcid1">+1 cm&sup3; HCl (0.1 M)</button>
+          <button type="button" class="btn-ghost btn-mini" id="phAddAcid5">+5 cm&sup3; HCl</button>
+        </div>
+        <div class="ctl-row">
+          <button type="button" class="btn-ghost btn-mini" id="phDil2Btn">Dilute &times;2 (add equal water)</button>
+          <button type="button" class="btn-ghost btn-mini" id="phDil10Btn">Dilute &times;10 (add 9&times; water)</button>
+        </div>
+        <p class="feedback" id="phFeedback" role="status" aria-live="polite" style="text-align:left">25 cm&sup3; of 0.1 M acid needs exactly 25 cm&sup3; of 0.1 M alkali. How will you get there &mdash; five big additions of 5, or creep up with 1s?</p>
+        <div class="mini-safety"><strong>Strong acid/alkali model:</strong> pH = &minus;log<sub>10</sub>[H<sup>+</sup>] (and pH = 14 &minus; pOH for excess alkali). Diluting a strong acid tenfold lowers [H<sup>+</sup>] tenfold, so pH rises by exactly 1. Near pH 7 in real solutions, water&rsquo;s own ions matter &mdash; this model ignores that tiny effect, and beakers in real life would overflow: you would take a smaller sample first.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Station 6: Separation Techniques Game -->
+  <section class="panel station" id="stationSeparation" role="tabpanel" aria-labelledby="tab-separation" hidden>
+    <h2>Station 6 &middot; Separation Techniques Game</h2>
+    <p class="hint">Three mixtures, three separations. Click the step cards in the order you would carry them out, then check. Wrong order? The lab will tell you exactly why that step fails &mdash; that explanation is where the learning is.</p>
+    <div class="mix-btn-row" role="group" aria-label="Choose a mixture">
+      <button type="button" class="btn-ghost btn-mini" data-sep="0" aria-pressed="true">Sand + salt + water</button>
+      <button type="button" class="btn-ghost btn-mini" data-sep="1" aria-pressed="false">Iron filings + sand</button>
+      <button type="button" class="btn-ghost btn-mini" data-sep="2" aria-pressed="false">Ethanol + water</button>
+    </div>
+    <div class="readout" style="margin-bottom:1rem" aria-live="polite">
+      <strong id="sepTitle" style="color:var(--green-deep)">&mdash;</strong>
+      <p id="sepDesc" style="margin:.3rem 0 0">&mdash;</p>
+    </div>
+    <div class="station-grid">
+      <div>
+        <h3 style="margin:.1rem 0 .55rem;color:var(--green-deep);font-size:1rem">Step cards &mdash; click in order</h3>
+        <div id="sepPool" style="display:flex;flex-direction:column;gap:.5rem"></div>
+        <div class="ctl-row">
+          <button type="button" class="btn-react" id="sepCheckBtn" style="font-size:1rem;padding:.65rem 1.6rem;min-height:48px">Check my sequence</button>
+          <button type="button" class="btn-ghost btn-mini" id="sepResetBtn">Clear sequence</button>
+          <button type="button" class="btn-ghost btn-mini" id="sepShuffleBtn">Re-shuffle cards</button>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin:.1rem 0 .55rem;color:var(--green-deep);font-size:1rem">Your sequence</h3>
+        <ol class="step-seq" id="sepSeq"></ol>
+        <p class="seq-empty" id="sepSeqEmpty">Nothing chosen yet &mdash; click a card on the left.</p>
+        <p class="feedback" id="sepFeedback" role="status" aria-live="polite" style="text-align:left">Build the sequence step by step. You can click a chosen step&rsquo;s &times; to take it back.</p>
+        <p class="readout" id="sepExplain" style="margin-top:.6rem">No verdict yet &mdash; press &ldquo;Check my sequence&rdquo; when your order is complete.</p>
+        <div class="mini-safety"><strong>Flammable:</strong> ethanol vapour catches fire. Real distillations of ethanol use an electric water bath &mdash; never a naked Bunsen flame near the flask &mdash; and the glassware gets hot. School-level note: ethanol and water also form an azeotrope (&asymp;95.6% ethanol) that simple distillation cannot beat.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-note">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" focusable="false" style="flex:none;margin-top:.1rem"><circle cx="15" cy="15" r="13" fill="none" stroke="#F59E0B" stroke-width="2.4"/><rect x="13.7" y="8" width="2.6" height="9" rx="1.3" fill="#F59E0B"/><circle cx="15" cy="21.4" r="1.7" fill="#F59E0B"/></svg>
+    <p><strong>Virtual lab &mdash; stay safe.</strong> Never mix real chemicals without your teacher present, never taste anything in the lab, and never mix bleach with acids or ammonia. In this lab you can make every mistake safely &mdash; learn from them here. Station 2 trend data: first ionisation energies and Pauling electronegativities from standard RSC/school tables (cross-checked against ANU ionisation data); covalent radii after Pyykk&ouml; &amp; Atsumi. Stations map to WAEC/NECO/JAMB chemistry topics (structure of the atom, periodic chemistry, carbon compounds, kinetics, acids/bases/salts incl. pH &amp; titration, separation techniques).</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var REDUCED = false;
+try{ REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ REDUCED = false; }
+
+/* ================= Data ================= */
+var REAGENTS = [
+  {id:'hcl',       name:'Hydrochloric acid',   formula:'HCl',            dot:'#E8833A'},
+  {id:'naoh',      name:'Sodium hydroxide',    formula:'NaOH',           dot:'#8B5CF6'},
+  {id:'cuso4',     name:'Copper(II) sulfate',  formula:'CuSO\u2084 (blue)', dot:'#2563EB'},
+  {id:'bacl2',     name:'Barium chloride',     formula:'BaCl\u2082',     dot:'#F1EFE6'},
+  {id:'na2co3',    name:'Sodium carbonate',    formula:'Na\u2082CO\u2083', dot:'#14B8A6'},
+  {id:'zn',        name:'Zinc chips',          formula:'Zn',             dot:'#9AA3AD'},
+  {id:'fe',        name:'Iron nails',          formula:'Fe',             dot:'#5B6470'},
+  {id:'cu',        name:'Copper wire',         formula:'Cu',             dot:'#B87333'},
+  {id:'limewater', name:'Limewater',           formula:'Ca(OH)\u2082 solution', dot:'#D8D3B8'},
+  {id:'indicator', name:'Universal indicator', formula:'indicator',      dot:'#EC4899'},
+  {id:'water',     name:'Distilled water',     formula:'H\u2082O',       dot:'#7DD3FC'},
+  {id:'bleach',    name:'Bleach',              formula:'NaOCl &mdash; careful!', dot:'#FDE68A'}
+];
+var REAGENT_BY_ID = {};
+REAGENTS.forEach(function(r){ REAGENT_BY_ID[r.id] = r; });
+var LIQUIDS = {hcl:1,naoh:1,cuso4:1,bacl2:1,na2co3:1,limewater:1,indicator:1,water:1,bleach:1};
+
+var QUESTS = [
+  {id:'co2',        title:'Make CO\u2082 fizz',               hint:'Try an acid with a carbonate.'},
+  {id:'blueppt',    title:'Grow a blue precipitate',          hint:'Copper(II) sulfate + sodium hydroxide.'},
+  {id:'neutralise', title:'Neutralise an acid',               hint:'Acid + an alkali \u2014 NaOH, or limewater. Add indicator to watch it change.'},
+  {id:'displace',   title:'Chase the blue away',              hint:'Copper(II) sulfate + iron or zinc (displacement).'},
+  {id:'prove',      title:'Prove the gas with limewater',     hint:'Make CO\u2082, then use the limewater gas test.'},
+  {id:'pt-period2', title:'Highest IE\u2081 in Period 2',      hint:'Station 2, challenge 1: plot Period 2 ionisation energies, then click the winner.'},
+  {id:'pt-period3', title:'Highest IE\u2081 in Period 3',      hint:'Station 2, challenge 2: same hunt, one period down.'},
+  {id:'pt-group1',  title:'Lowest IE\u2081 in Group 1',        hint:'Station 2, challenge 3: Li down to Cs \u2014 who holds on loosest?'},
+  {id:'org-alkene3',title:'Build an alkene with 3 carbons',   hint:'Station 3: 3 carbons, then flip one bond to a double.'},
+  {id:'org-methane',title:'Balance methane combustion',       hint:'Station 3: keep CH\u2084 and press Burn it.'},
+  {id:'rates-double',title:'Double the rate by temperature alone', hint:'Station 4: record a baseline, then move ONLY the temperature.'},
+  {id:'rates-catalyst',title:'Show the catalyst effect',      hint:'Station 4: add the catalyst at unchanged settings.'},
+  {id:'ph-neutralise',title:'Neutralise 25 cm\u00b3 of 0.1 M HCl exactly', hint:'Station 5: 25 cm\u00b3 of 0.1 M NaOH in total \u2014 land exactly on pH 7.'},
+  {id:'ph-dilute',  title:'Make pH 2 from pH 1 by dilution',  hint:'Station 5: start at pH 1, then dilute \u00d710.'},
+  {id:'sep-sandsalt',title:'Separate sand + salt + water',    hint:'Station 6, mixture 1: dissolve, filter, evaporate \u2014 in that order.'},
+  {id:'sep-iron',   title:'Separate iron filings from sand',  hint:'Station 6, mixture 2: think magnetic.'},
+  {id:'sep-ethanol',title:'Separate ethanol from water',      hint:'Station 6, mixture 3: 78 \u00b0C beats 100 \u00b0C.'}
+];
+
+/* visual presets */
+function V(liquid, ppt, pptH, bubbles, temp, metal, cloud){
+  return {liquid:liquid, ppt:ppt, pptH:pptH, bubbles:bubbles, temp:temp, metal:metal, cloud:!!cloud};
+}
+var METAL_HTML = {
+  '': '',
+  'fe': '<div class="nail"></div>',
+  'fe-coated': '<div class="nail coated"></div>',
+  'zn': '<div class="zinc-chips"><i></i><i></i><i></i></div>',
+  'zn-dissolving': '<div class="zinc-chips dissolving"><i></i><i></i><i></i></div>',
+  'cu': '<div class="wire"></div>',
+  'fe+zn': '<div class="nail"></div><div class="zinc-chips"><i></i><i></i></div>'
+};
+
+/* ================= Reactions ================= */
+/* ids = unordered combination. gas: 'co2' | 'h2' | 'cl2' | null. quests: quest ids awarded. */
+var REACTIONS = [
+  /* --- safety first --- */
+  {ids:['bleach','hcl'], title:'Chlorine gas \u2014 stop!',
+   obs:'A greenish-yellow gas pours off the bleach and the mixture fizzes angrily. It stings your eyes from across the room. This is chlorine \u2014 a toxic gas.',
+   eq:'NaOCl + 2HCl \u2192 Cl\u2082 + NaCl + H\u2082O',
+   expl:'Bleach (sodium hypochlorite) + acid \u2192 chlorine gas. This is why bleach must NEVER be mixed with toilet cleaner, descaler or any acid. Step away, ventilate, tell an adult. No quest, no points \u2014 the lesson is the win.',
+   visual:V('#D9D86B', '', 0, 'vigorous', 29, '', true), gas:'cl2', quests:[], safety:true},
+
+  /* --- neutralisation (3-reagent, with indicator) --- */
+  {ids:['hcl','indicator','naoh'], title:'Neutralisation \u2014 indicator turns green',
+   obs:'The red acid and purple alkali swirl together\u2026 and settle to a clear green. The beaker warms up noticeably.',
+   eq:'HCl(aq) + NaOH(aq) \u2192 NaCl(aq) + H\u2082O(l)',
+   expl:'Acid + alkali \u2192 salt + water. Universal indicator shows neutral (green, pH 7). The reaction is exothermic, so the temperature rises. This is exactly how antacids calm excess stomach acid.',
+   visual:V('#3FA66A', '', 0, 'none', 34, '', false), gas:null, quests:['neutralise']},
+
+  /* --- carbonates + acids: CO2 --- */
+  {ids:['hcl','na2co3'], title:'Fizz! Carbon dioxide made',
+   obs:'Vigorous fizzing and foaming \u2014 bubbles rush up and the solid carbonate disappears into the acid.',
+   eq:'2HCl(aq) + Na\u2082CO\u2083(aq) \u2192 2NaCl(aq) + H\u2082O(l) + CO\u2082(g)',
+   expl:'Acid + carbonate \u2192 salt + water + carbon dioxide. That fizz is CO\u2082 escaping. Now prove it: bubble the gas through limewater and watch for the milky test.',
+   visual:V('#DCEFE6', '', 0, 'vigorous', 26, '', false), gas:'co2', quests:['co2']},
+
+  /* --- metals + acid: H2 --- */
+  {ids:['hcl','zn'], title:'Hydrogen bubbles \u2014 zinc dissolves',
+   obs:'The zinc chips fizz steadily and slowly shrink away. Bubbles of gas stream off the metal surface.',
+   eq:'Zn(s) + 2HCl(aq) \u2192 ZnCl\u2082(aq) + H\u2082(g)',
+   expl:'Zinc is more reactive than hydrogen, so it pushes hydrogen out of the acid. The gas is hydrogen \u2014 test it with a lit splint for the famous squeaky pop.',
+   visual:V('#DCEFE6', '', 0, 'steady', 28, 'zn-dissolving', false), gas:'h2', quests:[]},
+  {ids:['hcl','fe'], title:'Hydrogen bubbles \u2014 slowly',
+   obs:'Small bubbles creep off the iron nails. Much slower than zinc, and the solution slowly turns pale green.',
+   eq:'Fe(s) + 2HCl(aq) \u2192 FeCl\u2082(aq) + H\u2082(g)',
+   expl:'Iron also reacts with dilute hydrochloric acid, giving hydrogen and iron(II) chloride. Iron is less reactive than zinc, so the fizzing is gentler. Same squeaky pop test applies.',
+   visual:V('#BFE3CD', '', 0, 'slight', 26, 'fe', false), gas:'h2', quests:[]},
+  {ids:['naoh','zn'], title:'Zinc + alkali \u2014 hydrogen too',
+   obs:'The zinc chips bubble gently in the strong alkali and slowly dissolve.',
+   eq:'Zn + 2NaOH \u2192 Na\u2082ZnO\u2082 + H\u2082',
+   expl:'Zinc is amphoteric \u2014 it reacts with both acids and strong alkalis, releasing hydrogen either way. Extension chemistry, but the pop test still works.',
+   visual:V('#D8CCF5', '', 0, 'slight', 27, 'zn-dissolving', false), gas:'h2', quests:[]},
+
+  /* --- neutralisation (2-reagent) --- */
+  {ids:['hcl','naoh'], title:'Neutralisation \u2014 it warms up',
+   obs:'No fizz, no colour \u2014 but feel the beaker: it has got noticeably warmer. Clear salt solution remains.',
+   eq:'HCl(aq) + NaOH(aq) \u2192 NaCl(aq) + H\u2082O(l)',
+   expl:'Acid + alkali \u2192 salt + water. You cannot see this reaction, so scientists spot it with an indicator or a thermometer. Exothermic: energy is released to the surroundings.',
+   visual:V('#DCEFE6', '', 0, 'none', 33, '', false), gas:null, quests:['neutralise']},
+  {ids:['hcl','limewater'], title:'Limewater neutralised',
+   obs:'The milky limewater goes clear as the acid is added. The mixture feels warm.',
+   eq:'2HCl(aq) + Ca(OH)\u2082(aq) \u2192 CaCl\u2082(aq) + 2H\u2082O(l)',
+   expl:'Limewater is calcium hydroxide solution \u2014 an alkali. Acid + alkali \u2192 salt + water again. The milkiness was undissolved Ca(OH)\u2082; neutralising it clears the liquid.',
+   visual:V('#E4EFE6', '', 0, 'none', 30, '', false), gas:null, quests:['neutralise']},
+
+  /* --- precipitates --- */
+  {ids:['cuso4','naoh'], title:'Blue precipitate!',
+   obs:'A rich blue solid blooms through the solution and slowly sinks to the bottom. The blue liquid fades as the copper leaves it.',
+   eq:'CuSO\u2084(aq) + 2NaOH(aq) \u2192 Cu(OH)\u2082(s) + Na\u2082SO\u2084(aq)',
+   expl:'Two soluble solutions mix and swap partners \u2014 an insoluble product, copper(II) hydroxide, crashes out as a blue precipitate. Precipitation reactions are how insoluble salts are made.',
+   visual:V('#BFD8F2', '#2563EB', 36, 'none', 25, '', false), gas:null, quests:['blueppt']},
+  {ids:['bacl2','cuso4'], title:'White precipitate \u2014 BaSO\u2084',
+   obs:'A thick white solid clouds the blue solution and settles to the bottom like snow. The liquid above stays blue.',
+   eq:'BaCl\u2082(aq) + CuSO\u2084(aq) \u2192 BaSO\u2084(s) + CuCl\u2082(aq)',
+   expl:'Barium ions meet sulfate ions and form barium sulfate \u2014 famous for being so insoluble, doctors even use it to X-ray tummies. The blue colour left behind is copper chloride solution.',
+   visual:V('#5B8DEF', '#F4F1E6', 34, 'none', 24, '', false), gas:null, quests:[]},
+  {ids:['bacl2','na2co3'], title:'White precipitate \u2014 BaCO\u2083',
+   obs:'A white solid forms instantly and sinks. No fizz \u2014 you mixed two solutions, not an acid.',
+   eq:'BaCl\u2082(aq) + Na\u2082CO\u2083(aq) \u2192 BaCO\u2083(s) + 2NaCl(aq)',
+   expl:'Barium carbonate is insoluble, so it precipitates. Notice: carbonate only fizzes CO\u2082 with an ACID \u2014 with a neutral salt solution it quietly precipitates instead.',
+   visual:V('#DCEFE6', '#F4F1E6', 32, 'none', 24, '', false), gas:null, quests:[]},
+  {ids:['limewater','na2co3'], title:'Milky white \u2014 CaCO\u2083',
+   obs:'The limewater turns chalky white and a fine white solid settles.',
+   eq:'Ca(OH)\u2082(aq) + Na\u2082CO\u2083(aq) \u2192 CaCO\u2083(s) + 2NaOH(aq)',
+   expl:'Calcium ions + carbonate ions \u2192 insoluble calcium carbonate (chalk/limestone). This is the same white solid that makes the limewater CO\u2082 test go milky.',
+   visual:V('#EFEDE0', '#F4F1E6', 26, 'none', 24, '', false), gas:null, quests:[]},
+
+  /* --- displacement --- */
+  {ids:['cuso4','fe'], title:'Chase the blue away \u2014 displacement',
+   obs:'The blue fades as the iron nail grows a brown, furry coat. The nail looks copper-plated!',
+   eq:'CuSO\u2084(aq) + Fe(s) \u2192 FeSO\u2084(aq) + Cu(s)',
+   expl:'Iron is more reactive than copper, so iron pushes copper out of its sulfate solution. Copper metal deposits on the nail; pale-green iron(II) sulfate solution is left behind.',
+   visual:V('#BFE3CD', '#B87333', 10, 'slight', 28, 'fe-coated', false), gas:null, quests:['displace']},
+  {ids:['cuso4','zn'], title:'Chase the blue away \u2014 faster!',
+   obs:'The blue colour drains away quickly, the zinc chips shrink, and brown copper dust coats everything.',
+   eq:'CuSO\u2084(aq) + Zn(s) \u2192 ZnSO\u2084(aq) + Cu(s)',
+   expl:'Zinc sits above copper in the reactivity series (Zn > Fe > Cu), so it displaces copper even faster than iron. Colourless zinc sulfate solution remains.',
+   visual:V('#E3F2E8', '#B87333', 12, 'slight', 29, 'zn-dissolving', false), gas:null, quests:['displace']},
+
+  /* --- indicator tests --- */
+  {ids:['hcl','indicator'], title:'Indicator: red! (acid)',
+   obs:'The indicator floods red-orange through the acid.',
+   eq:'Indicator in acid \u2192 red / orange (pH 1\u20133)',
+   expl:'Universal indicator is a pH rainbow: red for strong acid, orange for weak acid, green for neutral, purple for strong alkali. Hydrochloric acid is a strong acid, so it drives the colour to red.',
+   visual:V('#E05252', '', 0, 'none', 24, '', false), gas:null, quests:[]},
+  {ids:['indicator','naoh'], title:'Indicator: purple! (alkali)',
+   obs:'The indicator turns deep purple-pink everywhere the sodium hydroxide reaches.',
+   eq:'Indicator in alkali \u2192 purple / pink (pH 12\u201314)',
+   expl:'Sodium hydroxide is a strong alkali (lots of OH\u207B ions), so universal indicator jumps to the purple end of its scale. Colour is data: you just measured pH with your eyes.',
+   visual:V('#8B5CF6', '', 0, 'none', 25, '', false), gas:null, quests:[]},
+  {ids:['indicator','water'], title:'Indicator: green (neutral)',
+   obs:'The indicator settles to a calm green. No reaction \u2014 water is neutral.',
+   eq:'No reaction \u2014 water is neutral (pH 7)',
+   expl:'Distilled water is pH 7, right in the green middle of universal indicator. A good control test: it proves the colours you saw before really came from the acid and alkali.',
+   visual:V('#3FA66A', '', 0, 'none', 24, '', false), gas:null, quests:[]},
+
+  /* --- dilution / dissolves --- */
+  {ids:['cuso4','water'], title:'Dilution \u2014 no reaction',
+   obs:'The deep blue simply gets paler as you add water. Nothing bubbles, warms or settles.',
+   eq:'No reaction \u2014 physical mixing (dilution) only',
+   expl:'Adding water spreads the same copper sulfate through a bigger volume, so the colour looks weaker. No new substance is made \u2014 that is the difference between a physical change and a chemical reaction.',
+   visual:V('#9CC0EE', '', 0, 'none', 24, '', false), gas:null, quests:[]},
+  {ids:['na2co3','water'], title:'Dissolves quietly',
+   obs:'The sodium carbonate dissolves into a clear, slightly soapy-feeling solution. No fizz at all.',
+   eq:'Na\u2082CO\u2083(s) \u2192 Na\u2082CO\u2083(aq) \u2014 dissolves, no gas',
+   expl:'Carbonate only releases CO\u2082 with an ACID. In plain water it just dissolves. Compare this with the fizzing acid + carbonate test to see why the acid matters.',
+   visual:V('#D8F0E9', '', 0, 'none', 24, '', false), gas:null, quests:[]},
+  {ids:['bleach','water'], title:'Bleach diluted',
+   obs:'The bleach thins out to a pale straw colour and smells faintly of chlorine. Nothing dramatic.',
+   eq:'No reaction \u2014 dilution only',
+   expl:'Water alone just dilutes bleach. The danger starts when bleach meets acid (or ammonia) \u2014 that is the toxic combination this lab warns you about.',
+   visual:V('#EFE9B8', '', 0, 'none', 24, '', false), gas:null, quests:[]},
+
+  /* --- explicit non-reactions that teach --- */
+  {ids:['cu','hcl'], title:'No reaction \u2014 copper is too lazy',
+   obs:'The copper wire sits in the acid\u2026 and does absolutely nothing. No bubbles, no colour change, even after a long wait.',
+   eq:'No reaction \u2014 Cu is below hydrogen in the reactivity series',
+   expl:'Copper is less reactive than hydrogen, so it cannot push hydrogen out of hydrochloric acid. (Hot, concentrated acids are a different story \u2014 but cold dilute HCl leaves copper untouched.)',
+   visual:V('#DCEFE6', '', 0, 'none', 24, 'cu', false), gas:null, quests:[], noreaction:true},
+  {ids:['cu','cuso4'], title:'No displacement \u2014 copper on copper',
+   obs:'The copper wire in copper sulfate: still blue, still coppery. Nothing swaps.',
+   eq:'No reaction \u2014 a metal cannot displace itself',
+   expl:'Displacement needs a MORE reactive metal. Copper wire in copper(II) sulfate has nothing to gain by swapping. Try iron or zinc instead \u2014 then watch the blue chase away.',
+   visual:V('#3565C9', '', 0, 'none', 24, 'cu', false), gas:null, quests:[], noreaction:true},
+
+  /* --- single-reagent indicator --- */
+  {ids:['indicator'], title:'Indicator alone: green',
+   obs:'On its own the indicator is green \u2014 neutral, pH 7, waiting for something to test.',
+   eq:'Indicator alone \u2192 green (neutral)',
+   expl:'Universal indicator on its own sits in the green middle. Add an acid and it climbs to red; add an alkali and it swings to purple.',
+   visual:V('#3FA66A', '', 0, 'none', 24, '', false), gas:null, quests:[]}
+];
+var REACTION_BY_KEY = {};
+REACTIONS.forEach(function(r){ REACTION_BY_KEY[r.ids.slice().sort().join('+')] = r; });
+
+function keyOf(arr){ return arr.slice().sort().join('+'); }
+
+/* ================= State + persistence ================= */
+var STORAGE_KEY = 'scienceprep_lab_chemistry_v1';
+var progress = {score:0, attempts:0, quests:{}, notebook:[]};
+function loadProgress(){
+  try{
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    var p = JSON.parse(raw);
+    if(p && typeof p === 'object'){
+      if(typeof p.score === 'number') progress.score = p.score;
+      if(typeof p.attempts === 'number') progress.attempts = p.attempts;
+      if(p.quests && typeof p.quests === 'object') progress.quests = p.quests;
+      if(Array.isArray(p.notebook)) progress.notebook = p.notebook.filter(function(n){ return n && n.combo; }).slice(-80);
+    }
+  }catch(e){ /* storage unavailable (private mode etc.) \u2014 lab still works in-memory */ }
+}
+function saveProgress(){
+  try{ window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }catch(e){}
+}
+loadProgress();
+
+var beaker = [];        /* reagent ids currently in beaker, unique, max 3 */
+var pendingGas = null;  /* 'co2' | 'h2' | 'cl2' from the last reaction */
+var bubblesLevel = 0;   /* 'none'|'slight'|'steady'|'vigorous' */
+var rafId = null;
+var particles = [];
+
+/* ================= DOM refs ================= */
+var shelfEl=$('shelf'), beakerEl=$('beaker'), liquidEl=$('liquid'), pptEl=$('precipitate'),
+    metalEl=$('metalVisual'), chipsEl=$('beakerChips'), feedbackEl=$('feedback'),
+    resultCard=$('resultCard'), resultTitle=$('resultTitle'), resultObs=$('resultObs'),
+    resultEquation=$('resultEquation'), resultExplain=$('resultExplain'), questBadge=$('questBadge'),
+    safetyBanner=$('safetyBanner'), gasPanel=$('gasPanel'), gasTitle=$('gasTitle'), gasHint=$('gasHint'),
+    tempValue=$('tempValue'), thermoFill=$('thermoFill'), mixStatus=$('mixStatus'),
+    emptyHint=$('emptyHint'), gasCloud=$('gasCloud'), canvas=$('bubblesCanvas');
+var ctx = canvas.getContext ? canvas.getContext('2d') : null;
+
+function announce(msg, warn){
+  feedbackEl.textContent = msg;
+  feedbackEl.className = 'feedback' + (warn ? ' warn' : '');
+}
+function labelOf(id){ var r = REAGENT_BY_ID[id]; return r ? r.name + ' (' + r.formula.replace(/&mdash;/g,'\u2014') + ')' : id; }
+function comboLabel(arr){
+  return arr.map(function(id){
+    var r = REAGENT_BY_ID[id];
+    return r ? (r.formula.indexOf('&mdash;') > -1 ? r.name : r.formula) : id;
+  }).join(' + ');
+}
+function timeNow(){
+  try{ return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+  catch(e){ return ''; }
+}
+
+/* ================= Shelf + chips ================= */
+function renderShelf(){
+  shelfEl.innerHTML = '';
+  REAGENTS.forEach(function(r){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'reagent';
+    b.setAttribute('data-id', r.id);
+    var inBeaker = beaker.indexOf(r.id) !== -1;
+    b.setAttribute('aria-pressed', inBeaker ? 'true' : 'false');
+    b.setAttribute('aria-label', r.name + ', ' + r.formula.replace(/&mdash;/g,'\u2014') + (inBeaker ? '. In the beaker. Activate to remove.' : '. Activate to add to beaker.'));
+    var dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = r.dot; dot.setAttribute('aria-hidden','true');
+    var txt = document.createElement('span');
+    var nm = document.createElement('span'); nm.className = 'rname'; nm.textContent = r.name;
+    var fm = document.createElement('span'); fm.className = 'rformula'; fm.textContent = r.formula.replace(/&mdash;/g,'\u2014');
+    var tag = document.createElement('span'); tag.className = 'in-tag'; tag.textContent = 'In beaker';
+    txt.appendChild(nm); txt.appendChild(fm);
+    b.appendChild(dot); b.appendChild(txt); b.appendChild(tag);
+    b.addEventListener('click', function(){ onShelfClick(r.id); });
+    shelfEl.appendChild(b);
+  });
+}
+function renderChips(){
+  chipsEl.innerHTML = '';
+  var lab = document.createElement('span'); lab.className = 'chips-label'; lab.textContent = 'In the beaker (' + beaker.length + '/3):';
+  chipsEl.appendChild(lab);
+  if(beaker.length === 0){
+    var none = document.createElement('span'); none.className = 'no-chips'; none.textContent = 'empty \u2014 add reagents from the shelf';
+    chipsEl.appendChild(none);
+  }
+  beaker.forEach(function(id){
+    var r = REAGENT_BY_ID[id];
+    var chip = document.createElement('button');
+    chip.type = 'button'; chip.className = 'chip';
+    chip.setAttribute('aria-label', 'Remove ' + r.name + ' from beaker');
+    var dot = document.createElement('span'); dot.className = 'cdot'; dot.style.background = r.dot; dot.setAttribute('aria-hidden','true');
+    var tx = document.createElement('span'); tx.textContent = r.formula.replace(/&mdash;/g,'\u2014');
+    var x = document.createElement('span'); x.className = 'x'; x.setAttribute('aria-hidden','true'); x.textContent = '\u00d7';
+    chip.appendChild(dot); chip.appendChild(tx); chip.appendChild(x);
+    chip.addEventListener('click', function(){ removeReagent(id); });
+    chipsEl.appendChild(chip);
+  });
+  mixStatus.textContent = beaker.length === 0 ? 'Empty beaker' : comboLabel(beaker);
+}
+
+function onShelfClick(id){
+  var r = REAGENT_BY_ID[id];
+  if(beaker.indexOf(id) !== -1){ removeReagent(id); return; }
+  if(beaker.length >= 3){
+    announce('Beaker is full (max 3). Click a chip in the beaker to remove something first.', true);
+    return;
+  }
+  beaker.push(id);
+  if(id === 'bleach' && beaker.indexOf('hcl') !== -1){
+    announce('Careful \u2014 bleach + acid in one beaker. Press React to see why that combination is dangerous\u2026 if you dare.', true);
+  } else {
+    announce(r.name + ' added. ' + (beaker.length >= 3 ? 'Beaker full \u2014 press React!' : 'Add another reagent, or press React now.'));
+  }
+  afterContentsChange(false);
+}
+function removeReagent(id){
+  var i = beaker.indexOf(id);
+  if(i === -1) return;
+  beaker.splice(i,1);
+  announce(REAGENT_BY_ID[id].name + ' removed from the beaker.');
+  afterContentsChange(beaker.length === 0);
+}
+function afterContentsChange(emptied){
+  /* Growth/liquid preview updates; a pending gas survives so you can
+     add limewater next to prove CO2 \u2014 unless the beaker was emptied. */
+  if(emptied){ pendingGas = null; }
+  hideOutcome();
+  renderShelf(); renderChips(); applyPreview();
+}
+function hideOutcome(){
+  resultCard.className = 'result';
+  safetyBanner.className = 'safety';
+  gasPanel.className = 'gas-panel';
+  gasCloud.className = 'gas-cloud';
+}
+
+/* ================= Beaker visuals ================= */
+function has(id){ return beaker.indexOf(id) !== -1; }
+function previewLiquidColor(){
+  if(beaker.length === 0) return null;
+  if(has('bleach') && has('hcl')) return '#D9D86B';
+  if(has('cuso4')){
+    if(has('zn') || has('fe')) return '#3565C9';
+    return '#3565C9';
+  }
+  if(has('indicator')){
+    if(has('naoh')) return '#8B5CF6';
+    if(has('hcl')) return '#E05252';
+    return '#3FA66A';
+  }
+  if(has('bleach')) return '#EFE9B8';
+  if(has('limewater')) return '#EDEBE0';
+  return '#DCEFE6';
+}
+function previewMetal(){
+  if(has('fe') && has('zn')) return 'fe+zn';
+  if(has('fe')) return 'fe';
+  if(has('zn')) return 'zn';
+  if(has('cu')) return 'cu';
+  return '';
+}
+function applyVisual(v){
+  var anyLiquid = beaker.some(function(id){ return !!LIQUIDS[id]; });
+  liquidEl.style.backgroundColor = v.liquid || '#DCEFE6';
+  liquidEl.style.height = anyLiquid ? '64%' : '0%';
+  pptEl.style.backgroundColor = v.ppt || 'transparent';
+  pptEl.style.height = (v.pptH ? v.pptH : 0) + 'px';
+  metalEl.innerHTML = METAL_HTML.hasOwnProperty(v.metal) ? METAL_HTML[v.metal] : '';
+  gasCloud.className = 'gas-cloud' + (v.cloud ? ' on' : '');
+  setTemperature(v.temp);
+  setBubbles(v.bubbles || 'none');
+  emptyHint.style.display = beaker.length ? 'none' : 'block';
+  sizeCanvas();
+}
+function applyPreview(){
+  if(beaker.length === 0){ applyVisual(V('#DCEFE6','',0,'none',24,'',false)); return; }
+  var col = previewLiquidColor();
+  applyVisual(V(col || '#DCEFE6', '', 0, 'none', 24, previewMetal(), false));
+}
+function setTemperature(t){
+  tempValue.textContent = t + '\u00b0C';
+  var pct = Math.max(4, Math.min(96, ((t - 12) / 30) * 100));
+  thermoFill.style.height = pct + '%';
+}
+
+/* bubbles */
+function sizeCanvas(){
+  if(!ctx) return;
+  var w = beakerEl.clientWidth || 250, h = beakerEl.clientHeight || 300;
+  var dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function spawnRate(){
+  if(bubblesLevel === 'vigorous') return 3;
+  if(bubblesLevel === 'steady') return 1.4;
+  if(bubblesLevel === 'slight') return 0.45;
+  return 0;
+}
+function drawBubbles(){
+  if(!ctx) return;
+  var w = beakerEl.clientWidth || 250, h = beakerEl.clientHeight || 300;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.strokeStyle = 'rgba(90,110,100,0.35)';
+  particles.forEach(function(p){
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  });
+}
+function bubbleLoop(){
+  if(bubblesLevel === 'none' || REDUCED){ rafId = null; return; }
+  var w = beakerEl.clientWidth || 250, h = beakerEl.clientHeight || 300;
+  var liquidTop = h * 0.36;
+  var rate = spawnRate();
+  var n = Math.floor(rate) + (Math.random() < (rate - Math.floor(rate)) ? 1 : 0);
+  for(var i=0;i<n;i++){
+    particles.push({x: 14 + Math.random()*(w-28), y: h - 6 - Math.random()*22, r: 1.5 + Math.random()*3.6, s: 0.7 + Math.random()*1.7, ph: Math.random()*6.28});
+  }
+  particles = particles.filter(function(p){ return p.y > liquidTop - 8; });
+  particles.forEach(function(p){ p.y -= p.s; p.x += Math.sin(p.ph += 0.05) * 0.35; });
+  if(particles.length > 170) particles.splice(0, particles.length - 170);
+  drawBubbles();
+  rafId = window.requestAnimationFrame(bubbleLoop);
+}
+function drawStaticBubbles(){
+  if(!ctx) return;
+  var w = beakerEl.clientWidth || 250, h = beakerEl.clientHeight || 300;
+  particles = [];
+  var counts = bubblesLevel === 'vigorous' ? 26 : (bubblesLevel === 'steady' ? 14 : (bubblesLevel === 'slight' ? 6 : 0));
+  for(var i=0;i<counts;i++){
+    particles.push({x: 16 + ((i*53) % Math.max(30,(w-32))), y: h - 14 - ((i*37) % 150), r: 2 + (i%4)});
+  }
+  drawBubbles();
+}
+function setBubbles(level){
+  bubblesLevel = level;
+  if(rafId){ window.cancelAnimationFrame(rafId); rafId = null; }
+  if(level === 'none'){ particles = []; drawBubbles(); return; }
+  if(REDUCED){ drawStaticBubbles(); return; }
+  rafId = window.requestAnimationFrame(bubbleLoop);
+}
+function shakeBeaker(){
+  if(REDUCED) return;
+  beakerEl.classList.remove('shake');
+  void beakerEl.offsetWidth;
+  beakerEl.classList.add('shake');
+}
+window.addEventListener('resize', function(){ sizeCanvas(); if(REDUCED && bubblesLevel !== 'none') drawStaticBubbles(); });
+
+/* ================= Reaction engine ================= */
+function limewaterMilkyOutcome(){
+  return {
+    title:'Limewater turns milky \u2014 CO\u2082 proven!',
+    obs:'The limewater goes cloudy white, like milk. The invisible CO\u2082 gas from your last reaction has just been caught and identified.',
+    eq:'CO\u2082(g) + Ca(OH)\u2082(aq) \u2192 CaCO\u2083(s) + H\u2082O(l)',
+    expl:'Carbon dioxide + limewater \u2192 insoluble white calcium carbonate. This milky precipitate is THE classic test for CO\u2082 \u2014 the same chemistry that furs up kettles in hard-water areas.',
+    visual:V('#EFEDE0', '#F4F1E6', 20, 'none', 25, '', false),
+    gas:null, quests:['prove'], consumedGas:true
+  };
+}
+function hintFor(set){
+  if(set.indexOf('bleach') !== -1 && set.indexOf('hcl') === -1)
+    return 'Bleach alone is safe-ish, but never mix it with an acid or ammonia. Try an acid + carbonate or acid + metal combo instead \u2014 and keep bleach away from acids entirely.';
+  if(set.indexOf('hcl') !== -1)
+    return 'You have an acid. Classic partners: a carbonate (fizzes CO\u2082), zinc or iron (bubbles H\u2082), or an alkali like NaOH / limewater (neutralisation).';
+  if(set.indexOf('na2co3') !== -1)
+    return 'Carbonate on its own just dissolves. Add an ACID to make it fizz out CO\u2082 \u2014 or barium chloride to precipitate white BaCO\u2083.';
+  if(set.indexOf('cuso4') !== -1)
+    return 'Copper(II) sulfate (blue) loves company: iron or zinc chase the blue away (displacement), NaOH grows a blue precipitate, BaCl\u2082 gives a white one.';
+  if(set.indexOf('indicator') !== -1)
+    return 'Indicator only changes colour with an acid or an alkali. Add HCl (red) or NaOH (purple) and look again.';
+  if(set.indexOf('bacl2') !== -1)
+    return 'Barium chloride precipitates sulfate ions (white BaSO\u2084 with CuSO\u2084) and carbonate ions (white BaCO\u2083 with Na\u2082CO\u2083).';
+  if(set.indexOf('naoh') !== -1)
+    return 'Sodium hydroxide reacts with acids (neutralisation) and with CuSO\u2084 (blue precipitate). Try one of those partners.';
+  if(set.indexOf('limewater') !== -1)
+    return 'Limewater is an alkali: try it with an acid (neutralisation) or with sodium carbonate (white precipitate) \u2014 or make CO\u2082 first, then add limewater to prove it.';
+  if(set.indexOf('cu') !== -1)
+    return 'Copper is too unreactive to displace hydrogen or itself. Pair copper sulfate with iron or zinc instead to see displacement happen.';
+  return 'Try a classic pairing: acid + carbonate (fizz), acid + metal (bubbles), acid + alkali (neutralisation), or copper sulfate + iron/zinc (blue chased away).';
+}
+function noReactionOutcome(set, customTitle){
+  var col = previewLiquidColor() || '#DCEFE6';
+  return {
+    title: customTitle || 'No visible reaction',
+    obs:'Nothing obvious happened \u2014 no bubbles, no colour change, no precipitate, no warming. The beaker just sits there.',
+    eq:'No (visible) reaction',
+    expl: hintFor(set),
+    visual:V(col, '', 0, 'none', 24, previewMetal(), false),
+    gas:null, quests:[], noreaction:true
+  };
+}
+function evaluate(set){
+  /* 1. CO2 waiting + limewater added next = milky proof */
+  if(pendingGas === 'co2' && set.indexOf('limewater') !== -1){
+    return limewaterMilkyOutcome();
+  }
+  /* 2. Exact combination */
+  var exact = REACTION_BY_KEY[keyOf(set)];
+  if(exact) return exact;
+  /* 3. Pair-core reaction + inert third (water / indicator) */
+  for(var i=0;i<set.length;i++){
+    for(var j=i+1;j<set.length;j++){
+      var pair = [set[i], set[j]];
+      var hit = REACTION_BY_KEY[keyOf(pair)];
+      if(!hit || hit.safety) continue;
+      var extra = set.filter(function(x){ return pair.indexOf(x) === -1; });
+      var inertOnly = extra.every(function(x){ return x === 'water' || x === 'indicator'; });
+      if(inertOnly){
+        var clone = {};
+        for(var k in hit){ if(hit.hasOwnProperty(k)) clone[k] = hit[k]; }
+        var note = extra.indexOf('indicator') !== -1
+          ? ' (The indicator is present too \u2014 it colours the mixture but does not change the main reaction.)'
+          : ' (The extra water just dilutes everything.)';
+        clone.obs = hit.obs + note;
+        return clone;
+      }
+    }
+  }
+  /* 4. Fallback \u2014 always explain, never blank */
+  return noReactionOutcome(set);
+}
+
+function completeQuests(ids){
+  var newly = [];
+  (ids || []).forEach(function(qid){
+    if(!progress.quests[qid]){
+      progress.quests[qid] = true;
+      progress.score += 100;
+      newly.push(qid);
+    }
+  });
+  return newly;
+}
+function appendNotebook(combo, observation, equation){
+  progress.notebook.push({t: timeNow(), combo: combo, obs: observation, eq: equation});
+  if(progress.notebook.length > 80) progress.notebook = progress.notebook.slice(-80);
+}
+function renderNotebook(){
+  var list = $('notebookList');
+  list.innerHTML = '';
+  $('notebookEmpty').style.display = progress.notebook.length ? 'none' : 'block';
+  progress.notebook.slice().reverse().forEach(function(n){
+    var li = document.createElement('li');
+    var tm = document.createElement('span'); tm.className = 'ntime'; tm.textContent = n.t || '';
+    var cb = document.createElement('span'); cb.className = 'ncombo'; cb.textContent = n.combo;
+    var ob = document.createElement('span'); ob.textContent = n.obs ? ' \u2014 ' + n.obs : '';
+    var eq = document.createElement('span'); eq.className = 'neq'; eq.textContent = n.eq || '';
+    li.appendChild(tm); li.appendChild(cb); li.appendChild(ob); li.appendChild(eq);
+    list.appendChild(li);
+  });
+}
+function renderProgress(){
+  $('scoreValue').textContent = progress.score;
+  $('scoreValueTop').textContent = progress.score;
+  $('attemptsValue').textContent = progress.attempts;
+  var done = QUESTS.filter(function(q){ return progress.quests[q.id]; }).length;
+  $('questCount').textContent = done + '/' + QUESTS.length;
+  $('questCountTop').textContent = done + '/' + QUESTS.length;
+  var sp=$('sharedProgress'); if(sp) sp.textContent = 'Score ' + progress.score + ' pts \u00b7 Quests ' + done + '/' + QUESTS.length;
+  var list = $('questList');
+  list.innerHTML = '';
+  QUESTS.forEach(function(q){
+    var li = document.createElement('li');
+    li.className = 'quest' + (progress.quests[q.id] ? ' done' : '');
+    if(progress.quests[q.id]) li.setAttribute('aria-label', q.title + ' \u2014 completed');
+    var tick = document.createElement('span'); tick.className = 'tick'; tick.setAttribute('aria-hidden','true');
+    tick.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5 6 12 13.5 4"/></svg>';
+    var body = document.createElement('span');
+    var t = document.createElement('span'); t.className = 'qtitle'; t.textContent = q.title;
+    var h = document.createElement('span'); h.className = 'qhint'; h.textContent = q.hint;
+    body.appendChild(t); body.appendChild(h);
+    var pts = document.createElement('span'); pts.className = 'qpts'; pts.textContent = '+100';
+    li.appendChild(tick); li.appendChild(body); li.appendChild(pts);
+    list.appendChild(li);
+  });
+}
+
+function showOutcome(outcome, comboText){
+  resultTitle.textContent = outcome.title;
+  resultObs.textContent = outcome.obs;
+  resultEquation.textContent = outcome.eq;
+  resultExplain.textContent = outcome.expl;
+  resultCard.className = 'result show';
+  questBadge.className = 'quest-badge';
+  safetyBanner.className = 'safety' + (outcome.safety ? ' show' : '');
+  if(outcome.gas){
+    gasPanel.className = 'gas-panel show';
+    if(outcome.gas === 'co2'){
+      gasTitle.textContent = 'Gas made \u2014 CO\u2082 (probably). Test it:';
+      gasHint.textContent = 'Bubble it through limewater, or try the squeaky pop test. Only one of them will prove CO\u2082.';
+    } else if(outcome.gas === 'h2'){
+      gasTitle.textContent = 'Gas made \u2014 H\u2082 (probably). Test it:';
+      gasHint.textContent = 'Try the squeaky pop test with a lit splint \u2014 or waste a test on limewater and see what happens.';
+    } else if(outcome.gas === 'cl2'){
+      gasTitle.textContent = 'Gas made \u2014 but do NOT test it:';
+      gasHint.textContent = 'Chlorine is toxic. The test buttons are there to teach you to refuse. Try one and see.';
+    }
+  } else {
+    gasPanel.className = 'gas-panel';
+  }
+}
+
+function runReaction(){
+  if(beaker.length === 0){
+    announce('The beaker is empty \u2014 add at least one reagent from the shelf first.', true);
+    return;
+  }
+  var combo = beaker.slice();
+  var outcome = evaluate(combo);
+  progress.attempts += 1;
+
+  pendingGas = outcome.consumedGas ? null : (outcome.gas || null);
+
+  applyVisual(outcome.visual);
+  if(outcome.noreaction || outcome.safety) shakeBeaker();
+  showOutcome(outcome, comboLabel(combo));
+
+  var newly = completeQuests(outcome.quests);
+  if(newly.length){
+    questBadge.className = 'quest-badge show';
+    questBadge.textContent = '+100 Quest complete!';
+    var names = newly.map(function(qid){
+      var q = QUESTS.filter(function(x){ return x.id === qid; })[0];
+      return q ? q.title : qid;
+    }).join(', ');
+    announce(outcome.title + ' \u2014 Quest complete: ' + names + '! (+100 pts)');
+  } else if(outcome.safety){
+    announce('Chlorine gas! Toxic \u2014 in real life you would leave and tell your teacher. No points for this one.', true);
+  } else if(outcome.noreaction){
+    announce('No visible reaction. ' + outcome.expl, true);
+  } else {
+    announce(outcome.title + ' \u2014 read the observation and equation below.');
+  }
+
+  appendNotebook(comboLabel(combo), outcome.title + ': ' + outcome.obs, outcome.eq);
+  saveProgress();
+  renderProgress();
+  renderNotebook();
+}
+
+/* ================= Gas tests ================= */
+function showTestResult(title, obs, eq, expl){
+  resultTitle.textContent = title;
+  resultObs.textContent = obs;
+  resultEquation.textContent = eq;
+  resultExplain.textContent = expl;
+  resultCard.className = 'result show';
+}
+function runGasTest(kind){
+  if(!pendingGas){
+    announce('No gas waiting to test \u2014 make a gas first (acid + carbonate, or acid + zinc/iron).');
+    return;
+  }
+  if(pendingGas === 'cl2'){
+    showTestResult('Test refused \u2014 correctly!',
+      'You do not test chlorine. It damages lungs and eyes. The correct lab behaviour is: stop, step back, ventilate, inform your teacher.',
+      'Bleach + acid \u2192 Cl\u2082 (toxic) \u2014 never test, never sniff',
+      'The other test button does exactly the same thing here: refuse. Weapons-grade safety instinct beats curiosity. That refusal is the lesson \u2014 and the only correct answer.');
+    announce('Refused! Chlorine is toxic \u2014 never test it. Step back and tell your teacher.', true);
+    appendNotebook('Gas test refused (cl2)', 'Chlorine identified as toxic \u2014 test refused', 'Bleach + acid \u2192 Cl\u2082');
+    saveProgress(); renderNotebook();
+    return;
+  }
+  if(kind === 'limewater'){
+    if(pendingGas === 'co2'){
+      var newly = completeQuests(['prove']);
+      showTestResult('Limewater: milky white \u2014 CO\u2082 proven!',
+        'The limewater turns cloudy white. The gas was carbon dioxide \u2014 proven, not guessed.',
+        'CO\u2082(g) + Ca(OH)\u2082(aq) \u2192 CaCO\u2083(s) + H\u2082O(l)',
+        'White calcium carbonate precipitate clouds the limewater. That milky result is the standard laboratory test for CO\u2082.');
+      questBadge.className = newly.length ? 'quest-badge show' : 'quest-badge';
+      applyVisual(V('#EFEDE0', '#F4F1E6', 20, 'none', 25, '', false));
+      gasPanel.className = 'gas-panel';
+      announce(newly.length ? 'Milky! CO\u2082 proven. Quest complete: Prove the gas with limewater! (+100 pts)' : 'Milky! CO\u2082 proven by the limewater test.');
+      appendNotebook('CO\u2082 gas + limewater test', 'Limewater turns milky white \u2014 CO\u2082 confirmed', 'CO\u2082 + Ca(OH)\u2082 \u2192 CaCO\u2083 + H\u2082O');
+      pendingGas = null;
+      saveProgress(); renderProgress(); renderNotebook();
+    } else {
+      showTestResult('Limewater stays clear \u2014 not CO\u2082!',
+        'The limewater remains perfectly clear. That gas was not carbon dioxide.',
+        'No reaction \u2014 gas is not CO\u2082',
+        'Limewater only goes milky for CO\u2082. A clear result is still real data: it rules CO\u2082 out. Try the squeaky pop test instead.');
+      announce('No milkiness \u2014 limewater says this is not CO\u2082. Try the pop test!');
+      appendNotebook('H\u2082 gas + limewater test', 'Limewater stays clear \u2014 not CO\u2082', 'No reaction');
+      gasPanel.className = 'gas-panel show';
+      saveProgress(); renderNotebook();
+    }
+  } else if(kind === 'pop'){
+    if(pendingGas === 'h2'){
+      showTestResult('SQUEAKY POP! \u2014 hydrogen proven!',
+        'POP! The lit splint squeaks as the hydrogen burns. Classic.',
+        '2H\u2082(g) + O\u2082(g) \u2192 2H\u2082O(l)',
+        'Hydrogen burns in oxygen with a squeaky pop. That sound is the standard test for H\u2082 \u2014 the lightest gas there is.');
+      if(!REDUCED){
+        setBubbles('vigorous');
+        window.setTimeout(function(){ if(bubblesLevel === 'vigorous') setBubbles('none'); }, 850);
+      }
+      gasPanel.className = 'gas-panel';
+      announce('Squeaky pop! Hydrogen confirmed.');
+      appendNotebook('H\u2082 gas + pop test', 'Squeaky pop \u2014 hydrogen confirmed', '2H\u2082 + O\u2082 \u2192 2H\u2082O');
+      pendingGas = null;
+      saveProgress(); renderNotebook();
+    } else {
+      showTestResult('No pop \u2014 that was not hydrogen!',
+        'Nothing happens with the lit splint. The gas does not burn\u2026 because it is CO\u2082, not H\u2082.',
+        'No reaction \u2014 gas is not H\u2082',
+        'Carbon dioxide actually puts flames OUT (fire extinguishers use it). A failed test is useful evidence \u2014 now prove CO\u2082 with limewater.');
+      announce('No pop \u2014 CO\u2082 does not burn. Try the limewater test instead.');
+      appendNotebook('CO\u2082 gas + pop test', 'No pop \u2014 not hydrogen', 'No reaction');
+      gasPanel.className = 'gas-panel show';
+      saveProgress(); renderNotebook();
+    }
+  }
+}
+
+/* ================= Wiring ================= */
+$('reactBtn').addEventListener('click', runReaction);
+$('limewaterTestBtn').addEventListener('click', function(){ runGasTest('limewater'); });
+$('popTestBtn').addEventListener('click', function(){ runGasTest('pop'); });
+$('clearBeakerBtn').addEventListener('click', function(){
+  beaker = [];
+  pendingGas = null;
+  hideOutcome();
+  renderShelf(); renderChips(); applyPreview();
+  announce('Beaker rinsed and emptied. Fresh start \u2014 what will you mix?');
+});
+$('clearNotebookBtn').addEventListener('click', function(){
+  progress.notebook = [];
+  saveProgress(); renderNotebook();
+  announce('Notebook cleared. Your score and quests are untouched.');
+});
+var resetArmed = false, resetTimer = null;
+$('resetLabBtn').addEventListener('click', function(){
+  var btn = $('resetLabBtn');
+  if(!resetArmed){
+    resetArmed = true;
+    btn.classList.add('armed');
+    btn.textContent = 'Click again to confirm \u2014 wipe score, quests & notebook';
+    announce('Reset Lab will wipe your score, quests, experiments and notebook. Click the button again to confirm.', true);
+    resetTimer = window.setTimeout(function(){
+      resetArmed = false; btn.classList.remove('armed');
+      btn.textContent = 'Reset lab (clear score & progress)';
+    }, 4000);
+    return;
+  }
+  window.clearTimeout(resetTimer);
+  resetArmed = false;
+  btn.classList.remove('armed');
+  btn.textContent = 'Reset lab (clear score & progress)';
+  progress = {score:0, attempts:0, quests:{}, notebook:[]};
+  beaker = []; pendingGas = null;
+  saveProgress();
+  hideOutcome();
+  renderShelf(); renderChips(); applyPreview(); resetStationStates(); renderProgress(); renderNotebook();
+  announce('Lab reset. Score 0, quests cleared, notebook blank. Go make some fizzes!');
+});
+
+
+/* ================= v2 stations ================= */
+function subNum(n){ var m={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'}; return String(n).replace(/[0-9]/g,function(c){return m[c];}); }
+function gcd2(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a || 1; }
+function stationSay(elId,msg,warn){ var el=$(elId); if(!el) return; el.textContent=msg; el.className='feedback'+(warn?' warn':''); }
+function bumpAttempt(){ progress.attempts += 1; }
+function awardStationQuest(qid,elId,okMsg){
+  var newly = completeQuests([qid]);
+  bumpAttempt(); saveProgress(); renderProgress(); renderNotebook();
+  if(newly.length){ stationSay(elId, okMsg + ' Quest complete! (+100 pts)'); return true; }
+  return false;
+}
+
+/* ---------- Tabs ---------- */
+var STATION_PANELS = {bench:'stationBench',periodic:'stationPeriodic',organic:'stationOrganic',rates:'stationRates',ph:'stationPh',separation:'stationSeparation'};
+var activeStation = 'bench';
+function switchStation(name){
+  if(!STATION_PANELS[name]) return;
+  activeStation = name;
+  Object.keys(STATION_PANELS).forEach(function(k){
+    var panel = $(STATION_PANELS[k]); if(panel) panel.hidden = (k !== name);
+  });
+  var tabs = document.querySelectorAll('[data-station]');
+  tabs.forEach(function(b){
+    var on = b.getAttribute('data-station') === name;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+  });
+  if(name !== 'bench' && rafId){ window.cancelAnimationFrame(rafId); rafId = null; }
+  if(name === 'bench' && !REDUCED && bubblesLevel !== 'none' && !rafId){ rafId = window.requestAnimationFrame(bubbleLoop); }
+  if(name === 'rates'){ startRateClock(); drawRateParticles(); drawRateChart(); }
+  else { stopRateClock(); }
+  if(name === 'periodic'){ drawPtChart(); }
+}
+(function initTabs(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-station]'));
+  tabs.forEach(function(b,idx){
+    b.addEventListener('click', function(){ switchStation(b.getAttribute('data-station')); });
+    b.addEventListener('keydown', function(ev){
+      if(ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      ev.preventDefault();
+      var next = tabs[(idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      next.focus(); switchStation(next.getAttribute('data-station'));
+    });
+  });
+})();
+
+/* ---------- Station 2: Periodic Table Explorer ---------- */
+var ELEMENTS = [
+  {z:1,sym:'H',name:'Hydrogen',a:1,g:1,p:1,cat:'nonmetal',radius:31,ie:1312,en:2.20},
+  {z:2,sym:'He',name:'Helium',a:4,g:18,p:1,cat:'noble',radius:28,ie:2372,en:null},
+  {z:3,sym:'Li',name:'Lithium',a:7,g:1,p:2,cat:'alkali',radius:128,ie:520,en:0.98},
+  {z:4,sym:'Be',name:'Beryllium',a:9,g:2,p:2,cat:'alkaline',radius:96,ie:900,en:1.57},
+  {z:5,sym:'B',name:'Boron',a:11,g:13,p:2,cat:'metalloid',radius:84,ie:801,en:2.04},
+  {z:6,sym:'C',name:'Carbon',a:12,g:14,p:2,cat:'nonmetal',radius:76,ie:1086,en:2.55},
+  {z:7,sym:'N',name:'Nitrogen',a:14,g:15,p:2,cat:'nonmetal',radius:71,ie:1402,en:3.04},
+  {z:8,sym:'O',name:'Oxygen',a:16,g:16,p:2,cat:'nonmetal',radius:66,ie:1314,en:3.44},
+  {z:9,sym:'F',name:'Fluorine',a:19,g:17,p:2,cat:'halogen',radius:57,ie:1681,en:3.98},
+  {z:10,sym:'Ne',name:'Neon',a:20,g:18,p:2,cat:'noble',radius:58,ie:2081,en:null},
+  {z:11,sym:'Na',name:'Sodium',a:23,g:1,p:3,cat:'alkali',radius:166,ie:496,en:0.93},
+  {z:12,sym:'Mg',name:'Magnesium',a:24,g:2,p:3,cat:'alkaline',radius:141,ie:738,en:1.31},
+  {z:13,sym:'Al',name:'Aluminium',a:27,g:13,p:3,cat:'metal',radius:121,ie:578,en:1.61},
+  {z:14,sym:'Si',name:'Silicon',a:28,g:14,p:3,cat:'metalloid',radius:111,ie:787,en:1.90},
+  {z:15,sym:'P',name:'Phosphorus',a:31,g:15,p:3,cat:'nonmetal',radius:107,ie:1012,en:2.19},
+  {z:16,sym:'S',name:'Sulphur',a:32,g:16,p:3,cat:'nonmetal',radius:105,ie:1000,en:2.58},
+  {z:17,sym:'Cl',name:'Chlorine',a:35,g:17,p:3,cat:'halogen',radius:102,ie:1251,en:3.16},
+  {z:18,sym:'Ar',name:'Argon',a:40,g:18,p:3,cat:'noble',radius:106,ie:1521,en:null},
+  {z:19,sym:'K',name:'Potassium',a:39,g:1,p:4,cat:'alkali',radius:203,ie:419,en:0.82},
+  {z:20,sym:'Ca',name:'Calcium',a:40,g:2,p:4,cat:'alkaline',radius:197,ie:590,en:1.00},
+  {z:26,sym:'Fe',name:'Iron',a:56,g:8,p:4,cat:'transition',radius:124,ie:763,en:1.83},
+  {z:29,sym:'Cu',name:'Copper',a:63,g:11,p:4,cat:'transition',radius:132,ie:745,en:1.90},
+  {z:30,sym:'Zn',name:'Zinc',a:64,g:12,p:4,cat:'transition',radius:122,ie:906,en:1.65},
+  {z:35,sym:'Br',name:'Bromine',a:79,g:17,p:4,cat:'halogen',radius:120,ie:1140,en:2.96},
+  {z:47,sym:'Ag',name:'Silver',a:107,g:11,p:5,cat:'transition',radius:145,ie:731,en:1.93},
+  {z:53,sym:'I',name:'Iodine',a:127,g:17,p:5,cat:'halogen',radius:139,ie:1008,en:2.66},
+  {z:79,sym:'Au',name:'Gold',a:197,g:11,p:6,cat:'transition',radius:136,ie:890,en:2.54},
+  {z:37,sym:'Rb',name:'Rubidium',a:85,g:1,p:5,cat:'alkali',radius:220,ie:403,en:0.82},
+  {z:38,sym:'Sr',name:'Strontium',a:88,g:2,p:5,cat:'alkaline',radius:215,ie:550,en:0.95},
+  {z:55,sym:'Cs',name:'Caesium',a:133,g:1,p:6,cat:'alkali',radius:244,ie:376,en:0.79},
+  {z:56,sym:'Ba',name:'Barium',a:138,g:2,p:6,cat:'alkaline',radius:222,ie:503,en:0.89}
+];
+var ELEMENT_BY_SYM = {};
+ELEMENTS.forEach(function(e){ ELEMENT_BY_SYM[e.sym]=e; });
+/* trend-only rows (no tiles needed) so Group 1/2 graphs run Li–Cs and Be–Ba */
+var TREND_EXTRA = {
+  Rb:{sym:'Rb',name:'Rubidium',radius:220,ie:403,en:0.82},
+  Cs:{sym:'Cs',name:'Caesium',radius:244,ie:376,en:0.79},
+  Sr:{sym:'Sr',name:'Strontium',radius:215,ie:550,en:0.95},
+  Ba:{sym:'Ba',name:'Barium',radius:222,ie:503,en:0.89}
+};
+function trendRow(sym){ return ELEMENT_BY_SYM[sym] || TREND_EXTRA[sym]; }
+var PT_SERIES = {p2:['Li','Be','B','C','N','O','F','Ne'],p3:['Na','Mg','Al','Si','P','S','Cl','Ar'],g1:['Li','Na','K','Rb','Cs'],g2:['Be','Mg','Ca','Sr','Ba']};
+var PT_METRICS = {
+  ie:{label:'First ionisation energy (kJ/mol)',unit:' kJ/mol',dec:0},
+  radius:{label:'Covalent radius (pm)',unit:' pm',dec:0},
+  en:{label:'Electronegativity (Pauling)',unit:'',dec:2}
+};
+function electronShells(z){
+  var subshells=[[1,2],[2,2],[2,6],[3,2],[3,6],[4,2],[3,10],[4,6],[5,2],[4,10],[5,6],[6,2],[4,14],[5,10],[6,6],[7,2]];
+  var shells=[0,0,0,0,0,0,0], left=z;
+  subshells.forEach(function(s){
+    if(left<=0) return;
+    var take=Math.min(s[1],left); shells[s[0]-1]+=take; left-=take;
+  });
+  /* school exceptions: Cu, Ag, Au are (n-1)d10 ns1, not (n-1)d9 ns2 */
+  if(z===29){ shells[3]-=1; shells[2]+=1; }
+  if(z===47){ shells[4]-=1; shells[3]+=1; }
+  if(z===79){ shells[5]-=1; shells[4]+=1; }
+  while(shells.length && shells[shells.length-1]===0) shells.pop();
+  return shells;
+}
+function extremeSym(syms,mode){
+  var best=null,bestV= mode==='max' ? -Infinity : Infinity;
+  syms.forEach(function(s){ var r=trendRow(s); if(!r||r.ie==null) return; if((mode==='max'&&r.ie>bestV)||(mode==='min'&&r.ie<bestV)){bestV=r.ie;best=s;} });
+  return best;
+}
+var PT_CHALLENGES = [
+  {quest:'pt-period2', text:'Challenge 1: click the Period 2 element with the highest first ionisation energy. (Hint: plot ionisation energy for Period 2 and look at the right-hand end.)', target:extremeSym(PT_SERIES.p2,'max')},
+  {quest:'pt-period3', text:'Challenge 2: click the Period 3 element with the highest first ionisation energy.', target:extremeSym(PT_SERIES.p3,'max')},
+  {quest:'pt-group1', text:'Challenge 3: click the Group 1 element with the lowest first ionisation energy (Li down to Cs).', target:extremeSym(PT_SERIES.g1,'min')}
+];
+var ptActiveChallenge = -1, ptSelected = null;
+function renderPtGrid(){
+  var grid=$('ptGrid'); grid.innerHTML='';
+  ELEMENTS.forEach(function(e){
+    var b=document.createElement('button');
+    b.type='button'; b.className='pt-tile cat-'+e.cat;
+    b.style.gridColumn=String(e.g); b.style.gridRow=String(e.p);
+    b.setAttribute('aria-pressed', ptSelected===e.sym ? 'true':'false');
+    b.setAttribute('aria-label', e.name+', '+e.sym+', atomic number '+e.z+'. Show details.');
+    b.innerHTML='<span class="tz">'+e.z+'</span><span class="tsym">'+e.sym+'</span><span class="tname">'+e.name+'</span>';
+    b.addEventListener('click', function(){ selectElement(e); });
+    grid.appendChild(b);
+  });
+}
+function selectElement(e){
+  ptSelected=e.sym;
+  renderPtGrid();
+  var protons=e.z, electrons=e.z, neutrons=e.a-e.z;
+  var shells=electronShells(e.z).join('.');
+  $('elBigSym').textContent=e.sym;
+  $('elNameLine').textContent=e.name;
+  var excNote = (e.z===29||e.z===47||e.z===79) ? ' (the familiar ns¹ exception: one electron sits in the outer s subshell instead of the d subshell — that is why Cu is 2.8.18.1, not 2.8.17.2)' : '';
+  $('elNote').textContent='Mass number '+e.a+' is the most abundant isotope, so neutrons = '+e.a+' − '+e.z+' = '+neutrons+'. A neutral '+
+    e.name.toLowerCase()+' atom has as many electrons as protons.';
+  var stats=[
+    ['Atomic number (protons)',protons],['Electrons',electrons],
+    ['Neutrons (A − Z)',neutrons],['Mass number (A)',e.a],
+    ['Electron arrangement',shells],['Group / Period',e.g+' / '+e.p],
+    ['First ionisation energy',e.ie+' kJ/mol'],['Electronegativity (Pauling)',e.en==null?'no Pauling value':e.en.toFixed(2)]
+  ];
+  $('elStats').innerHTML = stats.map(function(s){
+    return '<div class="el-stat"><span class="v">'+s[1]+'</span><span class="l">'+s[0]+'</span></div>';
+  }).join('') + '<p style="grid-column:1/-1;margin:0;font-size:.82rem;color:var(--ink-soft)">Electrons fill shells as '+shells+excNote+'.</p>';
+  if(ptActiveChallenge>=0){
+    var ch=PT_CHALLENGES[ptActiveChallenge];
+    if(ch && e.sym===ch.target){
+      var targetRow=trendRow(e.sym);
+      appendNotebook('Periodic challenge: '+e.name, 'Highest/lowest found by checking the data table — IE₁ = '+targetRow.ie+' kJ/mol', e.sym+' (Z='+e.z+')');
+      awardStationQuest(ch.quest,'ptFeedback','Correct! '+e.name+' ('+e.sym+') — IE₁ = '+targetRow.ie+' kJ/mol, read straight off the trend data.');
+      ptActiveChallenge=-1;
+      document.querySelectorAll('[data-ptc]').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+      $('ptChallengeText').textContent='Challenge solved! Pick another challenge above, or keep exploring the table.';
+      renderProgress();
+      return;
+    }
+    stationSay('ptFeedback', e.name+' has IE₁ = '+e.ie+' kJ/mol — but that is not the answer to the active challenge. Check the graph, then click again.', true);
+  } else {
+    stationSay('ptFeedback', e.name+' ('+e.sym+'): Z='+e.z+', arrangement '+shells+'. Pick a challenge above to hunt with purpose.');
+  }
+}
+function drawPtChart(){
+  var cv=$('ptChart'); if(!cv||!cv.getContext) return;
+  var metric=$('ptMetric').value, series=$('ptSeries').value;
+  var m=PT_METRICS[metric], syms=PT_SERIES[series];
+  var rows=syms.map(trendRow);
+  var vals=rows.map(function(r){ return r?r[metric]:null; }).filter(function(v){ return v!=null; });
+  var ctx2=cv.getContext('2d');
+  var W=cv.width,H=cv.height,padL=78,padR=24,padT=38,padB=48;
+  var min=Math.min.apply(null,vals), max=Math.max.apply(null,vals), span=(max-min)||1;
+  min-=span*0.12; max+=span*0.12;
+  function X(i){ return padL + i*(W-padL-padR)/Math.max(1,rows.length-1); }
+  function Y(v){ return padT + (max-v)/(max-min)*(H-padT-padB); }
+  ctx2.clearRect(0,0,W,H);
+  ctx2.fillStyle='#FFFDF8'; ctx2.fillRect(0,0,W,H);
+  ctx2.font='700 15px Outfit, sans-serif'; ctx2.fillStyle='#123B2A';
+  ctx2.fillText(m.label+' — '+$('ptSeries').selectedOptions[0].textContent, padL, 22);
+  ctx2.font='12px Outfit, sans-serif'; ctx2.strokeStyle='#E4DCC8'; ctx2.fillStyle='#5A675F';
+  for(var g=0;g<=4;g++){
+    var v=min+(max-min)*g/4, y=Y(v);
+    ctx2.beginPath(); ctx2.moveTo(padL,y); ctx2.lineTo(W-padR,y); ctx2.stroke();
+    ctx2.fillText(m.dec?v.toFixed(m.dec):String(Math.round(v)), 8, y+4);
+  }
+  var started=false;
+  rows.forEach(function(r,i){
+    var v=r?r[metric]:null, x=X(i);
+    ctx2.fillStyle='#5A675F'; ctx2.font='700 13px Outfit, sans-serif';
+    ctx2.fillText(r?r.sym:'?', x-8, H-padB+20);
+    ctx2.fillText(r?String(i+1):'', x-3, H-padB+36);
+    if(v==null){ ctx2.fillStyle='#B45309'; ctx2.fillText('no value', x-22, Y((min+max)/2)); started=false; return; }
+    var y=Y(v);
+    if(started){ ctx2.strokeStyle='#147A4A'; ctx2.lineWidth=2.5; ctx2.beginPath(); ctx2.moveTo(X(i-1),Y(rows[i-1][metric])); ctx2.lineTo(x,y); ctx2.stroke(); }
+    started=true;
+    ctx2.fillStyle='#147A4A'; ctx2.beginPath(); ctx2.arc(x,y,5,0,Math.PI*2); ctx2.fill();
+    ctx2.fillStyle='#123B2A'; ctx2.font='700 12px Outfit, sans-serif';
+    ctx2.fillText(m.dec?v.toFixed(m.dec):String(Math.round(v)), x-16, y-10);
+  });
+  var tbl='<table class="data-table"><caption class="data-caption" style="text-align:left">'+m.label+' — values plotted</caption><tr><th>Element</th><th>'+m.label+'</th></tr>'+
+    rows.map(function(r){ var v=r?r[metric]:null; return '<tr><td>'+(r?r.sym+' ('+r.name+')':'?')+'</td><td>'+(v==null?'no value':(m.dec?v.toFixed(m.dec):String(Math.round(v)))+m.unit)+'</td></tr>'; }).join('')+'</table>';
+  $('ptDataTable').innerHTML=tbl;
+  cv.setAttribute('aria-label','Trend graph: '+m.label+' for '+$('ptSeries').selectedOptions[0].textContent+'. Values are also in the data table below the graph.');
+}
+(function initPeriodic(){
+  if(!$('ptGrid')) return;
+  renderPtGrid();
+  $('ptMetric').addEventListener('change',drawPtChart);
+  $('ptSeries').addEventListener('change',drawPtChart);
+  document.querySelectorAll('[data-ptc]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var idx=parseInt(b.getAttribute('data-ptc'),10);
+      ptActiveChallenge=idx;
+      document.querySelectorAll('[data-ptc]').forEach(function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); });
+      $('ptChallengeText').textContent=PT_CHALLENGES[idx].text;
+      stationSay('ptFeedback','Challenge active — now click the tile that answers it.');
+      drawPtChart();
+    });
+  });
+})();
+
+/* ---------- Station 3: Organic Chemistry Builder ---------- */
+var ORG_ROOTS=['','meth','eth','prop','but','pent','hex'];
+var orgBonds=[]; /* 'single' | 'double' between consecutive carbons */
+function orgN(){ return orgBonds.length+1; }
+function orgHCounts(){
+  var n=orgN(), hs=[];
+  for(var i=0;i<n;i++){
+    var used=0;
+    if(i>0) used += orgBonds[i-1]==='double'?2:1;
+    if(i<n-1) used += orgBonds[i]==='double'?2:1;
+    hs.push(Math.max(0,4-used));
+  }
+  return hs;
+}
+function orgHasDouble(){ return orgBonds.indexOf('double')!==-1; }
+function orgFormulaStr(){
+  var n=orgN(), h=orgHCounts().reduce(function(a,b){return a+b;},0);
+  var s='C'+(n>1?subNum(n):'')+'H'+(h===1?'':subNum(h));
+  if(h===0) s='C'+(n>1?subNum(n):'');
+  return {str:s,n:n,h:h};
+}
+function orgName(){
+  var n=orgN(), root=ORG_ROOTS[n];
+  if(!orgHasDouble()) return root+'ane';
+  if(n===1) return root+'ene';
+  var loc=orgBonds.indexOf('double')+1;
+  return root+'-'+loc+'-ene';
+}
+function orgCombustion(){
+  var f=orgFormulaStr(), n=f.n, h=f.h;
+  /* fuel + (n + h/4) O2 -> n CO2 + (h/2) H2O ; scale x4 then divide by gcd */
+  var raw=[4, 4*n+h, 4*n, 2*h];
+  var g=raw.reduce(gcd2);
+  var c=raw.map(function(v){return v/g;});
+  function cf(v){ return v===1?'':String(v); }
+  return cf(c[0])+f.str+' + '+cf(c[1])+'O'+subNum(2)+' → '+cf(c[2])+'CO'+subNum(2)+' + '+cf(c[3])+'H'+subNum(2)+'O';
+}
+function renderOrg(){
+  var chain=$('orgChain'); chain.innerHTML='';
+  var hs=orgHCounts(), n=orgN();
+  for(var i=0;i<n;i++){
+    var atom=document.createElement('span'); atom.className='atom';
+    atom.setAttribute('aria-hidden','true');
+    atom.innerHTML='<span class="asym">C'+subNum(i+1)+'</span><span class="ah">H'+subNum(hs[i])+'</span>';
+    chain.appendChild(atom);
+    if(i<n-1){
+      (function(idx){
+        var b=document.createElement('button');
+        b.type='button'; b.className='bond-btn';
+        var isD=orgBonds[idx]==='double';
+        b.textContent=isD?'=':'—';
+        b.setAttribute('aria-label','Bond between carbon '+(idx+1)+' and carbon '+(idx+2)+' is '+(isD?'double':'single')+'. Activate to switch to '+(isD?'single':'double')+'.');
+        b.addEventListener('click', function(){
+          if(orgBonds[idx]==='double'){ orgBonds[idx]='single'; }
+          else { orgBonds=orgBonds.map(function(x,j){ return j===idx?'double':'single'; }); stationSay('orgFeedback','Double bond placed between C'+(idx+1)+' and C'+(idx+2)+'. The other bonds snapped back to single — one C=C is all this station allows (school alkane/alkene rules).'); }
+          renderOrg();
+        });
+        chain.appendChild(b);
+      })(i);
+    }
+  }
+  var f=orgFormulaStr(), dbl=orgHasDouble();
+  $('orgFormula').textContent=f.str;
+  $('orgName').textContent=orgName();
+  $('orgGeneral').textContent = dbl
+    ? 'General formula check: an alkene is CₙH₂ₙ — here n='+f.n+', so H should be '+subNum(2*f.n)+'. Your chain gives H'+subNum(f.h)+'. ✓'
+    : 'General formula check: an alkane is CₙH₂ₙ₊₂ — here n='+f.n+', so H should be '+subNum(2*f.n+2)+'. Your chain gives H'+subNum(f.h)+'. ✓';
+  $('orgCombustion').textContent=orgCombustion();
+  if(n===3 && dbl){
+    appendNotebook('Organic builder','Built an alkene with 3 carbons: '+orgName()+' '+f.str, orgCombustion());
+    awardStationQuest('org-alkene3','orgFeedback','That is '+orgName()+' — 3 carbons, one C=C double bond, formula '+f.str+'.');
+  }
+}
+(function initOrganic(){
+  if(!$('orgChain')) return;
+  $('orgAddBtn').addEventListener('click', function(){
+    if(orgN()>=6){ stationSay('orgFeedback','Six carbons is the garage limit here — the chain is full.',true); return; }
+    orgBonds.push('single'); renderOrg();
+    stationSay('orgFeedback','Carbon '+orgN()+' added. Formula so far: '+orgFormulaStr().str+' ('+orgName()+').');
+  });
+  $('orgRemoveBtn').addEventListener('click', function(){
+    if(orgBonds.length===0){ stationSay('orgFeedback','One carbon (methane) is the smallest hydrocarbon — nothing left to remove.',true); return; }
+    orgBonds.pop(); renderOrg();
+  });
+  $('orgClearBtn').addEventListener('click', function(){
+    orgBonds=[]; $('orgFlame').className='flame off';
+    $('orgBurnText').textContent='Back to methane. Press "Burn it" to see how CH₄ burns.';
+    renderOrg(); stationSay('orgFeedback','Fresh chain: methane, CH₄.');
+  });
+  $('orgBurnBtn').addEventListener('click', function(){
+    var f=orgFormulaStr(), name=orgName(), dbl=orgHasDouble();
+    bumpAttempt();
+    var flame=$('orgFlame'), txt=$('orgBurnText');
+    if(dbl){
+      flame.className='flame sooty';
+      txt.textContent='Sooty yellow flame — '+name+' is an alkene (CₙH₂ₙ). More carbon per hydrogen means incomplete combustion with soot unless the air supply is generous.';
+    } else {
+      flame.className='flame clean';
+      txt.textContent='Clean, pale-blue flame — '+name+' is an alkane burning completely: hydrocarbons + oxygen → carbon dioxide + water. Blue, almost smokeless when the air supply is good.';
+    }
+    appendNotebook('Combustion: '+name+' '+f.str, dbl?'Burns with a sooty yellow flame':'Burns with a clean pale-blue flame', orgCombustion());
+    saveProgress(); renderNotebook();
+    if(f.n===1 && !dbl){
+      awardStationQuest('org-methane','orgFeedback','Methane balanced: '+orgCombustion()+'. Count the atoms — C:1=1, H:4=4, O:4=4. That balancing is the quest.');
+    } else {
+      stationSay('orgFeedback','Burned '+name+' ('+f.str+'): '+orgCombustion()+'. '+(dbl?'See that soot? That is unburnt carbon from incomplete combustion.':'Clean flame, complete combustion.'));
+    }
+  });
+  renderOrg();
+})();
+
+/* ---------- Station 4: Reaction Rates Lab ---------- */
+var rateState={T:25,conc:1.0,surface:1.0,catalyst:false,baseline:null,samples:[],t:0,clock:null,raf:null,parts:[]};
+function rateNow(){
+  var tempFactor=Math.pow(2,(rateState.T-25)/10);
+  var catFactor=rateState.catalyst?3:1;
+  return {rate:0.020*rateState.conc*rateState.surface*tempFactor*catFactor,tempFactor:tempFactor,catFactor:catFactor};
+}
+function fmtRate(v){ return v>=1? v.toFixed(2) : v>=0.1? v.toFixed(3) : v.toFixed(4); }
+function renderRateReadout(){
+  var r=rateNow();
+  $('rateTempOut').textContent=rateState.T+'°C';
+  $('rateConcOut').textContent=rateState.conc.toFixed(1)+' mol/dm³';
+  $('rateSurfaceOut').textContent=rateState.surface.toFixed(1)+'×';
+  $('rateValue').textContent=fmtRate(r.rate);
+  $('rateBreakdown').textContent='rate = 0.020 × '+rateState.conc.toFixed(1)+' (concentration) × '+rateState.surface.toFixed(1)+' (surface) × '+r.tempFactor.toFixed(2)+' (temperature: 2^(('+rateState.T+'−25)/10)) × '+r.catFactor+' (catalyst) = '+fmtRate(r.rate)+' mol dm⁻³ s⁻¹';
+  if(rateState.baseline){
+    var b=rateState.baseline;
+    $('rateBaselineInfo').textContent='Baseline: '+fmtRate(b.rate)+' at '+b.T+'°C, conc '+b.conc.toFixed(1)+', surface '+b.surface.toFixed(1)+', catalyst '+(b.catalyst?'on':'off')+'. Now ×'+(r.rate/b.rate).toFixed(2)+' of that.';
+  }
+}
+function checkRateQuests(midChange){
+  var b=rateState.baseline; if(!b) return;
+  var r=rateNow();
+  if(Math.abs(rateState.conc-b.conc)<1e-9 && Math.abs(rateState.surface-b.surface)<1e-9 && rateState.catalyst===b.catalyst &&
+     rateState.T!==b.T && r.rate>=2*b.rate*(1-1e-9)){
+    appendNotebook('Rates lab','Doubled rate by temperature alone: '+fmtRate(b.rate)+' → '+fmtRate(r.rate)+' mol dm⁻³ s⁻¹ at '+rateState.T+'°C','rate ∝ 2^((T−25)/10)');
+    awardStationQuest('rates-double','rateFeedback','Temperature alone took the rate from '+fmtRate(b.rate)+' to '+fmtRate(r.rate)+' mol dm⁻³ s⁻¹ — at least double, with concentration, surface and catalyst untouched.');
+  }
+}
+function pushRateSample(){
+  var r=rateNow();
+  rateState.t+=1;
+  rateState.samples.push({t:rateState.t,rate:r.rate});
+  if(rateState.samples.length>120) rateState.samples.shift();
+  drawRateChart();
+}
+function drawRateChart(){
+  var cv=$('rateChart'); if(!cv||!cv.getContext||!rateState.samples.length) return;
+  var ctx2=cv.getContext('2d'), W=cv.width,H=cv.height,padL=72,padR=22,padT=34,padB=44;
+  var maxR=0,maxT=10;
+  rateState.samples.forEach(function(s){ if(s.rate>maxR)maxR=s.rate; if(s.t>maxT)maxT=s.t; });
+  if(rateState.baseline) maxR=Math.max(maxR, rateState.baseline.rate*2.15);
+  maxR*=1.15; if(maxR<=0)maxR=1;
+  function X(t){ return padL+t/maxT*(W-padL-padR); }
+  function Y(v){ return padT+(maxR-v)/maxR*(H-padT-padB); }
+  ctx2.clearRect(0,0,W,H); ctx2.fillStyle='#FFFDF8'; ctx2.fillRect(0,0,W,H);
+  ctx2.font='700 15px Outfit, sans-serif'; ctx2.fillStyle='#123B2A';
+  ctx2.fillText('Rate against time (model)',padL,22);
+  ctx2.font='12px Outfit, sans-serif'; ctx2.strokeStyle='#E4DCC8'; ctx2.fillStyle='#5A675F';
+  for(var g=0;g<=4;g++){ var v=maxR*g/4,y=Y(v); ctx2.beginPath();ctx2.moveTo(padL,y);ctx2.lineTo(W-padR,y);ctx2.stroke(); ctx2.fillText(fmtRate(v),6,y+4); }
+  ctx2.fillText('time (s) →', W-110, H-8);
+  ctx2.strokeStyle='#147A4A'; ctx2.lineWidth=2.5; ctx2.beginPath();
+  rateState.samples.forEach(function(s,i){ if(i===0)ctx2.moveTo(X(s.t),Y(s.rate)); else ctx2.lineTo(X(s.t),Y(s.rate)); });
+  ctx2.stroke();
+  ctx2.fillStyle='#B45309';
+  rateState.samples.forEach(function(s){ ctx2.beginPath(); ctx2.arc(X(s.t),Y(s.rate),3,0,Math.PI*2); ctx2.fill(); });
+  if(rateState.baseline){
+    ctx2.strokeStyle='#B45309'; ctx2.setLineDash([6,5]); ctx2.lineWidth=1.5;
+    ctx2.beginPath(); ctx2.moveTo(padL,Y(rateState.baseline.rate)); ctx2.lineTo(W-padR,Y(rateState.baseline.rate)); ctx2.stroke(); ctx2.setLineDash([]);
+    ctx2.fillStyle='#B45309'; ctx2.font='700 12px Outfit, sans-serif';
+    ctx2.fillText('baseline ×1', padL+4, Y(rateState.baseline.rate)-6);
+    ctx2.fillText('baseline ×2', padL+4, Y(rateState.baseline.rate*2)-6);
+  }
+}
+function rateParticleCount(){ return Math.max(10,Math.min(48,Math.round(8+20*rateState.conc))); }
+function seedRateParticles(){
+  rateState.parts=[];
+  for(var i=0;i<48;i++){
+    var a=Math.random()*Math.PI*2;
+    rateState.parts.push({x:30+Math.random()*580,y:30+Math.random()*240,dx:Math.cos(a),dy:Math.sin(a)});
+  }
+}
+function drawRateParticlesStep(){
+  var cv=$('rateParticles'); if(!cv||!cv.getContext) return;
+  var ctx2=cv.getContext('2d'), W=cv.width,H=cv.height;
+  var speed=2.4*Math.sqrt((rateState.T+273.15)/298.15);
+  ctx2.clearRect(0,0,W,H); ctx2.fillStyle='#F3EFE0'; ctx2.fillRect(0,0,W,H);
+  ctx2.strokeStyle='#CFC4A6'; ctx2.strokeRect(6,6,W-12,H-12);
+  var n=rateParticleCount();
+  for(var i=0;i<n;i++){
+    var p=rateState.parts[i];
+    p.x+=p.dx*speed; p.y+=p.dy*speed;
+    if(p.x<14){p.x=14;p.dx=Math.abs(p.dx);} if(p.x>W-14){p.x=W-14;p.dx=-Math.abs(p.dx);}
+    if(p.y<14){p.y=14;p.dy=Math.abs(p.dy);} if(p.y>H-14){p.y=H-14;p.dy=-Math.abs(p.dy);}
+    ctx2.fillStyle=rateState.catalyst?'#B45309':'#147A4A';
+    ctx2.beginPath(); ctx2.arc(p.x,p.y,7,0,Math.PI*2); ctx2.fill();
+    ctx2.fillStyle='#FFFDF8'; ctx2.font='700 9px Outfit, sans-serif';
+    ctx2.fillText('A',p.x-3,p.y+3);
+  }
+}
+function drawRateParticles(){
+  if(!rateState.parts.length) seedRateParticles();
+  drawRateParticlesStep();
+  if(rateState.raf) window.cancelAnimationFrame(rateState.raf);
+  if(!REDUCED && activeStation==='rates'){
+    var loop=function(){ if(activeStation!=='rates'){rateState.raf=null;return;} drawRateParticlesStep(); rateState.raf=window.requestAnimationFrame(loop); };
+    rateState.raf=window.requestAnimationFrame(loop);
+  }
+}
+function startRateClock(){
+  if(rateState.clock) return;
+  rateState.clock=window.setInterval(function(){ pushRateSample(); },1000);
+}
+function stopRateClock(){
+  if(rateState.clock){ window.clearInterval(rateState.clock); rateState.clock=null; }
+  if(rateState.raf){ window.cancelAnimationFrame(rateState.raf); rateState.raf=null; }
+}
+(function initRates(){
+  if(!$('rateTemp')) return;
+  seedRateParticles();
+  function onControl(fromSlider){
+    rateState.T=parseInt($('rateTemp').value,10);
+    rateState.conc=parseFloat($('rateConc').value);
+    rateState.surface=parseFloat($('rateSurface').value);
+    renderRateReadout(); drawRateParticles(); checkRateQuests(fromSlider);
+  }
+  ['rateTemp','rateConc','rateSurface'].forEach(function(id){
+    $(id).addEventListener('input', function(){ onControl(true); });
+    $(id).addEventListener('change', function(){ pushRateSample(); });
+  });
+  $('rateCatalystBtn').addEventListener('click', function(){
+    var wasOn=rateState.catalyst;
+    rateState.catalyst=!wasOn;
+    this.setAttribute('aria-pressed', rateState.catalyst?'true':'false');
+    this.textContent=rateState.catalyst?'Catalyst in (on) — tap to remove':'Add catalyst';
+    renderRateReadout(); drawRateParticles(); pushRateSample();
+    if(rateState.catalyst && !wasOn){
+      var r=rateNow();
+      appendNotebook('Rates lab','Catalyst added at unchanged settings', 'rate now '+fmtRate(r.rate)+' mol dm⁻³ s⁻¹ (×3 in the model)');
+      awardStationQuest('rates-catalyst','rateFeedback','Catalyst in — same temperature, concentration and surface, but the rate jumped to '+fmtRate(r.rate)+' mol dm⁻³ s⁻¹. The catalyst lowered the activation energy, so far more collisions succeed. It is not used up.');
+    } else {
+      stationSay('rateFeedback','Catalyst removed. Rate is back to '+fmtRate(rateNow().rate)+' mol dm⁻³ s⁻¹ under the same conditions.');
+    }
+    checkRateQuests(true);
+  });
+  $('rateBaselineBtn').addEventListener('click', function(){
+    var r=rateNow();
+    rateState.baseline={T:rateState.T,conc:rateState.conc,surface:rateState.surface,catalyst:rateState.catalyst,rate:r.rate};
+    bumpAttempt(); saveProgress();
+    renderRateReadout(); drawRateChart(); pushRateSample();
+    stationSay('rateFeedback','Baseline recorded: '+fmtRate(r.rate)+' mol dm⁻³ s⁻¹ at '+rateState.T+'°C. Now raise ONLY the temperature (leave the other sliders and catalyst alone) until the dashed ×2 line is beaten.');
+  });
+  renderRateReadout();
+})();
+
+/* ---------- Station 5: pH & Neutralisation Lab ---------- */
+var PH_COLOURS=['#C81E1E','#D92323','#E85A17','#ED7B16','#F0A202','#D9C527','#A8C256','#3FA66A','#2A9D8F','#2F80ED','#3B5BDB','#5B5BD6','#8B5CF6','#7C2D8E','#5B21B6'];
+var PH_NAMES=['strong acid','strong acid','acid','acid','weak acid','weak acid','nearly neutral','neutral','nearly neutral','weak alkali','weak alkali','alkali','alkali','strong alkali','strong alkali'];
+var phState={vol:25,h:2500,oh:0,totalAcidIn:2500,dilutedFrom1:false,wasNeutral:false};
+function phCompute(){
+  var net=phState.h-phState.oh;
+  var concMolPerDm3 = Math.abs(net)/(1000*phState.vol); /* µmol per (1000·cm³) = mol/dm³ */
+  var ph;
+  if(net>0) ph=-Math.log10(concMolPerDm3);
+  else if(net<0) ph=14-(-Math.log10(concMolPerDm3));
+  else ph=7;
+  return {net:net,conc:concMolPerDm3,ph:ph};
+}
+function fmtPH(v){ return (Math.round(v*100)/100).toFixed(2); }
+function renderPh(justDiluted){
+  var c=phCompute(), ph=c.ph;
+  ph=Math.max(0,Math.min(14,ph));
+  var idx=Math.max(0,Math.min(14,Math.round(ph)));
+  $('phValue').textContent=fmtPH(ph);
+  $('phColourName').textContent='Universal indicator: '+PH_NAMES[idx]+' (colour of pH '+idx+')';
+  var liq=$('phLiquid');
+  liq.style.backgroundColor=PH_COLOURS[idx];
+  liq.style.height=Math.max(14,Math.min(88,phState.vol*1.7))+'%';
+  $('phVolLabel').textContent=phState.vol+' cm³';
+  var netTxt = c.net>0 ? c.net+' µmol H⁺ still unneutralised'
+    : c.net<0 ? (-c.net)+' µmol OH⁻ in excess'
+    : 'H⁺ and OH⁻ exactly balanced — neutralisation complete';
+  $('phMoles').innerHTML='H⁺ added: <strong>'+phState.h+' µmol</strong> · OH⁻ added: <strong>'+phState.oh+' µmol</strong><br>'+netTxt+' · total volume <strong>'+phState.vol+' cm³</strong> · excess concentration <strong>'+c.conc.toExponential(2)+' mol/dm³</strong> → pH = −log₁₀[H⁺] (or 14 − pOH) = <strong>'+fmtPH(ph)+'</strong>';
+  var cells=$('phScale').children;
+  for(var i=0;i<cells.length;i++) cells[i].className='ph-cell'+(i===idx?' now':'');
+  var ep=$('phEndpoint');
+  if(c.net===0 && phState.totalAcidIn>0){
+    ep.textContent='ENDPOINT — pH 7.00, indicator green. Acid and alkali have cancelled exactly.';
+    if(!phState.wasNeutral){
+      appendNotebook('pH lab','Neutralised exactly: '+phState.h+' µmol H⁺ vs '+phState.oh+' µmol OH⁻ in '+phState.vol+' cm³', 'HCl + NaOH → NaCl + H₂O (pH 7)');
+      awardStationQuest('ph-neutralise','phFeedback','Exact neutralisation! '+phState.h+' µmol of H⁺ met '+phState.oh+' µmol of OH⁻ — pH 7.00, endpoint green. That is a perfect titration.');
+    }
+    phState.wasNeutral=true;
+  } else {
+    phState.wasNeutral=false;
+    ep.textContent = c.net>0 ? 'acid still in excess — keep adding alkali (go slow with 1 cm³ additions near the end).' : 'alkali now in excess — add acid if you want to come back down.';
+  }
+  if(justDiluted && phState.dilutedFrom1 && ph>=1.95 && ph<=2.05){
+    appendNotebook('pH lab','Diluted pH ≈1 strong acid to pH '+fmtPH(ph)+' ('+phState.vol+' cm³)', '[H⁺] fell tenfold → pH rose by 1');
+    awardStationQuest('ph-dilute','phFeedback','pH '+fmtPH(ph)+' from pH 1 by dilution alone — [H⁺] dropped tenfold, so pH climbed by exactly 1.00. No alkali touched it.');
+  }
+}
+function phAction(kind,cm3){
+  var umolPerCm3=100; /* 0.1 mol/dm³ × 1 cm³ = 100 µmol */
+  if(kind==='acid'){ phState.vol+=cm3; phState.h+=cm3*umolPerCm3; phState.totalAcidIn+=cm3*umolPerCm3; }
+  if(kind==='alkali'){ phState.vol+=cm3; phState.oh+=cm3*umolPerCm3; }
+  if(kind==='dil2' || kind==='dil10'){
+    var before=phCompute().ph;
+    if(before>=0.9 && before<=1.1) phState.dilutedFrom1=true;
+    phState.vol*= (kind==='dil2'?2:10);
+    renderPh(true);
+    var now=phCompute().ph;
+    stationSay('phFeedback','Diluted ×'+(kind==='dil2'?'2':'10')+': volume '+phState.vol+' cm³, moles unchanged. pH '+fmtPH(before)+' → '+fmtPH(now)+'.');
+    return;
+  }
+  renderPh(false);
+  var c=phCompute();
+  stationSay('phFeedback','Now: '+phState.vol+' cm³, net '+(c.net>0?c.net+' µmol H⁺ left':c.net<0?(-c.net)+' µmol OH⁻ excess':'exactly neutral')+' — pH '+fmtPH(c.ph)+'.');
+}
+(function initPh(){
+  if(!$('phLiquid')) return;
+  var scale=$('phScale');
+  for(var i=0;i<15;i++){
+    var d=document.createElement('span'); d.className='ph-cell';
+    d.style.backgroundColor=PH_COLOURS[i]; d.textContent=String(i);
+    scale.appendChild(d);
+  }
+  $('phStartBtn').addEventListener('click', function(){
+    phState={vol:25,h:2500,oh:0,totalAcidIn:2500,dilutedFrom1:false,wasNeutral:false};
+    renderPh(false);
+    stationSay('phFeedback','Fresh beaker: 25 cm³ of 0.1 M HCl = 2500 µmol H⁺, [H⁺] = 0.10 mol/dm³, pH 1.00. The alkali you need is exactly 25 cm³ of 0.1 M NaOH.');
+  });
+  $('phAddAlkali1').addEventListener('click', function(){ phAction('alkali',1); });
+  $('phAddAlkali5').addEventListener('click', function(){ phAction('alkali',5); });
+  $('phAddAcid1').addEventListener('click', function(){ phAction('acid',1); });
+  $('phAddAcid5').addEventListener('click', function(){ phAction('acid',5); });
+  $('phDil2Btn').addEventListener('click', function(){ phAction('dil2',0); });
+  $('phDil10Btn').addEventListener('click', function(){ phAction('dil10',0); });
+  renderPh(false);
+})();
+
+/* ---------- Station 6: Separation Techniques Game ---------- */
+var SEP_MIXTURES=[
+  {id:'sand-salt',quest:'sep-sandsalt',title:'Mixture 1 — sand + salt + water',
+   desc:'A beaker of salty water with sand stirred through it. Goal: recover BOTH the dry sand AND salt crystals, using the fewest sensible steps.',
+   steps:[
+     {id:'add-water',text:'Add water and stir — the salt dissolves, the sand does not',why:'Salt is soluble, sand is not: dissolving first lets you separate them.'},
+     {id:'filter',text:'Filter the mixture — sand stays on the filter paper',why:'Filtration traps the insoluble sand and lets the salt solution (filtrate) through.'},
+     {id:'evaporate',text:'Evaporate the filtrate gently — salt crystals are left behind',why:'Evaporating the water leaves the dissolved salt as crystals.'}
+   ],
+   distractors:[
+     {id:'magnet',text:'Sweep a magnet through the mixture',why:'Neither sand nor salt is magnetic — a magnet does nothing here. Save it for iron.'},
+     {id:'distil',text:'Distil the filtrate and collect the pure water',why:'Distillation would give you pure water instead — but the salt would be left wet in the flask, not as the dry crystals you were asked for.'}
+   ]},
+  {id:'iron-sand',quest:'sep-iron',title:'Mixture 2 — iron filings + sand (dry)',
+   desc:'A dry heap of iron filings mixed with sand. Goal: get the iron filings back out, pure. (No water, no dissolving — keep it simple.)',
+   steps:[
+     {id:'magnet-pass',text:'Run a strong magnet over (or through) the dry mixture — iron filings jump to it',why:'Iron is magnetic, sand is not — the filings are pulled straight out of the heap.'},
+     {id:'magnet-lift',text:'Lift the magnet away and shake the filings off into a separate dish',why:'Moving the magnet away carries the filings with it, leaving the sand behind where it was.'}
+   ],
+   distractors:[
+     {id:'filter',text:'Add water and filter the mixture',why:'That would wet everything and you would still have to dry it all again — and filtering does not separate iron from sand, both solids would sit on the paper together.'},
+     {id:'evaporate',text:'Heat the mixture strongly until something evaporates',why:'Neither iron nor sand evaporates at school-lab temperatures — you would just cook the mixture and separate nothing.'}
+   ]},
+  {id:'ethanol-water',quest:'sep-ethanol',title:'Mixture 3 — ethanol + water',
+   desc:'A clear liquid mixture of ethanol and water — filtering and magnets are useless, everything is dissolved. Goal: recover the ethanol. Remember their boiling points: ethanol 78 °C, water 100 °C.',
+   steps:[
+     {id:'heat-distil',text:'Heat the mixture gently (electric water bath) and distil — ethanol vapourises first at ~78 °C',why:'The liquids boil at different temperatures, so ethanol turns to vapour first and can be drawn off.'},
+     {id:'condense',text:'Condense the vapour in the cooled tube and collect the ethanol fraction',why:'Cooling turns the ethanol vapour straight back to liquid ethanol, collected pure-ish before the water boils.'}
+   ],
+   distractors:[
+     {id:'filter',text:'Filter the mixture through filter paper',why:'Both liquids pass straight through the paper together — nothing is trapped, nothing separated.'},
+     {id:'evaporate',text:'Evaporate the mixture to dryness in an open dish',why:'Everything would escape as vapour — the ethanol (the bit you want) would be lost into the air, and the water would linger longest. Distillation keeps the vapour and condenses it instead.'}
+   ]}
+];
+var sepCurrent=0, sepChosen=[], sepSeed=7;
+function sepShuffle(arr){
+  var a=arr.slice();
+  var s=sepSeed*9301+49297;
+  for(var i=a.length-1;i>0;i--){ s=(s*9301+49297)%233280; var j=Math.floor((s/233280)*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
+  return a;
+}
+function sepCards(){ var m=SEP_MIXTURES[sepCurrent]; return sepShuffle(m.steps.concat(m.distractors)); }
+function sepCardById(id){ var m=SEP_MIXTURES[sepCurrent]; var all=m.steps.concat(m.distractors); for(var i=0;i<all.length;i++) if(all[i].id===id) return all[i]; return null; }
+function renderSep(){
+  var m=SEP_MIXTURES[sepCurrent];
+  $('sepTitle').textContent=m.title;
+  $('sepDesc').textContent=m.desc;
+  document.querySelectorAll('[data-sep]').forEach(function(b,i){ b.setAttribute('aria-pressed', i===sepCurrent?'true':'false'); });
+  var pool=$('sepPool'); pool.innerHTML='';
+  sepCards().forEach(function(card){
+    if(sepChosen.indexOf(card.id)!==-1) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='step-card'; b.textContent=card.text;
+    b.addEventListener('click', function(){ sepChosen.push(card.id); renderSep(); stationSay('sepFeedback','Step '+(sepChosen.length)+' chosen. '+(sepChosen.length>=m.steps.length?'That could be the full sequence — check it when ready.':'Keep going — click the next step.')); });
+    pool.appendChild(b);
+  });
+  var seq=$('sepSeq'); seq.innerHTML='';
+  sepChosen.forEach(function(id){
+    var card=sepCardById(id);
+    var li=document.createElement('li');
+    var tx=document.createElement('span'); tx.textContent=card?card.text:id;
+    var rm=document.createElement('button');
+    rm.type='button'; rm.className='rm'; rm.textContent='×';
+    rm.setAttribute('aria-label','Remove step: '+(card?card.text:id));
+    (function(cid){ rm.addEventListener('click', function(){ sepChosen=sepChosen.filter(function(x){return x!==cid;}); renderSep(); }); })(id);
+    li.appendChild(tx); li.appendChild(rm); seq.appendChild(li);
+  });
+  $('sepSeqEmpty').style.display=sepChosen.length?'none':'block';
+}
+function sepExplainWrong(m){
+  var correctIds=m.steps.map(function(s){return s.id;});
+  for(var i=0;i<sepChosen.length;i++){
+    if(sepChosen[i]!==correctIds[i]){
+      var bad=sepCardById(sepChosen[i]);
+      var want=m.steps[i];
+      if(want) return 'First problem at step '+(i+1)+': you chose “'+(bad?bad.text:sepChosen[i])+'”. '+((bad&&bad.why)||'')+' At this point the correct step is: “'+want.text+'” — '+want.why;
+      return 'First problem at step '+(i+1)+': “'+(bad?bad.text:sepChosen[i])+'” is an extra step that does not belong. '+((bad&&bad.why)||'');
+    }
+  }
+  if(sepChosen.length<correctIds.length){
+    var miss=m.steps[sepChosen.length];
+    return 'Your sequence so far is right, but it is incomplete — the next correct step is: “'+miss.text+'” — '+miss.why;
+  }
+  return 'Order is wrong somewhere — compare step by step.';
+}
+(function initSeparation(){
+  if(!$('sepPool')) return;
+  document.querySelectorAll('[data-sep]').forEach(function(b){
+    b.addEventListener('click', function(){
+      sepCurrent=parseInt(b.getAttribute('data-sep'),10);
+      sepChosen=[]; sepSeed+=13;
+      $('sepExplain').textContent='No verdict yet — press "Check my sequence" when your order is complete.';
+      renderSep();
+    });
+  });
+  $('sepResetBtn').addEventListener('click', function(){ sepChosen=[]; renderSep(); stationSay('sepFeedback','Sequence cleared. Cards are back in the pool.'); });
+  $('sepShuffleBtn').addEventListener('click', function(){ sepSeed+=29; renderSep(); stationSay('sepFeedback','Cards re-shuffled — your chosen sequence is untouched.'); });
+  $('sepCheckBtn').addEventListener('click', function(){
+    var m=SEP_MIXTURES[sepCurrent];
+    bumpAttempt(); saveProgress();
+    var correctIds=m.steps.map(function(s){return s.id;});
+    var ok = sepChosen.length===correctIds.length && sepChosen.every(function(id,i){ return id===correctIds[i]; });
+    if(ok){
+      $('sepExplain').textContent='Exactly right: '+m.steps.map(function(s){return s.text.split(' — ')[0];}).join(' → ')+'. '+m.steps.map(function(s){return s.why;}).join(' ');
+      appendNotebook('Separation: '+m.title.split('—')[1].trim(), m.steps.map(function(s){return s.text;}).join(' then '), 'correct sequence');
+      awardStationQuest(m.quest,'sepFeedback','Separated! That sequence is correct for '+m.id.replace('-',' + ')+'.');
+    } else if(sepChosen.length===0){
+      stationSay('sepFeedback','No steps chosen yet — click cards in order first.',true);
+    } else {
+      $('sepExplain').textContent=sepExplainWrong(m);
+      stationSay('sepFeedback','Not quite — read the explanation, fix the sequence, and check again. Wrong tries cost nothing but teach a lot.',true);
+      saveProgress(); renderProgress();
+    }
+  });
+  renderSep();
+})();
+
+/* ---------- Reset hook for new stations ---------- */
+function resetStationStates(){
+  ptActiveChallenge=-1; ptSelected=null;
+  orgBonds=[]; var of=$('orgFlame'); if(of) of.className='flame off';
+  rateState={T:25,conc:1.0,surface:1.0,catalyst:false,baseline:null,samples:[],t:0,clock:rateState.clock,raf:null,parts:[]};
+  seedRateParticles();
+  var sl=$('rateTemp'); if(sl){ sl.value='25'; $('rateConc').value='1'; $('rateSurface').value='1'; }
+  var cb=$('rateCatalystBtn'); if(cb){ cb.setAttribute('aria-pressed','false'); cb.textContent='Add catalyst'; }
+  phState={vol:25,h:2500,oh:0,totalAcidIn:2500,dilutedFrom1:false,wasNeutral:false};
+  sepChosen=[]; sepSeed+=41;
+  stopRateClock();
+  renderPtGrid(); renderOrg(); renderRateReadout(); renderPh(false); renderSep(); drawPtChart();
+  if($('elBigSym')) $('elBigSym').textContent='—';
+}
+
+/* ================= Init ================= */
+renderShelf();
+renderChips();
+renderProgress();
+renderNotebook();
+applyPreview();
+if(progress.attempts > 0){
+  announce('Welcome back! Score ' + progress.score + ' pts, ' + progress.attempts + ' experiments done. Pick up where you left off.');
+}
+})();
+</script>
+<script>/*SP-LAB-READY*/(function(){var l=document.getElementById("sp-lab-loading");if(l)l.remove();})();</script>
+</body>
+</html>

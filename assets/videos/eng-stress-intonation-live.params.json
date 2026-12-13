@@ -1,0 +1,15 @@
+{
+ "seed": 2,
+ "params": {
+  "entry": {
+   "word": "present",
+   "syl": [
+    "pre",
+    "sent"
+   ],
+   "noun": "a gift",
+   "verb": "to give or show"
+  },
+  "seed": 2
+ }
+}

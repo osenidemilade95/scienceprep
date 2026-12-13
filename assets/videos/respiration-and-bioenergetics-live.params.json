@@ -1,0 +1,15 @@
+{
+ "seed": 2,
+ "params": {
+  "n": 2,
+  "ctx": "yeast",
+  "o2": 12,
+  "co2": 12,
+  "h2o": 12,
+  "atp_aer": 76,
+  "atp_ana": 4,
+  "ratio": 19,
+  "ana_prod": 4,
+  "seed": 2
+ }
+}

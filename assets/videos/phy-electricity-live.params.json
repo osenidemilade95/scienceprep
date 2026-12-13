@@ -1,0 +1,23 @@
+{
+ "seed": 42,
+ "params": {
+  "voltage": 12,
+  "r1": 4,
+  "r2": 6,
+  "t_charge": 10,
+  "r_series": 10,
+  "i_series": 1.2,
+  "v1s": 4.8,
+  "v2s": 7.199999999999999,
+  "r_parallel": 2.4,
+  "i1p": 3.0,
+  "i2p": 2.0,
+  "i_main": 5.0,
+  "p1": 36.0,
+  "p2": 24.0,
+  "p_total": 60.0,
+  "charge": 50.0,
+  "fuse": 6,
+  "meter_max": 10
+ }
+}

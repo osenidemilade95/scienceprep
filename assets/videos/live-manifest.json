@@ -1,0 +1,130 @@
+[
+ {
+  "topicId": "phy-motion",
+  "file": "assets/videos/phy-motion-live.mp4",
+  "poster": "assets/videos/phy-motion-live.jpg",
+  "durationSec": 68.3,
+  "sizeBytes": 1144567,
+  "title": "Motion and forces - watch the graphs grow"
+ },
+ {
+  "topicId": "phy-electricity",
+  "file": "assets/videos/phy-electricity-live.mp4",
+  "poster": "assets/videos/phy-electricity-live.jpg",
+  "durationSec": 66.8,
+  "sizeBytes": 1380624,
+  "title": "Electricity - series, parallel, live meters"
+ },
+ {
+  "topicId": "phy-work-energy-power",
+  "file": "assets/videos/phy-work-energy-power-live.mp4",
+  "poster": "assets/videos/phy-work-energy-power-live.jpg",
+  "durationSec": 63.6,
+  "sizeBytes": 1042645,
+  "title": "Work, energy and power - where does it go?"
+ },
+ {
+  "topicId": "moles-and-stoichiometry",
+  "file": "assets/videos/moles-and-stoichiometry-live.mp4",
+  "poster": "assets/videos/moles-and-stoichiometry-live.jpg",
+  "durationSec": 66.6,
+  "sizeBytes": 861808,
+  "title": "Moles: from grams to grams"
+ },
+ {
+  "topicId": "electrolysis",
+  "file": "assets/videos/electrolysis-live.mp4",
+  "poster": "assets/videos/electrolysis-live.jpg",
+  "durationSec": 76.7,
+  "sizeBytes": 1233726,
+  "title": "Electrolysis: watch the ions move"
+ },
+ {
+  "topicId": "bio-genetics",
+  "file": "assets/videos/bio-genetics-live.mp4",
+  "poster": "assets/videos/bio-genetics-live.jpg",
+  "durationSec": 78.4,
+  "sizeBytes": 992300,
+  "title": "Punnett squares: let the square count"
+ },
+ {
+  "topicId": "respiration-and-bioenergetics",
+  "file": "assets/videos/respiration-and-bioenergetics-live.mp4",
+  "poster": "assets/videos/respiration-and-bioenergetics-live.jpg",
+  "durationSec": 84.7,
+  "sizeBytes": 1095722,
+  "title": "Respiration: with or without oxygen"
+ },
+ {
+  "topicId": "fmt-calculus",
+  "file": "assets/videos/fmt-calculus-live.mp4",
+  "poster": "assets/videos/fmt-calculus-live.jpg",
+  "durationSec": 67.0,
+  "sizeBytes": 968155,
+  "title": "Differentiation: the gradient changes"
+ },
+ {
+  "topicId": "fmt-transformations",
+  "file": "assets/videos/fmt-transformations-live.mp4",
+  "poster": "assets/videos/fmt-transformations-live.jpg",
+  "durationSec": 68.6,
+  "sizeBytes": 845737,
+  "title": "Transformations: one triangle, one rule"
+ },
+ {
+  "topicId": "eng-stress-intonation",
+  "file": "assets/videos/eng-stress-intonation-live.mp4",
+  "poster": "assets/videos/eng-stress-intonation-live.jpg",
+  "durationSec": 66.2,
+  "sizeBytes": 901540,
+  "title": "Word stress: which syllable is loudest?"
+ },
+ {
+  "topicId": "phy-waves",
+  "file": "assets/videos/phy-waves-live.mp4",
+  "poster": "assets/videos/phy-waves-live.jpg",
+  "durationSec": 68.9,
+  "sizeBytes": 1211870,
+  "title": "Waves - measure the wavelength live"
+ },
+ {
+  "topicId": "phy-simple-harmonic-motion",
+  "file": "assets/videos/phy-simple-harmonic-motion-live.mp4",
+  "poster": "assets/videos/phy-simple-harmonic-motion-live.jpg",
+  "durationSec": 68.7,
+  "sizeBytes": 1338071,
+  "title": "Pendulum - period grows with length"
+ },
+ {
+  "topicId": "phy-circular-motion",
+  "file": "assets/videos/phy-circular-motion-live.mp4",
+  "poster": "assets/videos/phy-circular-motion-live.jpg",
+  "durationSec": 59.2,
+  "sizeBytes": 1117465,
+  "title": "Circular motion - velocity keeps turning"
+ },
+ {
+  "topicId": "fmt-conics",
+  "file": "assets/videos/fmt-conics-live.mp4",
+  "poster": "assets/videos/fmt-conics-live.jpg",
+  "durationSec": 72.6,
+  "sizeBytes": 1297992,
+  "title": "Parabola - two distances stay equal"
+ },
+ {
+  "topicId": "fmt-complex-numbers",
+  "file": "assets/videos/fmt-complex-numbers-live.mp4",
+  "poster": "assets/videos/fmt-complex-numbers-live.jpg",
+  "durationSec": 71.7,
+  "sizeBytes": 1025291,
+  "title": "Complex numbers - multiply by rotating"
+ },
+ {
+  "topicId": "fmt-limits-continuity",
+  "file": "assets/videos/fmt-limits-continuity-live.mp4",
+  "poster": "assets/videos/fmt-limits-continuity-live.jpg",
+  "durationSec": 60.1,
+  "sizeBytes": 923387,
+  "title": "Limits - the hole that has a limit"
+ }
+]

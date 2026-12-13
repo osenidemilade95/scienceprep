@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>SciencePrep — O-Level Entrance Exam Prep</title>
+<meta name="description" content="Pick your course, see your subjects, learn topic by topic, and practise with explained questions for WAEC, NECO and JAMB-pattern entrance preparation.">
+<link rel="icon" href="assets/scienceprep-logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#123B2A">
+<script>try{var __t=localStorage.getItem('scienceprep_theme_v1');if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  #splash { position: fixed; inset: 0; z-index: 999; background: var(--paper, #F7F3EC); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; transition: opacity .41s cubic-bezier(.24, 1, .4, 1); }
+  #splash img { width: 88px; height: 88px; }
+  #splash .splash-name { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; font-size: 1.75rem; color: var(--ink-green, #123B2A); line-height: 1.1; }
+  #splash .splash-name span { color: var(--green, #147A4A); }
+  #splash .splash-spin { width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--mint-2, #D8EDDD); border-top-color: var(--green, #147A4A); animation: splashspin .8s linear infinite; }
+  #splash .splash-sub { color: var(--muted, #5E6B63); font-size: .98rem; font-weight: 600; }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  @keyframes splashspin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #splash .splash-spin { animation: none; } #splash { transition: none; } }
+</style>
+</head>
+<body>
+<div id="splash" role="status" aria-label="Loading SciencePrep">
+  <img src="assets/scienceprep-logo.svg" alt="">
+  <div class="splash-name">Science<span>Prep</span></div>
+  <div class="splash-spin" aria-hidden="true"></div>
+  <div class="splash-sub">Loading SciencePrep…</div>
+</div>
+<a class="skip-link" href="#app">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="SciencePrep home">
+    <img class="brand-logo" src="assets/scienceprep-logo.svg" alt="">
+    <span class="brand-word">Science<span class="brand-accent">Prep</span><small>O-Level entrance prep</small></span>
+  </a>
+  <nav class="topnav" aria-label="Main">
+    <a href="#/" data-nav="home">Home</a>
+    <a href="#/courses" data-nav="courses">Courses</a>
+    <a href="#/practice" data-nav="practice">Practice</a>
+    <a href="#/progress" data-nav="progress">Progress</a>
+    <a href="#/chat" data-nav="chat">Chat</a>
+    <a href="#/labs" data-nav="labs">Labs</a>
+    <a href="#/classes" data-nav="classes">Classes</a>
+  </nav>
+  <span id="authArea"></span>
+  <button class="btn btn-primary btn-sm" id="tourReplayBtn" type="button">Replay tour</button>
+</header>
+
+<main id="app" class="wrap" tabindex="-1">
+  <div class="load-note" role="status"><span><span class="spinner-note" aria-hidden="true"></span>Loading SciencePrep…</span></div>
+  <noscript><div class="load-note">SciencePrep needs JavaScript enabled to load lessons and practice questions. Please enable JavaScript and reload.</div></noscript>
+</main>
+
+<footer class="footer">
+  <p>SciencePrep — O-Level entrance preparation for WAEC, NECO and JAMB-pattern exams.</p>
+  <p class="muted">Questions and lessons are original study materials written to the syllabus topics. Always confirm your chosen university's exact combination in its brochure.</p>
+</footer>
+
+<div id="tourRoot"></div>
+
+<script defer src="js/vendor/gsap.min.js"></script>
+<script defer src="js/data.js"></script>
+<script defer src="js/app.js"></script>
+<script defer src="js/polish.js"></script>
+<script>
+  setTimeout(function () {
+    var s = document.getElementById('splash');
+    if (s && !s.dataset.done) {
+      s.classList.add('hide');
+      setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 500);
+    }
+  }, 12000);
+</script>
+
+<div id="installPopup" class="install-popup" hidden role="dialog" aria-label="Get the SciencePrep app">
+  <h2>Get the SciencePrep app</h2>
+  <ul>
+    <li>Offline lessons, questions, videos and labs packs — study without spending data.</li>
+    <li>Continue where you left off, on any device.</li>
+    <li>AI tutor needs internet — live help works only when you are online.</li>
+  </ul>
+  <div class="install-actions">
+    <a class="btn btn-primary" id="installApkBtn" href="https://github.com/osenidemilade95/scienceprep/releases/latest/download/SciencePrep-latest.apk" target="_blank" rel="noopener">Download Android app</a>
+    <button type="button" class="btn btn-ghost" id="installDismissBtn">Not now</button>
+  </div>
+</div>
+</body>
+</html>

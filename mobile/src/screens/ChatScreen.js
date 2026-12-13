@@ -1,0 +1,264 @@
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useScreenTheme } from '../theme';
+import { AppContext } from '../context';
+import { AiNote, Card, EmptyState, GhostButton, PrimaryButton, ScreenHeader } from '../components';
+import MarkdownText from '../components/MarkdownText';
+import { Video, ResizeMode } from 'expo-av';
+import { chatApi, assetUrl, videoUrl, posterUrl } from '../api';
+import { getCachedCatalog } from '../storage';
+import { localVideoUri } from '../offline';
+
+function messagesOf(thread) {
+  if (!thread) return [];
+  const m = thread.messages || thread.thread?.messages || [];
+  return Array.isArray(m) ? m : [];
+}
+function bodyOf(msg) { return msg.body || msg.text || msg.content || ''; }
+function senderOf(msg) { return msg.senderRole || msg.role || (msg.sender && msg.sender.id ? 'other' : 'user'); }
+
+export default function ChatScreen({ navigation, route }) {
+  const { colors, styles } = useScreenTheme(makeStyles);
+  const { online, user } = useContext(AppContext);
+  const params = route.params || {};
+  const [view, setView] = useState('threads'); // threads | thread | teachers
+  const [threads, setThreads] = useState([]);
+  const [teachers, setTeachers] = useState([]);
+  const [thread, setThread] = useState(null);
+  const [mode, setMode] = useState(params.mode || 'ai');
+  const [teacherId, setTeacherId] = useState(params.teacherId || null);
+  const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [aiError, setAiError] = useState('');
+  const [videoUri, setVideoUri] = useState(null);
+  const [showVideo, setShowVideo] = useState(false);
+  const [catalogNames, setCatalogNames] = useState({});
+  const scrollRef = useRef(null);
+  const subjectId = params.subjectId || null;
+  const topicId = params.topicId || null;
+  const contextQuestionId = params.contextQuestionId || null;
+
+  const loadThreads = async () => {
+    try { const r = await chatApi.threads(); setThreads((r && (r.threads || r)) || []); } catch (_) {}
+  };
+  const loadTeachers = async () => {
+    try { const r = await chatApi.teachers(); setTeachers((r && (r.teachers || r)) || []); } catch (_) {}
+  };
+  useEffect(() => {
+    loadThreads(); loadTeachers();
+    (async () => {
+      const cat = await getCachedCatalog();
+      if (cat && cat.subjects) {
+        const names = {};
+        Object.entries(cat.subjects).forEach(([id, s]) => { names[id] = s.name; (s.topics || []).forEach((t) => { names[t.id] = t.name; }); });
+        setCatalogNames(names);
+      }
+    })();
+    // Deep-linked straight into a new AI chat for a topic/question:
+    if (params.mode === 'ai' && (subjectId || topicId || contextQuestionId)) {
+      createThread('ai', null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const createThread = async (m, tid) => {
+    if (!online) { setError('Chat needs internet. Lessons and packs still work offline.'); return; }
+    setError(''); setMode(m); if (tid) setTeacherId(tid);
+    try {
+      const created = await chatApi.createThread({ mode: m, teacherId: tid || undefined, subjectId: subjectId || undefined, topicId: topicId || undefined });
+      const th = (created && (created.thread || created)) || created;
+      setThread(th); setAiError('');
+      setView('thread');
+      if (th && th.id) {
+        try { const full = await chatApi.thread(th.id); setThread((full && (full.thread || full)) || th); } catch (_) {}
+      }
+      loadThreads();
+    } catch (e) { setError(e.message || 'Could not start this chat.'); }
+  };
+
+  const openThread = async (th) => {
+    setThread(th); setView('thread'); setAiError('');
+    setMode(th.mode || 'ai'); setTeacherId(th.teacherId || null);
+    try { const full = await chatApi.thread(th.id); setThread((full && (full.thread || full)) || th); } catch (_) {}
+  };
+
+  const send = async () => {
+    const body = input.trim();
+    if (!body || !thread || !thread.id || sending) return;
+    if (!online) { setError('You are offline — messages will send when you reconnect.'); return; }
+    setInput(''); setSending(true); setError(''); setAiError('');
+    const optimistic = { id: `local-${Date.now()}`, body, senderRole: 'user', role: 'user', createdAt: new Date().toISOString() };
+    setThread((t) => ({ ...t, messages: [...messagesOf(t), optimistic] }));
+    try {
+      const payload = { body, contextQuestionId: contextQuestionId || undefined, aiMode: mode === 'ai' ? 'tutor' : undefined };
+      const res = await chatApi.send(thread.id, payload);
+      const data = res || {};
+      if (data.aiError) setAiError(String(data.aiError.message || data.aiError));
+      const th = data.thread || data;
+      if (th && (th.messages || th.id)) {
+        setThread((prev) => {
+          const serverMsgs = messagesOf(th);
+          // Prefer server thread when it came back with messages; else append its last message.
+          if (serverMsgs.length) return { ...prev, ...th, messages: serverMsgs };
+          const last = data.message || data.reply;
+          return last ? { ...prev, messages: [...messagesOf(prev), last] } : prev;
+        });
+      }
+      loadThreads();
+    } catch (e) {
+      setError(e.message || 'Message failed to send.');
+      setThread((t) => ({ ...t, messages: messagesOf(t).filter((m) => m.id !== optimistic.id) }));
+      setInput(body);
+    } finally { setSending(false); }
+  };
+
+  // Pinned lesson video (web parity): the server sends thread.video on the
+  // thread payload. A downloaded pack file wins, else stream; fall back to
+  // the conventional <topicId>.mp4 URL when the manifest has no entry.
+  useEffect(() => {
+    let active = true;
+    const v = thread && thread.video;
+    const tid = (thread && thread.topicId) || topicId;
+    if (!v && !tid) { setVideoUri(null); return undefined; }
+    (async () => {
+      let uri = null;
+      try { if (tid) uri = await localVideoUri(tid, false); } catch (_) {}
+      if (!uri) uri = (v && v.src) ? assetUrl(v.src) : (tid ? videoUrl(tid, false) : null);
+      if (active) setVideoUri(uri);
+    })();
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [thread && thread.id, thread && thread.video && thread.video.src, topicId]);
+
+  const threadTopicId = (thread && thread.topicId) || topicId;
+  const videoPoster = thread && thread.video && thread.video.poster ? assetUrl(thread.video.poster) : (threadTopicId ? posterUrl(threadTopicId) : null);
+
+  const msgs = messagesOf(thread);
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.wrap} onContentSizeChange={() => scrollRef.current && scrollRef.current.scrollToEnd({ animated: true })}>
+        <TouchableOpacity onPress={() => navigation.goBack()}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 8 }}>← Back</Text></TouchableOpacity>
+        <ScreenHeader title={view === 'thread' ? (mode === 'ai' ? 'AI Tutor' : 'Teacher chat') : 'Chat'} subtitle={subjectId || topicId ? `${catalogNames[subjectId] || subjectId || ''} ${topicId ? '· ' + (catalogNames[topicId] || topicId) : ''}` : 'AI tutor per topic, or message a real teacher.'} />
+        <AiNote online={online} />
+        {!!error && <Text style={styles.error}>{error}</Text>}
+        {!!aiError && <Text style={styles.aiError}>AI reply unavailable: {aiError} — your message was saved; try again in a moment.</Text>}
+
+        {view === 'threads' && (
+          <View>
+            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
+              <View style={{ flex: 1 }}><PrimaryButton title="🤖 New AI tutor chat" onPress={() => createThread('ai', null)} /></View>
+              <View style={{ flex: 1 }}><GhostButton title="🧑‍🏫 Message a teacher" onPress={() => { setView('teachers'); loadTeachers(); }} /></View>
+            </View>
+            <Text style={styles.h}>Your threads</Text>
+            {!threads.length && <EmptyState title="No chats yet" body="Start an AI tutor chat for any topic — handy after a lesson or a tricky mock question." />}
+            {threads.map((th) => (
+              <Card key={th.id} onPress={() => openThread(th)} style={{ marginBottom: 10 }}>
+                <Text style={{ color: colors.text, fontWeight: '800' }}>{th.mode === 'ai' ? '🤖 AI Tutor' : `🧑‍🏫 ${th.teacherName || th.teacherId || 'Teacher'}`}</Text>
+                <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{[catalogNames[th.subjectId] || th.subjectId, catalogNames[th.topicId] || th.topicId].filter(Boolean).join(' · ') || 'General'} · {messagesOf(th).length} messages</Text>
+                {!!messagesOf(th).length && <View style={{ marginTop: 4 }}><MarkdownText text={bodyOf(messagesOf(th)[messagesOf(th).length - 1]).slice(0, 120)} /></View>}
+              </Card>
+            ))}
+          </View>
+        )}
+
+        {view === 'teachers' && (
+          <View>
+            <TouchableOpacity onPress={() => setView('threads')}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 10 }}>← All chats</Text></TouchableOpacity>
+            <Text style={styles.h}>Teachers</Text>
+            {!online && <Text style={{ color: colors.muted, fontSize: 13 }}>Teacher list loads online.</Text>}
+            {!teachers.length && online && <EmptyState title="No teachers listed yet" body="Teachers will appear here with their subjects and availability." />}
+            {teachers.map((t) => {
+              const isOnline = t.online || t.isOnline || t.presence === 'online';
+              return (
+                <Card key={t.id} style={{ marginBottom: 10 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <View style={[styles.dot, { backgroundColor: isOnline ? colors.success : colors.faint }]} />
+                    <Text style={{ color: colors.text, fontWeight: '800', flex: 1 }}>{t.name || 'Teacher'}</Text>
+                    <Text style={{ color: isOnline ? colors.success : colors.muted, fontSize: 12, fontWeight: '700' }}>{isOnline ? 'Online' : 'Away'}</Text>
+                  </View>
+                  {!!(t.subjects || t.subject) && <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{Array.isArray(t.subjects) ? t.subjects.join(', ') : t.subject}</Text>}
+                  <View style={{ marginTop: 10 }}><GhostButton title="Chat with this teacher" disabled={!online} onPress={() => createThread('teacher', t.id)} /></View>
+                </Card>
+              );
+            })}
+          </View>
+        )}
+
+        {view === 'thread' && thread && (
+          <View>
+            <TouchableOpacity onPress={() => { setView('threads'); loadThreads(); }}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 10 }}>← All chats</Text></TouchableOpacity>
+            {!!videoUri && (
+              <View style={[styles.videoCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+                <TouchableOpacity onPress={() => setShowVideo((s) => !s)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  {!!videoPoster && <Image source={{ uri: videoPoster }} style={styles.videoThumb} />}
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: colors.text, fontWeight: '800' }}>▶ Lesson video</Text>
+                    <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{catalogNames[threadTopicId] || threadTopicId || 'This topic'}{thread && thread.video && thread.video.durationSec ? ` · ${Math.round(thread.video.durationSec / 60)} min` : ''}</Text>
+                    <Text style={{ color: colors.faint, fontSize: 11, marginTop: 2 }}>{showVideo ? 'Tap to hide player' : 'Tap to expand and watch'}</Text>
+                  </View>
+                </TouchableOpacity>
+                {showVideo && (
+                  <Video source={{ uri: videoUri }} useNativeControls resizeMode={ResizeMode.CONTAIN} style={styles.videoPlayer} posterSource={videoPoster ? { uri: videoPoster } : undefined} posterStyle={{ resizeMode: 'cover' }} />
+                )}
+              </View>
+            )}
+            {!msgs.length && <EmptyState title={mode === 'ai' ? 'Ask your AI tutor anything' : 'Say hello to your teacher'} body={mode === 'ai' ? 'Course advice, lesson refinements and question help all render here.' : 'Be specific: topic, question, and what you tried.'} />}
+            {msgs.map((m, i) => {
+              const mine = senderOf(m) === 'user' || m.mine;
+              const isAi = senderOf(m) === 'ai' || senderOf(m) === 'assistant' || m.senderRole === 'ai';
+              return (
+                <View key={m.id || i} style={[styles.bubbleRow, mine ? styles.rowRight : styles.rowLeft]}>
+                  <View style={[styles.bubble, { backgroundColor: mine ? colors.primary : isAi ? colors.tealSoft : colors.surface, borderColor: colors.line }]}>
+                    {!mine && <Text style={styles.sender}>{isAi ? 'AI Tutor' : 'Teacher'}</Text>}
+                    {(isAi || !mine) ? <MarkdownText text={bodyOf(m)} /> : <Text style={{ color: colors.inverseText, fontSize: 14, lineHeight: 20 }}>{bodyOf(m)}</Text>}
+                    {isAi && !!videoUri && (
+                      <TouchableOpacity onPress={() => { setShowVideo(true); if (scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: true }); }} style={{ marginTop: 8 }}>
+                        <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 13 }}>▶ Watch the lesson video</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </View>
+              );
+            })}
+            {sending && <ActivityIndicator color={colors.primary} style={{ marginVertical: 10 }} />}
+            <Text style={{ color: colors.faint, fontSize: 11, marginTop: 4 }}>Attachments (photos of workings) are coming in a later version — type the question/options instead.</Text>
+          </View>
+        )}
+      </ScrollView>
+
+      {view === 'thread' && (
+        <View style={[styles.composer, { backgroundColor: colors.surface, borderTopColor: colors.line }]}>
+          <TextInput
+            value={input} onChangeText={setInput} placeholder={mode === 'ai' ? 'Ask the AI tutor…' : 'Message your teacher…'}
+            placeholderTextColor={colors.faint} style={[styles.input, { borderColor: colors.line, color: colors.text, backgroundColor: colors.bg }]}
+            multiline onSubmitEditing={send} returnKeyType="send"
+          />
+          <TouchableOpacity onPress={send} disabled={!input.trim() || sending || !online} style={[styles.sendBtn, { backgroundColor: colors.primary, opacity: input.trim() && online ? 1 : 0.45 }]}>
+            <Text style={{ color: colors.inverseText, fontWeight: '800' }}>Send</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+      {!online && view === 'thread' && <Text style={{ color: colors.amberStrong, fontSize: 11, textAlign: 'center', paddingBottom: 6 }}>Offline — sending is disabled until you reconnect.</Text>}
+    </KeyboardAvoidingView>
+  );
+}
+const makeStyles = (colors) => StyleSheet.create({
+  wrap: { padding: 20, paddingBottom: 24 },
+  h: { color: colors.text, fontSize: 17, fontWeight: '800', marginBottom: 10 },
+  error: { color: colors.danger, backgroundColor: colors.dangerSoft, borderRadius: 8, padding: 10, marginBottom: 10, fontSize: 13 },
+  aiError: { color: colors.amberStrong, backgroundColor: colors.amberSoft, borderRadius: 8, padding: 10, marginBottom: 10, fontSize: 13 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  bubbleRow: { flexDirection: 'row', marginBottom: 10 },
+  rowRight: { justifyContent: 'flex-end' },
+  rowLeft: { justifyContent: 'flex-start' },
+  bubble: { maxWidth: '88%', borderWidth: 1, borderRadius: 16, padding: 12 },
+  sender: { color: colors.primary, fontSize: 11, fontWeight: '800', marginBottom: 4 },
+  composer: { flexDirection: 'row', gap: 10, padding: 12, borderTopWidth: 1, alignItems: 'flex-end' },
+  input: { flex: 1, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, maxHeight: 110 },
+  sendBtn: { borderRadius: 12, paddingHorizontal: 18, paddingVertical: 12 },
+  videoCard: { borderWidth: 1, borderRadius: 16, padding: 12, marginBottom: 12 },
+  videoThumb: { width: 92, height: 54, borderRadius: 10 },
+  videoPlayer: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, marginTop: 12 },
+});

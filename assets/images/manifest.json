@@ -1,0 +1,1574 @@
+{
+ "agriculture-and-food-production": [
+  {
+   "file": "assets/images/agriculture-and-food-production-1.jpg",
+   "caption": "A maize crop growing in rows on a farm — crops grown for food production.",
+   "credit": "Hugh Venables",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Maize_crop_at_Delph_Farm_-_geograph.org.uk_-_3751556.jpg"
+  },
+  {
+   "file": "assets/images/agriculture-and-food-production-2.jpg",
+   "caption": "A tractor spreading fertiliser over a crop field to replace mineral nutrients and raise yield.",
+   "credit": "David Wright",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Crop_Spraying_near_Saxby_All_Saints_-_geograph.org.uk_-_1762793.jpg"
+  }
+ ],
+ "air-and-water": [
+  {
+   "file": "assets/images/air-and-water-1.jpg",
+   "caption": "Settling tanks at a water-treatment works purifying water",
+   "credit": "vaticanus",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/16406105@N00/198354232"
+  },
+  {
+   "file": "assets/images/air-and-water-2.jpg",
+   "caption": "An early laboratory set up for chemically analysing water samples in bottles",
+   "credit": "Massachusetts Dept. of Environmental Protection",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/42921580@N06/3962371887"
+  }
+ ],
+ "alloys-and-corrosion": [
+  {
+   "file": "assets/images/alloys-and-corrosion-1.jpg",
+   "caption": "A rust-corroded metal surface",
+   "credit": "stockerre",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/51820557@N04/4802274875"
+  },
+  {
+   "file": "assets/images/alloys-and-corrosion-2.jpg",
+   "caption": "A patterned metal plate covered in rust after corrosion",
+   "credit": "mrkyle229",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/40196846@N06/4719286006"
+  }
+ ],
+ "bio-cells": [
+  {
+   "file": "assets/images/bio-cells-1.jpg",
+   "caption": "Labelled 3D animal cell showing nucleus, cytoplasm and cell membrane.",
+   "credit": "Mediran",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Eukaryotic_Cell_(animal).jpg"
+  },
+  {
+   "file": "assets/images/bio-cells-2.jpg",
+   "caption": "Labelled plant cell showing cell wall, vacuole and chloroplasts that animal cells lack.",
+   "credit": "domdomegg",
+   "license": "CC BY 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Simple_diagram_of_plant_cell_(en).svg"
+  }
+ ],
+ "bio-ecology": [
+  {
+   "file": "assets/images/bio-ecology-1.jpg",
+   "caption": "Pond food web: producers, consumers and decomposers linked by feeding relationships.",
+   "credit": "Kestin Schulz, Mariya W. Smit, Lydie Herfort and Holly M. Simon. The image (amended) was provided courtesy of the Missouri Department of Conservation.",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Aquatic_food_web.jpg"
+  },
+  {
+   "file": "assets/images/bio-ecology-2.jpg",
+   "caption": "Ecological pyramid of numbers — many producers support fewer herbivores and predators.",
+   "credit": "Thompsma",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Trophiclevels.jpg"
+  }
+ ],
+ "bio-evolution": [
+  {
+   "file": "assets/images/bio-evolution-1.jpg",
+   "caption": "A Darwin ground finch in the Galápagos — finch beaks adapted to different foods after natural selection.",
+   "credit": "Garst, Warren, 1922-2016, photographer",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Darwin_ground_finch_standing_on_rock_-_DPLA_-_e97ea75cb54779dbea6d2cd28a5798dd.jpg"
+  },
+  {
+   "file": "assets/images/bio-evolution-2.jpg",
+   "caption": "Fossil Margaretia dorus from the Lower Cambrian — fossils provide evidence for evolution over time.",
+   "credit": "James St. John",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Margaretia_dorus_(fossil_green_algae)_(Kinzers_Formation,_Lower_Cambrian;_Getz_Quarry,_near_Rohrerstown,_Pennsylvania,_USA).jpg"
+  }
+ ],
+ "bio-genetics": [
+  {
+   "file": "assets/images/bio-genetics-1.jpg",
+   "caption": "Punnett square showing how genotype combinations give different phenotypes in offspring.",
+   "credit": "Sciencia58",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Dog_coat_genetics_2.png"
+  },
+  {
+   "file": "assets/images/bio-genetics-2.jpg",
+   "caption": "Replica of the Watson–Crick double-helix model of DNA, the molecule carrying genetic information.",
+   "credit": "Flocci Nivis",
+   "license": "CC BY 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:20251019_Replica_DNA_double_helix_model_Berlin_03.jpg"
+  }
+ ],
+ "bio-human": [
+  {
+   "file": "assets/images/bio-human-1.jpg",
+   "caption": "Diagram of the human heart showing chambers and the flow of blood through it.",
+   "credit": "Natalieconstancehall",
+   "license": "CC BY 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Diagram_of_the_Human_Heart.jpg"
+  },
+  {
+   "file": "assets/images/bio-human-2.jpg",
+   "caption": "Labelled human digestive system from mouth and oesophagus to stomach and intestines.",
+   "credit": "Mariana Ruiz , edited by Joaquim Alves Gaspar , Jmarchn",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Digestive_system_diagram_edit.svg"
+  }
+ ],
+ "bio-nutrition-plants": [
+  {
+   "file": "assets/images/bio-nutrition-plants-1.jpg",
+   "caption": "Leaf cross-section showing palisade and spongy mesophyll where photosynthesis takes place.",
+   "credit": "Ninghui Shi",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cross_section_of_Arabidopsis_thaliana,_a_C3_plant..jpg"
+  },
+  {
+   "file": "assets/images/bio-nutrition-plants-2.jpg",
+   "caption": "Sunlight shining through green leaves — light and chlorophyll are needed for photosynthesis.",
+   "credit": "Robert Couse-Baker from Sacramento, California",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Chemistry_of_green_-_Flickr_-_Robert_Couse-Baker.jpg"
+  }
+ ],
+ "bio-transport-plants": [
+  {
+   "file": "assets/images/bio-transport-plants-1.jpg",
+   "caption": "Transpiration overview: water taken up by roots travels up the stem and evaporates from the leaves.",
+   "credit": "Laurel Jules",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Transpiration_Overview.svg"
+  },
+  {
+   "file": "assets/images/bio-transport-plants-2.jpg",
+   "caption": "Water moving up the xylem from roots to leaves by cohesion between water molecules.",
+   "credit": "TiffanyChan0926",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Capillary_Action_in_Plants.jpg"
+  }
+ ],
+ "biodiversity": [
+  {
+   "file": "assets/images/biodiversity-1.jpg",
+   "caption": "Rainforest canopy in Sabah, Malaysia — a habitat rich in many different species.",
+   "credit": "Izz Amirul Azizan",
+   "license": "CC BY 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Observed_by_Nature.jpg"
+  },
+  {
+   "file": "assets/images/biodiversity-2.jpg",
+   "caption": "Western lowland gorillas in tropical forest — one endangered species within a diverse ecosystem.",
+   "credit": "TheLeftCoast",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Western_Lowland_Gorilla_mother_and_children.jpg"
+  }
+ ],
+ "chemical-energy-changes": [
+  {
+   "file": "assets/images/chemical-energy-changes-1.jpg",
+   "caption": "A wood fire releasing heat and light in an exothermic reaction",
+   "credit": "Furryscaly",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/98528214@N00/2740069099"
+  },
+  {
+   "file": "assets/images/chemical-energy-changes-2.jpg",
+   "caption": "Glowing charcoal giving out heat as it burns",
+   "credit": "Marcus Vegas",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/60168589@N00/709967957"
+  }
+ ],
+ "chm-acids": [
+  {
+   "file": "assets/images/chm-acids-1.jpg",
+   "caption": "A roll of universal indicator paper with its pH colour chart",
+   "credit": "Kiyok",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:PH_indicator_paper_roll.jpg"
+  },
+  {
+   "file": "assets/images/chm-acids-2.jpg",
+   "caption": "pH indicator paper tested against drops of different solutions",
+   "credit": "AgrisR",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:PH_indicator_paper_with_multiple_colours.jpg"
+  }
+ ],
+ "chm-organic": [
+  {
+   "file": "assets/images/chm-organic-1.jpg",
+   "caption": "A ball-and-stick model of a methane molecule, the simplest hydrocarbon",
+   "credit": "Wikimedia Commons file page (no author credited; Public Domain)",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Methane-3D-balls.png"
+  },
+  {
+   "file": "assets/images/chm-organic-2.jpg",
+   "caption": "A ball-and-stick model of ethyl benzoate, an organic ester molecule",
+   "credit": "Jynto (talk)",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/w/index.php?curid=20234208"
+  }
+ ],
+ "chm-structure": [
+  {
+   "file": "assets/images/chm-structure-1.jpg",
+   "caption": "A ball-and-stick model showing atoms joined by covalent bonds",
+   "credit": "incidencematrix",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/114641806@N08/15951608386"
+  },
+  {
+   "file": "assets/images/chm-structure-2.jpg",
+   "caption": "A ball-and-stick model of a chain-like molecule",
+   "credit": "incidencematrix",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/114641806@N08/15975387071"
+  }
+ ],
+ "coordination-and-control": [
+  {
+   "file": "assets/images/coordination-and-control-1.jpg",
+   "caption": "Reflex arc: a finger touching a candle sends signals via the spinal cord to pull the hand away.",
+   "credit": "MartaAguayo",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Imgnotra%C3%A7at_arc_reflex_muda.svg"
+  },
+  {
+   "file": "assets/images/coordination-and-control-2.jpg",
+   "caption": "Human brain and spinal cord with nerves branching to the body — the central nervous system.",
+   "credit": "https://wellcomeimages.org/indexplus/obf_images/ad/75/388d3e448550e90f653f0c016b1d.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0074578.html Wellcome Collection gallery",
+   "license": "CC BY 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:The_human_brain_and_associated_nerves_Wellcome_L0074578.jpg"
+  }
+ ],
+ "disease-and-immunity": [
+  {
+   "file": "assets/images/disease-and-immunity-1.jpg",
+   "caption": "Vaccination: a syringe delivering a weakened or inactivated pathogen to trigger immunity.",
+   "credit": "James Gathany",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Vaccination_of_girl.jpg"
+  },
+  {
+   "file": "assets/images/disease-and-immunity-2.jpg",
+   "caption": "Phagocytosis — a white blood cell engulfs foreign particles into a vacuole to destroy them.",
+   "credit": "Laboratoires Servier",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cell_eating_-_Phagocytosis_1_--_Smart-Servier.png"
+  }
+ ],
+ "electrolysis": [
+  {
+   "file": "assets/images/electrolysis-1.jpg",
+   "caption": "A labelled Hoffman electrolysis apparatus with carbon electrodes collecting hydrogen and oxygen",
+   "credit": "Ivan Akira",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Electrolysis_Apparatus.png"
+  },
+  {
+   "file": "assets/images/electrolysis-2.jpg",
+   "caption": "Bubbles of hydrogen and oxygen forming at the electrodes during electrolysis of water",
+   "credit": "FastLizard4",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/25649741@N04/6027895553"
+  }
+ ],
+ "eng-articles": [
+  {
+   "file": "assets/images/eng-articles-1.jpg",
+   "caption": "Any one of these is 'an apple' — use 'an' before a vowel sound.",
+   "credit": "JeepersMedia",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/39160147@N03/12956313933"
+  },
+  {
+   "file": "assets/images/eng-articles-2.jpg",
+   "caption": "There is only one sun in our sky, so we say 'the sun'.",
+   "credit": "Oliver Herold",
+   "license": "CC BY 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sun_at_dusk_(2007-07-28).jpg"
+  }
+ ],
+ "eng-comprehension": [
+  {
+   "file": "assets/images/eng-comprehension-1.jpg",
+   "caption": "Reading a passage carefully is the first step in comprehension.",
+   "credit": "sese_87",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/59820460@N07/20950867136"
+  },
+  {
+   "file": "assets/images/eng-comprehension-2.jpg",
+   "caption": "Listening to a story and answering questions also builds comprehension.",
+   "credit": "shannonpatrick17",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/10799351@N00/5905443607"
+  }
+ ],
+ "eng-concord-agreement": [
+  {
+   "file": "assets/images/eng-concord-agreement-1.jpg",
+   "caption": "A flock (collective noun, singular) takes a singular verb: the flock is grazing.",
+   "credit": "russelljsmith",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/48889087714@N01/352031119"
+  },
+  {
+   "file": "assets/images/eng-concord-agreement-2.jpg",
+   "caption": "Children (plural subject) takes a plural verb: the children are playing.",
+   "credit": "spaceodissey",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/15807371@N00/3047762967"
+  }
+ ],
+ "eng-essay-letter-writing": [
+  {
+   "file": "assets/images/eng-essay-letter-writing-1.jpg",
+   "caption": "Writing by hand: planning and drafting an essay or letter.",
+   "credit": "chimpwithcan",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/188454520@N02/49927063723"
+  },
+  {
+   "file": "assets/images/eng-essay-letter-writing-2.jpg",
+   "caption": "An envelope ready for a formal letter, with pen and address lines.",
+   "credit": "matsuyuki",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/12173213@N00/4563059602"
+  }
+ ],
+ "eng-idioms-proverbs": [
+  {
+   "file": "assets/images/eng-idioms-proverbs-1.jpg",
+   "caption": "Literal ice to break: 'break the ice' means to start a conversation.",
+   "credit": "Travel Photographer",
+   "license": "CC0 1.0",
+   "pageUrl": "https://stocksnap.io/photo/iceberg-ocean-SADCRYGJ8O"
+  },
+  {
+   "file": "assets/images/eng-idioms-proverbs-2.jpg",
+   "caption": "A slice of cake: 'a piece of cake' means something very easy.",
+   "credit": "withassociates",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/30071740@N05/3440752769"
+  }
+ ],
+ "eng-lexis": [
+  {
+   "file": "assets/images/eng-lexis-1.jpg",
+   "caption": "A dictionary is where word meanings (lexis) are found.",
+   "credit": "Horia Varlan",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/10361931@N06/4268897748"
+  },
+  {
+   "file": "assets/images/eng-lexis-2.jpg",
+   "caption": "Solving a crossword tests vocabulary and word structure.",
+   "credit": "guaca",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Crossword_solving_using_ballpoint_pen.jpg"
+  }
+ ],
+ "eng-oral": [
+  {
+   "file": "assets/images/eng-oral-1.jpg",
+   "caption": "The vowel quadrilateral used in oral work to show tongue position for each vowel sound.",
+   "credit": "Moxfyre (IPA vowel trapezium) and Angr (Ga open allophones)",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:IPA_vowel_trapezium.svg"
+  }
+ ],
+ "eng-phonetics-consonants": [
+  {
+   "file": "assets/images/eng-phonetics-consonants-1.jpg",
+   "caption": "Places of articulation numbered around the lips, teeth, palate and glottis.",
+   "credit": "Tavin",
+   "license": "CC BY 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:PlaceOfArticulation.svg"
+  },
+  {
+   "file": "assets/images/eng-phonetics-consonants-2.jpg",
+   "caption": "Side view of the vocal tract showing where each consonant is formed.",
+   "credit": "User:ish shwar (original); Rohieb (SVG)",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Places_of_articulation.svg"
+  }
+ ],
+ "eng-phonetics-vowels": [
+  {
+   "file": "assets/images/eng-phonetics-vowels-1.jpg",
+   "caption": "IPA vowel chart: symbols by tongue position and lip rounding.",
+   "credit": "Moxfyre (IPA vowel trapezium) and Angr (Ga open allophones)",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:IPA_vowel_chart.svg"
+  },
+  {
+   "file": "assets/images/eng-phonetics-vowels-2.jpg",
+   "caption": "Yoruba vowel chart, including nasalised vowels shown in blue.",
+   "credit": "Jiminy Krikkitt, Moxfyre and Angr; derivative work by Peter238",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Yoruba_vowel_chart.svg"
+  }
+ ],
+ "eng-prepositions": [
+  {
+   "file": "assets/images/eng-prepositions-1.jpg",
+   "caption": "The book is on the table — 'on' for things resting on a surface.",
+   "credit": "alexbrn",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/45086087@N00/4631428861"
+  },
+  {
+   "file": "assets/images/eng-prepositions-2.jpg",
+   "caption": "The cat is under the chair — 'under' for below something.",
+   "credit": "rockbadger",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/9139977@N05/6104942630"
+  }
+ ],
+ "eng-register-style": [
+  {
+   "file": "assets/images/eng-register-style-1.jpg",
+   "caption": "Formal register: a speaker addressing a business meeting from a podium.",
+   "credit": "Press Information Department",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Hasan_Mahmud_Speech_Bangkok_Business_Meeting_2024-04-27_(PID-0008929).jpg"
+  },
+  {
+   "file": "assets/images/eng-register-style-2.jpg",
+   "caption": "Informal register: friends chatting relaxedly over a meal.",
+   "credit": "PattayaPatrol",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:DSC_7059_A_group_of_friends_laugh_and_chat_over_drinks_and_dinner_at_a_cozy_restaurant_with_warm_brick_walls_and_a_red_tablecloth_setting_the_scene.jpg"
+  }
+ ],
+ "eng-reported-speech": [
+  {
+   "file": "assets/images/eng-reported-speech-1.jpg",
+   "caption": "Two people talking: later we can report what was said.",
+   "credit": "juhansonin",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/38869431@N00/4703017753"
+  },
+  {
+   "file": "assets/images/eng-reported-speech-2.jpg",
+   "caption": "Reporting a phone call: 'She said she would ring back.'",
+   "credit": "1950sUnlimited",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/28761247@N04/8257149092"
+  }
+ ],
+ "eng-rhyming-words": [
+  {
+   "file": "assets/images/eng-rhyming-words-1.jpg",
+   "caption": "Cat and hat are rhyming words: they share the '-at' sound.",
+   "credit": "Sean MacEntee",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/18090920@N07/4615217885"
+  },
+  {
+   "file": "assets/images/eng-rhyming-words-2.jpg",
+   "caption": "A hat rhymes with cat — perfect rhyme from the stressed vowel onwards.",
+   "credit": "고려",
+   "license": "CC BY 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bamboo_hat,_Clothing.jpg"
+  }
+ ],
+ "eng-stress-intonation": [
+  {
+   "file": "assets/images/eng-stress-intonation-1.jpg",
+   "caption": "Pitch (lower panel, kHz) rises and falls over the words as they are spoken.",
+   "credit": "Snježana Kordić",
+   "license": "CC BY 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Intonation_of_German_restrictive_relative_clauses.jpg"
+  },
+  {
+   "file": "assets/images/eng-stress-intonation-2.jpg",
+   "caption": "A repeating musical rhythm in 12/8 — regular beats like stressed syllables in speech.",
+   "credit": "Jasperiscool",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Steve_Reich_Clapping_Music_Rhythm.gif"
+  }
+ ],
+ "eng-summary-writing": [
+  {
+   "file": "assets/images/eng-summary-writing-1.jpg",
+   "caption": "Students writing notes: selecting the main points in their own words.",
+   "credit": "ESTHER NAKITENDE",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Students_writing_notes_in_class.jpg"
+  },
+  {
+   "file": "assets/images/eng-summary-writing-2.jpg",
+   "caption": "Marking key points in a book before summarising them.",
+   "credit": "Carol (vanhookc)",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/97651299@N00/14282857096"
+  }
+ ],
+ "eng-synonyms-antonyms": [
+  {
+   "file": "assets/images/eng-synonyms-antonyms-1.jpg",
+   "caption": "Tall and short are antonyms: the tower is tall, the house is short.",
+   "credit": "Phoebe Lim",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/71837271@N00/5071533621"
+  },
+  {
+   "file": "assets/images/eng-synonyms-antonyms-2.jpg",
+   "caption": "Fire (hot) and ice (cold) are opposites — hot and cold are antonyms.",
+   "credit": "ElleFlorio",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/91423413@N02/27926246623"
+  }
+ ],
+ "eng-tenses-aspect": [
+  {
+   "file": "assets/images/eng-tenses-aspect-1.jpg",
+   "caption": "An hourglass shows time passing — past, present and future in tenses.",
+   "credit": "Manav Gupta",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Hourglass_-_Time_Machine_by_Manav_Gupta.jpg"
+  },
+  {
+   "file": "assets/images/eng-tenses-aspect-2.jpg",
+   "caption": "A clock shows the time of an action: was, is, or will be.",
+   "credit": "Negative Space",
+   "license": "CC0 1.0",
+   "pageUrl": "https://stocksnap.io/photo/clock-time-72R81VRMM0"
+  }
+ ],
+ "environmental-chemistry": [
+  {
+   "file": "assets/images/environmental-chemistry-1.jpg",
+   "caption": "Smoke pouring from factory chimneys into the air at sunset",
+   "credit": "why 137",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/78752351@N03/8464430910"
+  },
+  {
+   "file": "assets/images/environmental-chemistry-2.jpg",
+   "caption": "A chemical plant at dusk with emissions from its chimneys",
+   "credit": "Jorge Franganillo",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/46191841@N00/3128460257"
+  }
+ ],
+ "excretion": [
+  {
+   "file": "assets/images/excretion-1.jpg",
+   "caption": "Human kidney anatomy: blood is filtered and urine formed in the cortex and medulla.",
+   "credit": "BruceBlaus . When using this image in external sources it can be cited as: Blausen.com staff (2014). \" Medical gallery of Blausen Medical 2014 \". WikiJournal of Medicine 1 (2). DOI",
+   "license": "CC BY 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Blausen_0592_KidneyAnatomy_01.png"
+  },
+  {
+   "file": "assets/images/excretion-2.jpg",
+   "caption": "Nephron detail: filtration in the renal corpuscle, then reabsorption along the tubule and loop of Henle.",
+   "credit": "Nephron-urine.svg : M.Komorniczak , polish wikipedist. Kidney nephron molar transport diagram.png : * Nephron-urine.svg : M.Komorniczak , polish wikipedist. derivative work: Juvo41",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Kidney_nephron_molar_transport_diagram.svg"
+  }
+ ],
+ "fmt-binomial-expansion": [
+  {
+   "file": "assets/images/fmt-binomial-expansion-1.jpg",
+   "caption": "Pascal's triangle: each row gives binomial coefficients for (a+b)^n.",
+   "credit": "User:Conrad.Irwin originally User:Drini",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Pascal%27s_triangle_5.svg"
+  },
+  {
+   "file": "assets/images/fmt-binomial-expansion-2.jpg",
+   "caption": "Binomial expansion visualised: (a+b) powers split into a and b parts.",
+   "credit": "Cmglee",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Binomial_theorem_visualisation.svg"
+  }
+ ],
+ "fmt-calculus": [
+  {
+   "file": "assets/images/fmt-calculus-1.jpg",
+   "caption": "The tangent line touches a curve at a point; its gradient Δy/Δx is the derivative.",
+   "credit": "Cristian Quinzacara",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Tangent_line_to_a_curve.svg"
+  },
+  {
+   "file": "assets/images/fmt-calculus-2.jpg",
+   "caption": "As h shrinks, the secant approaches the tangent — the idea behind differentiation.",
+   "credit": "Olivier Cleynen",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Derivative.svg"
+  }
+ ],
+ "fmt-complex-numbers": [
+  {
+   "file": "assets/images/fmt-complex-numbers-1.jpg",
+   "caption": "A complex number z = a+bi plotted on the Argand diagram.",
+   "credit": "Wolfkeeper at English Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Complex_number_illustration.svg"
+  },
+  {
+   "file": "assets/images/fmt-complex-numbers-2.jpg",
+   "caption": "Multiplying by i rotates 1 by 90° on the complex plane to give i.",
+   "credit": "Stephan Kulla, based on User:Stefanhuber1993",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Complex_Plane_number_i_and_1.svg"
+  }
+ ],
+ "fmt-conics": [
+  {
+   "file": "assets/images/fmt-conics-1.jpg",
+   "caption": "Cutting a cone gives a circle, ellipse, parabola or hyperbola.",
+   "credit": "Original: Magister Mathematicae; derivative work: Phancy Physicist",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Conic_Sections.svg"
+  },
+  {
+   "file": "assets/images/fmt-conics-2.jpg",
+   "caption": "A parabola defined by its focus and directrix, with tangent shown.",
+   "credit": "Pirateer",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Parabola_focus_directrix.svg"
+  }
+ ],
+ "fmt-coordinate-geometry": [
+  {
+   "file": "assets/images/fmt-coordinate-geometry-1.jpg",
+   "caption": "The Cartesian plane: x- and y-axes, quadrants and ordered pairs.",
+   "credit": "Kayau",
+   "license": "CC BY 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cartesian_plane.svg"
+  },
+  {
+   "file": "assets/images/fmt-coordinate-geometry-2.jpg",
+   "caption": "Points located by coordinates, e.g. (2,3) and (−3,1).",
+   "credit": "K. Bolino",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cartesian-coordinate-system.svg"
+  }
+ ],
+ "fmt-differential-equations": [
+  {
+   "file": "assets/images/fmt-differential-equations-1.jpg",
+   "caption": "A slope field: short line segments show the gradient at each point.",
+   "credit": "Arkin",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Slopefield1_es_wikibooks.svg"
+  },
+  {
+   "file": "assets/images/fmt-differential-equations-2.jpg",
+   "caption": "Slope field with red solution curves following the gradients.",
+   "credit": "jjbeard",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Slope_Field_2b.jpg"
+  }
+ ],
+ "fmt-limits-continuity": [
+  {
+   "file": "assets/images/fmt-limits-continuity-1.jpg",
+   "caption": "The ε–δ definition: f(x) approaches L as x approaches p.",
+   "credit": "mgarde",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Limit_of_a_function.svg"
+  },
+  {
+   "file": "assets/images/fmt-limits-continuity-2.jpg",
+   "caption": "An unbroken, uniformly continuous curve with no jumps.",
+   "credit": "Dino",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Uniformly_continuous_function.jpg"
+  }
+ ],
+ "fmt-matrices-determinants": [
+  {
+   "file": "assets/images/fmt-matrices-determinants-1.jpg",
+   "caption": "A matrix transforming a unit square; its determinant scales the area.",
+   "credit": "Krishnavedala",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Determinant_example.svg"
+  },
+  {
+   "file": "assets/images/fmt-matrices-determinants-2.jpg",
+   "caption": "Multiplying a vector by a matrix maps it to a new vector.",
+   "credit": "Jakob.scholbach (original); Pbroks13 (redraw)",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Matrix_multiplication.svg"
+  }
+ ],
+ "fmt-maxima-minima-extended": [
+  {
+   "file": "assets/images/fmt-maxima-minima-extended-1.jpg",
+   "caption": "Stationary points (red/blue) where the gradient is zero, and inflection points.",
+   "credit": "Own work (with Mathematica help), via Wikimedia Commons",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Stationary_vs_inflection_pts.svg"
+  },
+  {
+   "file": "assets/images/fmt-maxima-minima-extended-2.jpg",
+   "caption": "A cubic with local maximum, minimum and inflection point labelled, with f′ and f″.",
+   "credit": "Cmglee",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cubic_graph_special_points.svg"
+  }
+ ],
+ "fmt-mechanics-forces-motion": [
+  {
+   "file": "assets/images/fmt-mechanics-forces-motion-1.jpg",
+   "caption": "Forces on a block on an incline resolved: weight mg, reaction N, friction f.",
+   "credit": "Mets501",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Free_body.svg"
+  },
+  {
+   "file": "assets/images/fmt-mechanics-forces-motion-2.jpg",
+   "caption": "An Atwood machine: two masses connected over a pulley.",
+   "credit": "Indolences",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Atwood_machine.svg"
+  }
+ ],
+ "fmt-partial-fractions": [
+  {
+   "file": "assets/images/fmt-partial-fractions-1.jpg",
+   "caption": "Partial fraction decompositions: splitting π/sin(πx) into simple fractions.",
+   "credit": "Michel Bakni",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Trigonometric_functions_partial_fraction_decomposition.svg"
+  }
+ ],
+ "fmt-probability-distributions": [
+  {
+   "file": "assets/images/fmt-probability-distributions-1.jpg",
+   "caption": "The normal (bell curve) distribution, symmetric about its mean.",
+   "credit": "Geek3",
+   "license": "CC BY 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Normal_distribution.svg"
+  },
+  {
+   "file": "assets/images/fmt-probability-distributions-2.jpg",
+   "caption": "Binomial probabilities for different n and p values.",
+   "credit": "Dmitry A. Mottl",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Binomial_distribution.svg"
+  }
+ ],
+ "fmt-sequences-series": [
+  {
+   "file": "assets/images/fmt-sequences-series-1.jpg",
+   "caption": "The Fibonacci sequence 5, 8, 13, 21… building a spiral of squares.",
+   "credit": "Romain",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Fibonacci_Spiral.svg"
+  },
+  {
+   "file": "assets/images/fmt-sequences-series-2.jpg",
+   "caption": "Deriving the sum Sn of a geometric progression term by term.",
+   "credit": "Cmglee",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Geometric_progression_sum_visual_proof.svg"
+  }
+ ],
+ "fmt-transformations": [
+  {
+   "file": "assets/images/fmt-transformations-1.jpg",
+   "caption": "A glide reflection: reflect (blue) then translate to the final shape.",
+   "credit": "Kelvinsong",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Glide_reflection.svg"
+  },
+  {
+   "file": "assets/images/fmt-transformations-2.jpg",
+   "caption": "Reflection in a mirror line maps F onto its image F₁.",
+   "credit": "Stanmar",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Reflection_symmetry.svg"
+  }
+ ],
+ "fmt-vectors": [
+  {
+   "file": "assets/images/fmt-vectors-1.jpg",
+   "caption": "Vector addition: a+b by the triangle and parallelogram laws.",
+   "credit": "Benjamin D. Esham",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Vector_addition.svg"
+  },
+  {
+   "file": "assets/images/fmt-vectors-2.jpg",
+   "caption": "Resultant force Fnet = F₁ + F₂ found by the parallelogram law.",
+   "credit": "Brews ohare",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Vector_parallelogram.PNG"
+  }
+ ],
+ "fmt-vectors-extended": [
+  {
+   "file": "assets/images/fmt-vectors-extended-1.jpg",
+   "caption": "Cross product u×v: magnitude |u||v|sinθ, area of the parallelogram.",
+   "credit": "Math buff",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cross_product.svg"
+  },
+  {
+   "file": "assets/images/fmt-vectors-extended-2.jpg",
+   "caption": "The right-hand rule giving x, y and z directions for 3-D vectors.",
+   "credit": "Kaboldy",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Right-hand_rule.svg"
+  }
+ ],
+ "genetics-variation-and-inheritance": [
+  {
+   "file": "assets/images/genetics-variation-and-inheritance-1.jpg",
+   "caption": "Human chromosome karyotype comparing XX (female) and XY (male) sex chromosomes.",
+   "credit": "National Human Genome Research Institute (NHGRI)",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Human_karyotype_diagram_showing_autosomes_and_sex_chromosomes_-_NHGRI.jpg"
+  },
+  {
+   "file": "assets/images/genetics-variation-and-inheritance-2.jpg",
+   "caption": "Human male karyotype with the X and Y sex chromosomes highlighted.",
+   "credit": "National Human Genome Research Institute",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Human_male_karyotpe_high_resolution_-_Chromosome_Y.png"
+  }
+ ],
+ "growth-and-development": [
+  {
+   "file": "assets/images/growth-and-development-1.jpg",
+   "caption": "Tomato seedlings growing in a numbered plant habitat — growth measured as increase in size.",
+   "credit": "NASA Johnson Space Center",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Tomato_Seedlings_Grow_in_Plant_Habitat-06_(iss070e064263).jpg"
+  },
+  {
+   "file": "assets/images/growth-and-development-2.jpg",
+   "caption": "Young Arabidopsis seedlings growing in vitro, showing early plant development.",
+   "credit": "Alena Kravchenko",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Arabidopsis_seedlings_growth_in_vitro.jpg"
+  }
+ ],
+ "industrial-processes": [
+  {
+   "file": "assets/images/industrial-processes-1.jpg",
+   "caption": "An aerial view of a chemical factory with tanks, pipes and processing plant",
+   "credit": "John D Fielding",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/29372296@N00/29030621117"
+  },
+  {
+   "file": "assets/images/industrial-processes-2.jpg",
+   "caption": "Industrial chimneys at a factory works",
+   "credit": "lydia_shiningbrightly",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/31917220@N07/5821379399"
+  }
+ ],
+ "metals-and-reactivity": [
+  {
+   "file": "assets/images/metals-and-reactivity-1.jpg",
+   "caption": "Different metals in acetic acid: the more reactive ones fizz and dissolve faster",
+   "credit": "Amangeldyurazov",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:The_influence_of_acetic_acid_on_the_metals.jpg"
+  }
+ ],
+ "micro-organisms-and-disease": [
+  {
+   "file": "assets/images/micro-organisms-and-disease-1.jpg",
+   "caption": "Bacterial colonies growing on an agar plate — microbes cultured for study.",
+   "credit": "Unknown author Unknown author",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:CDC_15191_(1979).png"
+  },
+  {
+   "file": "assets/images/micro-organisms-and-disease-2.jpg",
+   "caption": "Rod-shaped bacteria seen under the microscope.",
+   "credit": "Bob Blaylock",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:20110322_193829_Bacteria_SMB_UTI.jpg"
+  }
+ ],
+ "moles-and-stoichiometry": [
+  {
+   "file": "assets/images/moles-and-stoichiometry-1.jpg",
+   "caption": "A ball-and-stick molecule model whose atoms can be counted in moles",
+   "credit": "Iain George",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/51035797337@N01/3012247640"
+  }
+ ],
+ "mth-algebra": [
+  {
+   "file": "assets/images/mth-algebra-1.jpg",
+   "caption": "Graph of the linear equation y = 3x − 4 drawn on x–y axes.",
+   "credit": "Purufromlexai",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Visualising_a_Line_(y_%3D_3x_-_4).png"
+  }
+ ],
+ "mth-approximation-errors": [
+  {
+   "file": "assets/images/mth-approximation-errors-1.jpg",
+   "caption": "Vernier caliper: its fine scale allows lengths to be measured more precisely than with a ruler.",
+   "credit": "Jeremyida002",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Vernier_Caliper.jpg"
+  },
+  {
+   "file": "assets/images/mth-approximation-errors-2.jpg",
+   "caption": "Micrometer screw gauge, used for very precise measurements of small lengths and thicknesses.",
+   "credit": "Al Riaz Uddin",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Micrometer_(screw_gauge).jpg"
+  }
+ ],
+ "mth-bearings-scale": [
+  {
+   "file": "assets/images/mth-bearings-scale-1.jpg",
+   "caption": "Compass rose showing the 32 directions and degree bearings measured clockwise from north.",
+   "credit": "JamesLucas",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Compass-rose-32-pt.svg"
+  },
+  {
+   "file": "assets/images/mth-bearings-scale-2.jpg",
+   "caption": "A compass rose set into paving — directions used for bearings in scale drawings.",
+   "credit": "Velvet",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lille_rose_des_vents_republique.jpg"
+  }
+ ],
+ "mth-coordinate-geometry": [
+  {
+   "file": "assets/images/mth-coordinate-geometry-1.jpg",
+   "caption": "Plotting points (2,3), (−3,1) and (−1.5,−2.5) using x and y coordinates from the origin.",
+   "credit": "K. Bolino",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cartesian-coordinate-system.svg"
+  },
+  {
+   "file": "assets/images/mth-coordinate-geometry-2.jpg",
+   "caption": "Rotated x′ and y′ axes at angle θ to the original axes in coordinate geometry.",
+   "credit": "Joseph C Boone",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Rotation_of_axes_JCB.jpg"
+  }
+ ],
+ "mth-geometry-constructions": [
+  {
+   "file": "assets/images/mth-geometry-constructions-1.jpg",
+   "caption": "Golden spiral drawn by geometric construction with compass arcs between marked lengths.",
+   "credit": "Natarajanganesan",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Golden_Spiral_by_geometric_construction.jpg"
+  }
+ ],
+ "mth-indices": [
+  {
+   "file": "assets/images/mth-indices-1.jpg",
+   "caption": "Exponential curve y = eˣ: its gradient equals the function itself, and the area below it from 0 to 1 is e − 1.",
+   "credit": "Avsa",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Exponential_Function_derivative.png"
+  },
+  {
+   "file": "assets/images/mth-indices-2.jpg",
+   "caption": "Exponential growth and decay curves crossing at (0,1) on x–y axes.",
+   "credit": "Itangalo",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Exponential_functions.png"
+  }
+ ],
+ "mth-inequalities": [
+  {
+   "file": "assets/images/mth-inequalities-1.jpg",
+   "caption": "Number line showing x > 5: an open circle at 5 with all greater values shaded to the right.",
+   "credit": "Akm Knight",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Graphing_Inequalities_on_Number_line_example_x_greater_than_5_4-25-2025.png"
+  }
+ ],
+ "mth-logarithms": [
+  {
+   "file": "assets/images/mth-logarithms-1.jpg",
+   "caption": "A slide rule from the Keuffel & Esser Company — its logarithmic scales were used for calculations before calculators.",
+   "credit": "Joe Haupt from USA",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Vintage_Keuffel_%26_Esser_Company_Beginner%27s_Slide_Rule,_No._4058C,_All_Wood_Framed_Cursor,_Made_In_USA,_Circa_1930s_(46171984654).jpg"
+  },
+  {
+   "file": "assets/images/mth-logarithms-2.jpg",
+   "caption": "Logarithm graph n = log_b(z) (blue) as the inverse of the exponential z = bⁿ (red), reflected in the line S.",
+   "credit": "Guy vandegrift",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Logarithm_inversefunctiontoexpC.svg"
+  }
+ ],
+ "mth-mensuration": [
+  {
+   "file": "assets/images/mth-mensuration-1.jpg",
+   "caption": "A 250 ml graduated measuring cylinder with volume markings for measuring liquid capacity.",
+   "credit": "Lilly_M",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Glass_graduated_cylinder-250ml_1.jpg"
+  },
+  {
+   "file": "assets/images/mth-mensuration-2.jpg",
+   "caption": "A measuring cylinder standing on a laboratory bench, marked in millilitres.",
+   "credit": "Jeremyida002",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:A_measuring_cylinder_002.jpg"
+  }
+ ],
+ "mth-modular-arithmetic": [
+  {
+   "file": "assets/images/mth-modular-arithmetic-1.jpg",
+   "caption": "Clock face with Roman numerals I–XII: after 12 hours the hour repeats, illustrating arithmetic modulo 12.",
+   "credit": "Hubertl",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:AT-119587_Treitl-Clock_in_the_aula_of_the_academy_of_Sciences,_Vienna_8655.jpg"
+  }
+ ],
+ "mth-number-bases": [
+  {
+   "file": "assets/images/mth-number-bases-1.jpg",
+   "caption": "Red-bead abacus display: beads on rods show counting in columns of place value.",
+   "credit": "Aliva Sahoo",
+   "license": "CC BY 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Red_Bead_Abacus_Display.jpg"
+  }
+ ],
+ "mth-polynomials": [
+  {
+   "file": "assets/images/mth-polynomials-1.jpg",
+   "caption": "Cubic polynomial f(x) = x³ − 3x² − 144x + 432 plotted with its roots and turning points marked.",
+   "credit": "Cmglee",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cubic_graph_special_points.svg"
+  }
+ ],
+ "mth-probability": [
+  {
+   "file": "assets/images/mth-probability-1.jpg",
+   "caption": "Combined dice probability graph: chance of each total from two dice compared with a single die.",
+   "credit": "Axelfoley12",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Backgammon_probability.png"
+  },
+  {
+   "file": "assets/images/mth-probability-2.jpg",
+   "caption": "Two dice showing 5 and 4 — the 36 equally likely outcomes when two dice are thrown.",
+   "credit": "JonRichfield",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:A_throw_of_two_dice_as_in_the_game_of_hazard_IMG_1705s.jpg"
+  }
+ ],
+ "mth-relations-functions": [
+  {
+   "file": "assets/images/mth-relations-functions-1.jpg",
+   "caption": "Graph of a parabolic (quadratic) function: each x value gives exactly one y value.",
+   "credit": "Nicostella",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Parabolic_function_graph_downwards.PNG"
+  }
+ ],
+ "mth-sequences-series": [
+  {
+   "file": "assets/images/mth-sequences-series-1.jpg",
+   "caption": "Pascal's triangle with odd numbers shaded — each number is the sum of the two above it.",
+   "credit": "Nonenmac",
+   "license": "CC BY 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Pascal%27s_Triangle_with_odd_numbers_shaded.svg"
+  }
+ ],
+ "mth-sets": [
+  {
+   "file": "assets/images/mth-sets-1.jpg",
+   "caption": "Venn diagram of two overlapping sets: the darker lens in the middle is the intersection.",
+   "credit": "Damian Yerrick",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Venn_diagram_for_subtractive_RG_color.png"
+  }
+ ],
+ "mth-trig": [
+  {
+   "file": "assets/images/mth-trig-1.jpg",
+   "caption": "Right-angled triangles showing sin θ, cos θ and tan θ as ratios of opposite, adjacent and hypotenuse.",
+   "credit": "Baelde",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Academ_Base_of_trigonometry.svg"
+  },
+  {
+   "file": "assets/images/mth-trig-2.jpg",
+   "caption": "Unit circle with point A(a, b) at angle x — sin x = b and cos x = a for an obtuse angle.",
+   "credit": "WwLMvm",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Trigonometric_Functions_in_Obtuse_Angle_Defined_by_Unit_Circle.png"
+  }
+ ],
+ "mth-variation": [
+  {
+   "file": "assets/images/mth-variation-1.jpg",
+   "caption": "Lines f, g and h all passing through the origin — direct proportion, where y increases in proportion to x.",
+   "credit": "Rumil",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Proportionality.svg"
+  }
+ ],
+ "oxidation-and-reduction": [
+  {
+   "file": "assets/images/oxidation-and-reduction-1.jpg",
+   "caption": "A rusty pitchfork: iron oxidised by air and water",
+   "credit": "GollyGforce - Living My Worst Nightmare",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/20581458@N00/9047908673"
+  },
+  {
+   "file": "assets/images/oxidation-and-reduction-2.jpg",
+   "caption": "A heavily rusted steel beam showing oxidation of iron",
+   "credit": "bittbox",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/31124107@N00/7444465084"
+  }
+ ],
+ "periodic-table-and-trends": [
+  {
+   "file": "assets/images/periodic-table-and-trends-1.jpg",
+   "caption": "A periodic table showing all the elements arranged in groups and periods",
+   "credit": "denn",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/42902413@N00/23178762"
+  }
+ ],
+ "phy-alternating-current": [
+  {
+   "file": "assets/images/phy-alternating-current-1.jpg",
+   "caption": "High-voltage transmission pylons carry alternating current across the countryside",
+   "credit": "Nick Page Photos",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/27506472@N04/10347439843"
+  },
+  {
+   "file": "assets/images/phy-alternating-current-2.jpg",
+   "caption": "An oscilloscope and signal generator displaying an alternating-current waveform",
+   "credit": "Mortymore",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/42537987@N07/44687991412"
+  }
+ ],
+ "phy-circular-motion": [
+  {
+   "file": "assets/images/phy-circular-motion-1.jpg",
+   "caption": "Horses on a merry-go-round move in a circle at steady speed",
+   "credit": "laszlo-photo",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/40467171@N00/2533701878"
+  },
+  {
+   "file": "assets/images/phy-circular-motion-2.jpg",
+   "caption": "A Ferris wheel turning in a circle at a fairground",
+   "credit": "Sister72",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/79874304@N00/680942210"
+  }
+ ],
+ "phy-electricity": [
+  {
+   "file": "assets/images/phy-electricity-1.jpg",
+   "caption": "A battery-powered circuit board with wires and glowing lamps",
+   "credit": "oskay",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/17425845@N00/274464683"
+  },
+  {
+   "file": "assets/images/phy-electricity-2.jpg",
+   "caption": "A set of circuit tiles with batteries, meters, resistors and lamps for building circuits",
+   "credit": "Mortymore",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/42537987@N07/34996996810"
+  }
+ ],
+ "phy-electronics": [
+  {
+   "file": "assets/images/phy-electronics-1.jpg",
+   "caption": "Close-up of the copper tracks on a printed circuit board",
+   "credit": "Creativity103",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/36894712@N04/5227842611"
+  },
+  {
+   "file": "assets/images/phy-electronics-2.jpg",
+   "caption": "The soldered tracks and connections on an electronic motherboard",
+   "credit": "Creativity103",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/36894712@N04/5228433146"
+  }
+ ],
+ "phy-electrostatics": [
+  {
+   "file": "assets/images/phy-electrostatics-1.jpg",
+   "caption": "A charged balloon attracts strands of hair by electrostatic attraction",
+   "credit": "Mikael Moiner",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/43917849@N08/8132570573"
+  },
+  {
+   "file": "assets/images/phy-electrostatics-2.jpg",
+   "caption": "A museum electroscope, an instrument for detecting electric charge",
+   "credit": "Rama",
+   "license": "CC BY-SA 3.0 fr",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Electroscope-MHS_2028-P4070277-gradient.jpg"
+  }
+ ],
+ "phy-forces-equilibrium": [
+  {
+   "file": "assets/images/phy-forces-equilibrium-1.jpg",
+   "caption": "Teams pull in opposite directions in a tug-of-war, balancing forces on the rope",
+   "credit": "Fort George G. Meade",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/64000826@N08/8167257847"
+  },
+  {
+   "file": "assets/images/phy-forces-equilibrium-2.jpg",
+   "caption": "A tug-of-war team leans back to pull the rope with a large force",
+   "credit": "futureshape",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/55231259@N00/2793040341"
+  }
+ ],
+ "phy-heat-temperature": [
+  {
+   "file": "assets/images/phy-heat-temperature-1.jpg",
+   "caption": "A clinical thermometer showing a temperature just above 37 degrees Celsius",
+   "credit": "Ivan Radic",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/26344495@N05/33673831868"
+  },
+  {
+   "file": "assets/images/phy-heat-temperature-2.jpg",
+   "caption": "A thermometer in a pot measuring hot water as it cools",
+   "credit": "mkniebes",
+   "license": "CC0",
+   "pageUrl": "https://www.flickr.com/photos/76696276@N00/34277549213"
+  }
+ ],
+ "phy-light-optics": [
+  {
+   "file": "assets/images/phy-light-optics-1.jpg",
+   "caption": "Water droplets refract light, showing inverted images of buildings behind them",
+   "credit": "GfzSuvro",
+   "license": "CC BY 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Refraction_of_Light.jpg"
+  },
+  {
+   "file": "assets/images/phy-light-optics-2.jpg",
+   "caption": "A banded spectrum of colours spread on a wall by sunlight through a prism",
+   "credit": "Pittigrilli",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Light_spectrum_on_a_wall_caused_by_sunlight_going_through_prism_and_then_through_handmade_glass.jpg"
+  }
+ ],
+ "phy-machines": [
+  {
+   "file": "assets/images/phy-machines-1.jpg",
+   "caption": "A bicycle rear cassette gears and chain, a wheel-and-axle machine",
+   "credit": "Camera Eye Photography",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/22605449@N06/8599772677"
+  },
+  {
+   "file": "assets/images/phy-machines-2.jpg",
+   "caption": "A bicycle chainring and derailleur changing gear ratio to make pedalling easier",
+   "credit": "Mad House Photography",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/46629136@N05/4454000149"
+  }
+ ],
+ "phy-magnetism": [
+  {
+   "file": "assets/images/phy-magnetism-1.jpg",
+   "caption": "Iron filings around a bar magnet line up along its magnetic field",
+   "credit": "MikeRun , Vera Wurmsdobler",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bar-magnet-iron-filings_max.jpg"
+  },
+  {
+   "file": "assets/images/phy-magnetism-2.jpg",
+   "caption": "Two north poles facing each other repel, pushing iron filings apart between them",
+   "credit": "MikeRun , Vera Wurmsdobler",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bar-magnets-repelling-iron-filings-max.jpg"
+  }
+ ],
+ "phy-modern-nuclear": [
+  {
+   "file": "assets/images/phy-modern-nuclear-1.jpg",
+   "caption": "Cooling towers of a nuclear power station releasing steam",
+   "credit": "AmyZZZ1",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/42232541@N04/4165048616"
+  },
+  {
+   "file": "assets/images/phy-modern-nuclear-2.jpg",
+   "caption": "Alpha-particle tracks inside a cloud chamber made visible by condensation",
+   "credit": "Cloudylabs",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Radium_hands_in_a_cloud_chamber_(alpha_particles).png"
+  }
+ ],
+ "phy-motion": [
+  {
+   "file": "assets/images/phy-motion-1.jpg",
+   "caption": "A runner sprinting at full speed along the home straight",
+   "credit": "Gareth1953 All Right Now",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/40837632@N05/5992046962"
+  },
+  {
+   "file": "assets/images/phy-motion-2.jpg",
+   "caption": "A sprinter drives out of the starting blocks at the start of a 100 m race",
+   "credit": "Sport the library",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:211000_-_Athletics_track_100m_semi_Don_Elgin_action_-_3b_-_2000_Sydney_race_photo.jpg"
+  }
+ ],
+ "phy-pressure-fluids": [
+  {
+   "file": "assets/images/phy-pressure-fluids-1.jpg",
+   "caption": "A hydraulic lifting machine using fluid pressure to raise heavy loads",
+   "credit": "Threecharlie",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Self-propelled_hydraulic_lifting_machine_in_Lendinara_train_station.jpg"
+  },
+  {
+   "file": "assets/images/phy-pressure-fluids-2.jpg",
+   "caption": "Workers operating a row of hydraulic presses in a factory",
+   "credit": "libraryofcongress",
+   "license": "CC0",
+   "pageUrl": "https://www.rawpixel.com/image/12148101/image-person-art-vintage"
+  }
+ ],
+ "phy-simple-harmonic-motion": [
+  {
+   "file": "assets/images/phy-simple-harmonic-motion-1.jpg",
+   "caption": "The bob of a pendulum with an angular scale showing its swing",
+   "credit": "Bernd Schwabe in Hannover",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Pendellinse_R_A_Robert_Ahlers_mit_Reguliermutter_und_Winkelskala.jpg"
+  },
+  {
+   "file": "assets/images/phy-simple-harmonic-motion-2.jpg",
+   "caption": "A longcase clock whose pendulum swings regularly back and forth",
+   "credit": "Daderot",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Longcase_clock_with_a_cone_pendulum,_by_Joseph_Kaspar_Bollermann,_Wurzburg,_1825_-_Mainfr%C3%A4nkisches_Museum_-_W%C3%BCrzburg,_Germany_-_DSC04499.jpg"
+  }
+ ],
+ "phy-thermal-expansion": [
+  {
+   "file": "assets/images/phy-thermal-expansion-1.jpg",
+   "caption": "An expansion joint in a bridge deck leaves a gap for steel to expand when hot",
+   "credit": "Hirho",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Umi-gawa_Bridge_the_expansion_joint_of_the_east_end_Matsushima_4-ch%C5%8Dme_Higashi-ku_Fukuoka_20231012.jpg"
+  },
+  {
+   "file": "assets/images/phy-thermal-expansion-2.jpg",
+   "caption": "A coiled bimetallic strip from a thermostat, which bends as temperature changes",
+   "credit": "Shorenster",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bobina_Bimet%C3%A1lica_termostato.jpg"
+  }
+ ],
+ "phy-units-dimensions": [
+  {
+   "file": "assets/images/phy-units-dimensions-1.jpg",
+   "caption": "A labelled Vernier caliper for measuring small lengths precisely",
+   "credit": "Joaquim Alves Gaspar, modified by ed g2s",
+   "license": "CC BY 2.5",
+   "pageUrl": "https://commons.wikimedia.org/w/index.php?curid=1365717"
+  },
+  {
+   "file": "assets/images/phy-units-dimensions-2.jpg",
+   "caption": "A micrometer screw gauge used to measure very small thicknesses",
+   "credit": "Stephanie cheks",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Micrometer_screw_gauge.jpg"
+  }
+ ],
+ "phy-waves": [
+  {
+   "file": "assets/images/phy-waves-1.jpg",
+   "caption": "Circular waves spread out from a drop falling on water",
+   "credit": "Tim Geers",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/47912915@N02/4649617096"
+  },
+  {
+   "file": "assets/images/phy-waves-2.jpg",
+   "caption": "Rain drops make expanding ripples on a water surface",
+   "credit": "Andrew Rollinger",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/8337859@N05/2170597365"
+  }
+ ],
+ "phy-work-energy-power": [
+  {
+   "file": "assets/images/phy-work-energy-power-1.jpg",
+   "caption": "A roller-coaster loop where the car trades height for speed",
+   "credit": "IQRemix",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/46021126@N00/23795885949"
+  },
+  {
+   "file": "assets/images/phy-work-energy-power-2.jpg",
+   "caption": "A roller-coaster loop at dusk: cars slow climbing and speed up falling",
+   "credit": "John Valentine II",
+   "license": "CC BY-SA 2.0",
+   "pageUrl": "https://www.flickr.com/photos/24738944@N06/31953847384"
+  }
+ ],
+ "plastics-and-polymers": [
+  {
+   "file": "assets/images/plastics-and-polymers-1.jpg",
+   "caption": "A pile of discarded coloured plastic bottle caps",
+   "credit": "khrysmadei",
+   "license": "CC0",
+   "pageUrl": "https://wordpress.org/photos/photo/636a90fc7b/"
+  }
+ ],
+ "reaction-rates": [
+  {
+   "file": "assets/images/reaction-rates-1.jpg",
+   "caption": "A beaker frothing with bubbles as a chemical reaction proceeds rapidly",
+   "credit": "katerha",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/8489692@N03/5703151566"
+  }
+ ],
+ "reproduction-in-organisms": [
+  {
+   "file": "assets/images/reproduction-in-organisms-1.jpg",
+   "caption": "Binary fission in five stages: one bacterial cell elongates, pinches in the middle and divides into two.",
+   "credit": "Mcstrother",
+   "license": "CC BY 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Binary_fission2.svg"
+  }
+ ],
+ "reproduction-in-plants": [
+  {
+   "file": "assets/images/reproduction-in-plants-1.jpg",
+   "caption": "A bee covered in pollen visiting a squash flower — pollination transfers pollen to the flower.",
+   "credit": "Leonardo Ré-Jorge",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Pollinating_bee_covered_with_pollen.jpg"
+  },
+  {
+   "file": "assets/images/reproduction-in-plants-2.jpg",
+   "caption": "A bee collecting pollen on a purple flower, showing how insects help plant reproduction.",
+   "credit": "Gideon Pisanty ( Gidip ) גדעון פיזנטי",
+   "license": "CC BY 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Apis_florea_worker_1.jpg"
+  }
+ ],
+ "respiration-and-bioenergetics": [
+  {
+   "file": "assets/images/respiration-and-bioenergetics-1.jpg",
+   "caption": "Alveoli labelled with surrounding capillaries — the surface where gas exchange occurs in the lungs.",
+   "credit": "LadyOfHats",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:An_alveolus,_is_an_anatomical_structure_that_has_the_form_of_a_hollow_cavity._Mainly_found_in_the_lung,_the_pulmonary_alveoli_are_spherical_outcroppings_of_the_respiratory_bronchioles_and_are_the.png"
+  }
+ ],
+ "salts-and-chemical-tests": [
+  {
+   "file": "assets/images/salts-and-chemical-tests-1.jpg",
+   "caption": "Coloured flames given by different metal salts in a flame test",
+   "credit": "Hegelrast",
+   "license": "CC BY-SA 4.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Coloured_flames_of_methanol_solutions_of_metal_salts_and_compounds.jpg"
+  },
+  {
+   "file": "assets/images/salts-and-chemical-tests-2.jpg",
+   "caption": "A gloved hand adding solutions to test tubes during chemical tests",
+   "credit": "Ivan Radic",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/26344495@N05/52609363811"
+  }
+ ],
+ "separation-techniques": [
+  {
+   "file": "assets/images/separation-techniques-1.jpg",
+   "caption": "A laboratory distillation apparatus with a condenser dripping into a beaker",
+   "credit": "Distillation_2.jpg : Arlen derivative work: Mario Link",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Distillation_2-3.jpg"
+  },
+  {
+   "file": "assets/images/separation-techniques-2.jpg",
+   "caption": "A distillation flask with a side arm carrying vapour to a condenser",
+   "credit": "Jena Glasswork, Schott & Associates",
+   "license": "CC0",
+   "pageUrl": "https://n2t.net/ark:/65665/ng49ca746a0-e801-704b-e053-15f76fa0b4fa"
+  }
+ ],
+ "solubility-and-concentration": [
+  {
+   "file": "assets/images/solubility-and-concentration-1.jpg",
+   "caption": "Sugar cubes beside a cup of coffee and cream, sugar dissolving in the hot drink",
+   "credit": "TheCulinaryGeek",
+   "license": "CC BY 2.0",
+   "pageUrl": "https://www.flickr.com/photos/72949902@N00/6703560771"
+  }
+ ],
+ "support-and-movement": [
+  {
+   "file": "assets/images/support-and-movement-1.jpg",
+   "caption": "Human skeleton front and side views: the skull protects the brain and bones form the body's support.",
+   "credit": "Hermann Braus",
+   "license": "Public domain",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Human_skeleton_Braus.jpg"
+  },
+  {
+   "file": "assets/images/support-and-movement-2.jpg",
+   "caption": "Biceps (red) and triceps (green) muscles attached across the elbow joint — muscles work in opposing pairs to move the arm.",
+   "credit": "Anatomography",
+   "license": "CC BY-SA 2.1 jp",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Biceps_brachii_muscle06.png"
+  }
+ ],
+ "mth-statistics": [
+  {
+   "file": "assets/images/mth-statistics-1.jpg",
+   "caption": "Histogram of incoming links to English Wikipedia articles, with frequency on the vertical axis.",
+   "credit": "Ragesoss",
+   "license": "CC BY-SA 3.0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Histogram_of_incoming_links_for_English_Wikipedia_articles,_January_2009.jpg"
+  },
+  {
+   "file": "assets/images/mth-statistics-2.jpg",
+   "caption": "Pie chart showing percentage shares of a whole: 44%, 31%, 19% and 6%.",
+   "credit": "Sylvanmoon",
+   "license": "CC0",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Pie-chart.jpg"
+  }
+ ]
+}

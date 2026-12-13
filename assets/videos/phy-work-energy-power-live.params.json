@@ -1,0 +1,14 @@
+{
+ "seed": 7,
+ "params": {
+  "mass": 3,
+  "height": 5,
+  "g": 10,
+  "energy": 150,
+  "t_lift": 5,
+  "v_bottom": 10,
+  "fall_time": 1.0,
+  "power": 30,
+  "weight": 30
+ }
+}

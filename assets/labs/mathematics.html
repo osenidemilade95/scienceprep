@@ -1,0 +1,2130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematics Lab — SciencePrep</title>
+<meta name="description" content="Gamified virtual mathematics lab: quadratic graphs, unit-circle trigonometry, circle theorems, probability experiments, sequences and number bases with quests.">
+<style>
+/* Hallmark: SciencePrep custom brand direction (paper #F7F3EC, deep green #123B2A/#147A4A, amber #F59E0B). Waiver: dense lab controls are the explicit user spec, so the 80-words-per-screen guideline does not apply here. */
+@font-face { font-family: "Outfit"; src: url("../fonts/Outfit-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("../fonts/Outfit-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../fonts/BricolageGrotesque-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F7F3EC;
+  --card: #FFFDF8;
+  --ink: #26302B;
+  --muted: #55655C;
+  --green-deep: #123B2A;
+  --green: #147A4A;
+  --green-soft: #D9EBDE;
+  --green-mist: #EDF4EE;
+  --amber: #F59E0B;
+  --amber-deep: #9A6100;
+  --amber-soft: #FCEFD2;
+  --red: #B3261E;
+  --red-soft: #FBE9E7;
+  --line: #D8D0BE;
+  --font-head: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+html, body { overflow-x: clip; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+:focus-visible { outline: 3px solid var(--green-deep); outline-offset: 2px; border-radius: 6px; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.page { max-width: 1100px; margin: 0 auto; padding: 18px 18px 44px; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--green-deep); font-weight: 700; text-decoration: none;
+  padding: 6px 10px 6px 4px; min-height: 44px;
+}
+.back-link:hover { text-decoration: underline; }
+.back-link svg { width: 18px; height: 18px; flex: none; }
+.head-row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-start; justify-content: space-between; }
+h1 {
+  font-family: var(--font-head); font-weight: 700; color: var(--green-deep);
+  font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.08; margin: 2px 0 6px;
+  overflow-wrap: break-word; min-width: 0;
+}
+.instructions { margin: 0; max-width: 64ch; color: var(--muted); font-size: 1rem; }
+.score-box {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.score-box .stat { display: flex; flex-direction: column; line-height: 1.2; }
+.score-label { font-size: 0.875rem; color: var(--muted); }
+.score-box strong { font-family: var(--font-head); font-size: 1.35rem; color: var(--green-deep); }
+.progress-track {
+  margin-top: 14px; height: 12px; border-radius: 999px;
+  background: var(--green-soft); border: 1px solid var(--line); overflow: hidden;
+}
+.progress-fill { height: 100%; width: 0; background: var(--amber); transition: width .3s ease; }
+.progress-text { margin: 6px 0 0; color: var(--muted); font-size: 0.875rem; }
+
+.btn {
+  font-family: var(--font-body); font-weight: 700; cursor: pointer;
+  border-radius: 999px; border: 2px solid var(--green-deep);
+  padding: 10px 18px; font-size: 1rem; line-height: 1.25; min-height: 44px;
+  background: var(--card); color: var(--green-deep);
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+.btn:hover { background: var(--green-mist); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--green-deep); color: var(--paper); }
+.btn-primary:hover { background: var(--green); }
+.btn-amber { background: var(--amber); border-color: var(--amber-deep); color: var(--green-deep); }
+.btn-amber:hover { background: var(--amber-soft); }
+.btn-ghost { border-color: var(--line); font-weight: 600; }
+.btn-sm { padding: 7px 14px; font-size: 0.875rem; min-height: 40px; }
+
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 16px; }
+.tab-btn {
+  font-family: var(--font-body); font-weight: 700; font-size: 1rem; cursor: pointer;
+  border: 2px solid var(--green-deep); border-radius: 999px;
+  background: var(--card); color: var(--green-deep); padding: 10px 18px; min-height: 44px;
+  transition: background-color .18s ease, color .18s ease;
+}
+.tab-btn:hover { background: var(--green-mist); }
+.tab-btn[aria-selected="true"] { background: var(--green-deep); color: var(--paper); }
+
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px;
+}
+.card + .card { margin-top: 14px; }
+.card h2, .card h3, .card h4 { font-family: var(--font-head); color: var(--green-deep); margin: 0 0 8px; line-height: 1.25; }
+.card h2 { font-size: 1.3rem; }
+.card h3 { font-size: 1.12rem; }
+.card h4 { font-size: 1rem; }
+.bench-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.bench-side { display: grid; gap: 14px; }
+.bench-side .card + .card { margin-top: 0; }
+.card-sub { color: var(--muted); margin: 0 0 10px; font-size: 0.95rem; }
+.board {
+  background: var(--green-mist); border: 2px solid var(--green-soft);
+  border-radius: var(--radius); padding: 12px;
+}
+canvas.lab-canvas { width: 100%; height: auto; display: block; border-radius: var(--radius-sm); touch-action: none; cursor: crosshair; }
+canvas.static-canvas { cursor: default; }
+
+.control-row { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: flex-end; }
+.control-group { border: 0; padding: 0; margin: 0; }
+.control-group legend { font-weight: 700; color: var(--green-deep); font-size: 0.95rem; padding: 0; margin-bottom: 6px; }
+.segmented { display: inline-flex; flex-wrap: wrap; gap: 6px; background: var(--green-mist); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.seg-btn {
+  font-family: var(--font-body); font-weight: 700; cursor: pointer; font-size: 0.95rem;
+  border: 2px solid transparent; border-radius: 999px; background: transparent; color: var(--green-deep);
+  padding: 8px 16px; min-height: 40px; transition: background-color .18s ease, color .18s ease;
+}
+#baseSeg { border-radius: 18px; }
+.seg-btn:hover { background: var(--green-soft); }
+.seg-btn[aria-pressed="true"] { background: var(--green-deep); color: var(--paper); }
+
+.slider-block { display: grid; gap: 2px; min-width: 180px; flex: 1 1 180px; max-width: 280px; }
+.slider-block label, .slider-block .slider-label { font-weight: 700; color: var(--green-deep); font-size: 0.95rem; }
+.slider-block output { font-family: var(--font-head); color: var(--green-deep); font-size: 1.05rem; }
+input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--green-deep); cursor: pointer; }
+input[type="number"], input[type="text"] {
+  font-family: var(--font-body); font-size: 1rem; color: var(--ink);
+  border: 2px solid var(--green-deep); border-radius: var(--radius-sm);
+  padding: 9px 12px; min-height: 44px; background: var(--card); width: 130px;
+}
+.hint { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
+
+.readouts { display: grid; gap: 8px; margin: 0; }
+.readout {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
+  background: var(--green-mist); border: 1px solid var(--green-soft);
+  border-radius: var(--radius-sm); padding: 9px 12px;
+}
+.readout dt { font-weight: 700; color: var(--green-deep); font-size: 0.95rem; min-width: 130px; }
+.readout dd { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.readout dd strong { font-family: var(--font-head); color: var(--green-deep); }
+.equation {
+  font-family: var(--font-head); font-size: 1.25rem; color: var(--green-deep);
+  background: var(--amber-soft); border: 1px solid var(--amber);
+  border-radius: var(--radius-sm); padding: 10px 14px; margin: 0 0 12px; overflow-wrap: anywhere;
+}
+.badge {
+  display: inline-block; font-weight: 700; font-size: 0.95rem;
+  background: var(--amber); color: var(--green-deep);
+  border-radius: 999px; padding: 4px 12px; margin-top: 8px;
+}
+.feedback {
+  margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--green-mist); border-left: 6px solid var(--green);
+  font-size: 1rem; overflow-wrap: break-word;
+}
+.feedback.is-warn { background: var(--amber-soft); border-left-color: var(--amber); }
+.quest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.quest-list li {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: space-between;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--card);
+}
+.quest-list li.is-done { border-color: var(--green); background: var(--green-mist); }
+.quest-list li > span:first-child { flex: 1 1 170px; min-width: 0; }
+.q-title { font-weight: 700; color: var(--green-deep); }
+.q-sub { display: block; font-weight: 400; color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+.q-state {
+  font-weight: 700; font-size: 0.875rem; white-space: nowrap;
+  border: 2px solid var(--line); border-radius: 999px; padding: 3px 12px; color: var(--muted);
+}
+li.is-done .q-state { border-color: var(--green-deep); background: var(--green-deep); color: var(--paper); }
+
+.term-strip {
+  list-style: none; margin: 12px 0 0; padding: 12px; display: flex; flex-wrap: wrap; gap: 8px;
+  background: var(--green-mist); border: 1px solid var(--green-soft); border-radius: var(--radius-sm);
+  min-height: 64px; align-content: flex-start;
+}
+.term-strip li {
+  background: var(--card); border: 2px solid var(--green-deep); border-radius: 12px;
+  padding: 6px 12px; text-align: center; font-family: var(--font-head); color: var(--green-deep);
+  font-size: 1.05rem; line-height: 1.3;
+}
+.term-strip li small { display: block; font-family: var(--font-body); font-size: 0.875rem; color: var(--muted); font-weight: 700; }
+.term-strip .empty-note { border: 0; font-family: var(--font-body); color: var(--muted); font-size: 0.95rem; padding: 8px 2px; }
+
+.bar-row { display: grid; grid-template-columns: 86px minmax(0, 1fr) 150px; gap: 10px; align-items: center; margin: 8px 0; }
+.bar-label { font-weight: 700; color: var(--green-deep); }
+.bar-track { position: relative; height: 26px; background: var(--green-mist); border: 1px solid var(--line); border-radius: 8px; }
+.bar-fill { height: 100%; background: var(--green); border-radius: 8px 0 0 8px; min-width: 0; transition: width .25s ease; }
+.bar-fill.is-red { background: var(--red); }
+.bar-fill.is-amber { background: var(--amber); }
+.bar-theory {
+  position: absolute; top: -4px; bottom: -4px; width: 4px; background: var(--green-deep); border-radius: 2px;
+}
+.bar-value { font-size: 0.9rem; color: var(--ink); }
+.legend-note { font-size: 0.9rem; color: var(--muted); margin: 6px 0 0; }
+.legend-note .swatch {
+  display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px;
+}
+
+.die-face {
+  width: 118px; height: 118px; margin: 8px auto; background: var(--card);
+  border: 3px solid var(--green-deep); border-radius: 18px;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  padding: 14px; gap: 2px;
+}
+.die-face .pip { width: 20px; height: 20px; border-radius: 50%; align-self: center; justify-self: center; background: transparent; }
+.die-face .pip.on { background: var(--green-deep); }
+.coin-face {
+  width: 118px; height: 118px; margin: 8px auto; border-radius: 50%;
+  background: var(--amber-soft); border: 3px solid var(--amber-deep);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 1.6rem; color: var(--amber-deep);
+}
+.visual-stage { text-align: center; }
+.last-outcome { font-weight: 700; color: var(--green-deep); margin: 4px 0 0; font-size: 1.05rem; }
+
+.big-digits {
+  font-family: var(--font-head); font-size: clamp(1.8rem, 5vw, 2.6rem); color: var(--green-deep);
+  letter-spacing: 0.06em; margin: 6px 0 8px; overflow-wrap: anywhere;
+}
+.digit-boxes { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.digit-box {
+  min-width: 58px; text-align: center; background: var(--card);
+  border: 2px solid var(--green-deep); border-radius: 12px; padding: 8px 6px 6px;
+}
+.digit-box .dval { font-family: var(--font-head); font-size: 1.5rem; color: var(--green-deep); display: block; line-height: 1.2; }
+.digit-box .dplace { font-size: 0.875rem; color: var(--muted); display: block; }
+.expansion { font-size: 1.08rem; color: var(--ink); overflow-wrap: anywhere; margin: 4px 0 10px; }
+.race-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.98rem; }
+.race-table th, .race-table td { border: 1px solid var(--line); padding: 7px 10px; text-align: center; }
+.race-table th { background: var(--green-mist); color: var(--green-deep); }
+.race-table td.hit { background: var(--amber-soft); font-weight: 700; color: var(--green-deep); }
+.button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+.foot-note { color: var(--muted); font-size: 0.9rem; margin-top: 22px; max-width: 72ch; }
+
+@media (max-width: 860px) {
+  .bench-grid { grid-template-columns: minmax(0, 1fr); }
+  .bar-row { grid-template-columns: 70px minmax(0, 1fr); }
+  .bar-value { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+<script>/* SP-THEME-BRIDGE:START */
+(function(){var THEMES={"paper-lab": {"--paper": "#F7F3EC", "--surface": "#FFFFFF", "--text": "#17201B", "--muted": "#5E6B63", "--faint": "#636C66", "--green": "#147A4A", "--amber": "#F59E0B", "--line": "#E4DDD0", "--line-strong": "#C9BBA0", "--mint": "#EAF6EF", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "midnight-phonk": {"--paper": "#101014", "--surface": "#1C1C24", "--text": "#ECECF1", "--muted": "#A7A7B5", "--faint": "#878795", "--green": "#A3E635", "--amber": "#FACC15", "--line": "#2C2C38", "--line-strong": "#454556", "--mint": "#232B26", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}, "ocean-depth": {"--paper": "#EDF4F7", "--surface": "#FFFFFF", "--text": "#12262E", "--muted": "#52707C", "--faint": "#586C74", "--green": "#0E7490", "--amber": "#F59E0B", "--line": "#D3E3E8", "--line-strong": "#A8C4CF", "--mint": "#D9EEF3", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "sunset-ember": {"--paper": "#FBF1E8", "--surface": "#FFF9F2", "--text": "#2B1A12", "--muted": "#836554", "--faint": "#81685A", "--green": "#C2410C", "--amber": "#F59E0B", "--line": "#EED9C4", "--line-strong": "#DBB894", "--mint": "#FDEBD7", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "cream-scholar": {"--paper": "#FAF6EE", "--surface": "#FFFDF8", "--text": "#2E2118", "--muted": "#7C6A57", "--faint": "#7B6E5D", "--green": "#B45309", "--amber": "#EAB308", "--line": "#E7DCC8", "--line-strong": "#CBB694", "--mint": "#F1EAD8", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "forest-mono": {"--paper": "#FFFFFF", "--surface": "#FFFFFF", "--text": "#171717", "--muted": "#6B7280", "--faint": "#6D727A", "--green": "#111111", "--amber": "#F59E0B", "--line": "#E5E7EB", "--line-strong": "#C9CDD3", "--mint": "#EDEDED", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "royal-gold": {"--paper": "#12141B", "--surface": "#1C1F2A", "--text": "#EDEDF2", "--muted": "#A9ADC0", "--faint": "#83879E", "--green": "#C9A227", "--amber": "#D4A95F", "--line": "#2A2E42", "--line-strong": "#454A66", "--mint": "#262A3C", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}, "rose-studio": {"--paper": "#FBF3F3", "--surface": "#FFFFFF", "--text": "#33202A", "--muted": "#83666E", "--faint": "#78636A", "--green": "#B02A4A", "--amber": "#F59E0B", "--line": "#EFD9DE", "--line-strong": "#DBAEB9", "--mint": "#F9E1E4", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "arctic-ice": {"--paper": "#F2F6FA", "--surface": "#FFFFFF", "--text": "#1B2A3A", "--muted": "#596D7E", "--faint": "#62717F", "--green": "#1D4ED8", "--amber": "#F59E0B", "--line": "#D9E4EE", "--line-strong": "#B3CBDF", "--mint": "#E1EEF7", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "neon-circuit": {"--paper": "#0A0F0D", "--surface": "#121916", "--text": "#E6F2EC", "--muted": "#8FA89B", "--faint": "#748D7D", "--green": "#00E676", "--amber": "#FFEA00", "--line": "#22352C", "--line-strong": "#38503F", "--mint": "#1B2A24", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}};
+function hx(c){c=c.replace('#','');if(c.length===3)c=c.split('').map(function(x){return x+x;}).join('');var n=parseInt(c,16);return [n>>16&255,n>>8&255,n&255];}
+function toHex(r){return '#'+r.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return ('0'+v.toString(16)).slice(-2);}).join('');}
+function blend(a,b,f){var A=hx(a),B=hx(b);return toHex([A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f]);}
+function lum(c){var x=hx(c).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*x[0]+0.7152*x[1]+0.0722*x[2];}
+function contrast(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
+function shadeForWhite(hex){var c=hex;for(var i=0;i<24;i++){if(contrast(c,'#FFFFFF')>=4.5)return c;c=blend(c,'#000000',0.08);}return c;}
+function applyTheme(id){var t=THEMES[id]||THEMES['paper-lab'];if(!t)return;var r=document.documentElement.style;
+function set(k,v){if(v)r.setProperty(k,v);}
+var green=shadeForWhite(t['--green']||'#147A4A');
+set('--paper',t['--paper']);set('--card',t['--surface']);set('--surface',t['--surface']);
+set('--ink',t['--text']);set('--ink-soft',t['--muted']);set('--muted',t['--muted']);set('--faint',t['--faint']);
+set('--green',green);set('--green-deep',shadeForWhite(blend(t['--green']||'#147A4A','#000000',0.22)));set('--green-mid',green);set('--green-mist',t['--mint']);set('--green-soft',t['--mint']);set('--mint',t['--mint']);
+set('--amber',t['--amber']);set('--amber-dark',blend(t['--amber']||'#F59E0B','#000000',0.25));set('--amber-deep',blend(t['--amber']||'#F59E0B','#000000',0.25));set('--amber-soft',t['--amber-soft']);
+set('--line',t['--line']);set('--line-strong',t['--line-strong']);
+set('--red',t['--danger']);set('--red-bg',t['--danger-soft']);set('--red-soft',t['--danger-soft']);set('--red-line',t['--danger']);
+document.documentElement.dataset.spTheme=id;}
+var q=null;try{q=new URLSearchParams(location.search).get('theme');}catch(e){}
+var ls=null;try{ls=localStorage.getItem('scienceprep_theme_v1');}catch(e){}
+applyTheme(q||ls||'paper-lab');
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='sp-theme')applyTheme(e.data.theme);});
+})();
+/* SP-THEME-BRIDGE:END */</script>
+</head>
+<body><div id="sp-lab-loading" style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--paper,#F7F3EC);color:var(--ink,#26302B);font:600 16px system-ui,sans-serif">Loading lab…</div><!-- /SP-LAB-LOADER -->
+<div class="page">
+
+  <header class="lab-head">
+    <a class="back-link" href="/#/labs">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="#123B2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to labs
+    </a>
+    <div class="head-row">
+      <div>
+        <h1>Mathematics Lab</h1>
+        <p class="instructions">Six hands-on benches for WAEC and NECO topics: graph a quadratic, walk the unit circle, prove circle theorems by dragging points, run probability experiments, generate sequences, and count in other bases. Every readout is worked out live from your controls.</p>
+      </div>
+      <div class="score-box" aria-label="Your progress">
+        <div class="stat"><span class="score-label">Score</span><strong id="scoreVal">0</strong></div>
+        <div class="stat"><span class="score-label">Quests</span><strong id="questVal">0/18</strong></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="resetBtn">Reset progress</button>
+      </div>
+    </div>
+    <div class="progress-track" role="img" aria-label="Quest progress bar"><div class="progress-fill" id="progressFill"></div></div>
+    <p class="progress-text" id="progressText">Complete quests to fill the bar. Each quest is worth 10 points.</p>
+  </header>
+
+  <p class="visually-hidden" id="announcer" aria-live="polite" role="status"></p>
+
+  <nav class="tabs" role="tablist" aria-label="Mathematics stations" id="tablist">
+    <button type="button" class="tab-btn" role="tab" id="tab-graphing" aria-controls="panel-graphing" aria-selected="true" data-tab="graphing">1. Graphing</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-trig" aria-controls="panel-trig" aria-selected="false" tabindex="-1" data-tab="trig">2. Trigonometry</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-circle" aria-controls="panel-circle" aria-selected="false" tabindex="-1" data-tab="circle">3. Circle theorems</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-probability" aria-controls="panel-probability" aria-selected="false" tabindex="-1" data-tab="probability">4. Probability</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-sequences" aria-controls="panel-sequences" aria-selected="false" tabindex="-1" data-tab="sequences">5. Sequences</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-bases" aria-controls="panel-bases" aria-selected="false" tabindex="-1" data-tab="bases">6. Number bases</button>
+  </nav>
+
+  <!-- ============ 1 GRAPHING ============ -->
+  <section class="tabpanel" role="tabpanel" id="panel-graphing" aria-labelledby="tab-graphing" tabindex="0">
+    <div class="bench-grid">
+      <div class="card">
+        <h2>Graphing Lab: y = a x² + b x + c</h2>
+        <p class="card-sub">Move the sliders and watch the parabola, its vertex (turning point), roots and gradient update. a can never be 0, or the graph would stop being a quadratic.</p>
+        <div class="board">
+          <canvas class="lab-canvas static-canvas" id="graphCanvas" width="560" height="400" aria-label="Canvas showing the parabola y equals a x squared plus b x plus c on a coordinate grid. Use the sliders below for the values."></canvas>
+        </div>
+        <p class="equation" id="gEq">y = x²</p>
+        <div class="control-row">
+          <div class="slider-block">
+            <label for="gA">a (x² coefficient)</label>
+            <output id="gAVal" for="gA">1</output>
+            <input type="range" id="gA" min="-3" max="3" step="1" value="1">
+          </div>
+          <div class="slider-block">
+            <label for="gB">b (x coefficient)</label>
+            <output id="gBVal" for="gB">0</output>
+            <input type="range" id="gB" min="-3" max="3" step="1" value="0">
+          </div>
+          <div class="slider-block">
+            <label for="gC">c (constant)</label>
+            <output id="gCVal" for="gC">0</output>
+            <input type="range" id="gC" min="-3" max="3" step="1" value="0">
+          </div>
+        </div>
+        <p class="hint">Keyboard: focus a slider and use the arrow keys. Vertex x = −b/2a. Discriminant D = b² − 4ac.</p>
+        <dl class="readouts" style="margin-top:12px">
+          <div class="readout"><dt>Vertex</dt><dd id="gVertex">—</dd></div>
+          <div class="readout"><dt>Discriminant D</dt><dd id="gDisc">—</dd></div>
+          <div class="readout"><dt>Roots (y = 0)</dt><dd id="gRoots">—</dd></div>
+          <div class="readout"><dt>y-intercept</dt><dd id="gYInt">—</dd></div>
+          <div class="readout"><dt>Gradient at x = 1</dt><dd id="gGrad">—</dd></div>
+          <div class="readout"><dt>Shape</dt><dd id="gOpens">—</dd></div>
+        </dl>
+        <p class="feedback" id="gFeedback">Press “Deal a vertex target” to start the challenge.</p>
+      </div>
+      <div class="bench-side">
+        <div class="card">
+          <h3>Vertex challenge</h3>
+          <p class="card-sub" id="targetText">Target: vertex at (1, −1)</p>
+          <div class="button-row" style="margin-top:0">
+            <button type="button" class="btn btn-amber" id="dealBtn">Deal a vertex target</button>
+          </div>
+          <p class="hint">Tip: the vertex x-coordinate is −b/2a. Set b first, then adjust a and c. Vertex y = c − b²/4a.</p>
+        </div>
+        <div class="card">
+          <h3>Quests · 10 pts each</h3>
+          <ul class="quest-list">
+            <li data-quest="g1"><span><span class="q-title">First vertex target</span><span class="q-sub">Move the sliders so the vertex lands on the target.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="g2"><span><span class="q-title">Second vertex target</span><span class="q-sub">A new target is dealt after each match.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="g3"><span><span class="q-title">Third vertex target</span><span class="q-sub">Match all three dealt vertices to complete the bench.</span></span><span class="q-state">Not yet</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 TRIGONOMETRY ============ -->
+  <section class="tabpanel" role="tabpanel" id="panel-trig" aria-labelledby="tab-trig" tabindex="0" hidden>
+    <div class="bench-grid">
+      <div class="card">
+        <h2>Trigonometry Lab: the unit circle</h2>
+        <p class="card-sub">Drag on the circle, or use the angle slider. The point P = (cos θ, sin θ) sits on a circle of radius 1, so its coordinates are the cosine and sine.</p>
+        <div class="board">
+          <canvas class="lab-canvas" id="trigCanvas" width="560" height="400" aria-label="Unit circle canvas. Click or drag on the circle to set the angle, or use the angle slider below."></canvas>
+        </div>
+        <div class="control-row" style="margin-top:12px">
+          <div class="slider-block">
+            <label for="trigAngle">Angle θ (degrees anticlockwise from +x axis)</label>
+            <output id="trigAngleVal" for="trigAngle">45°</output>
+            <input type="range" id="trigAngle" min="0" max="360" step="1" value="45">
+          </div>
+        </div>
+        <div class="button-row" aria-label="Jump to an angle">
+          <button type="button" class="btn btn-ghost btn-sm" data-angle="30">30°</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-angle="45">45°</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-angle="60">60°</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-angle="90">90°</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-angle="135">135°</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-angle="150">150°</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-angle="180">180°</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-angle="270">270°</button>
+        </div>
+        <span class="badge" id="tBadge" hidden></span>
+        <dl class="readouts" style="margin-top:12px">
+          <div class="readout"><dt>Point P</dt><dd id="tPos">—</dd></div>
+          <div class="readout"><dt>sin θ</dt><dd id="tSin">—</dd></div>
+          <div class="readout"><dt>cos θ</dt><dd id="tCos">—</dd></div>
+          <div class="readout"><dt>tan θ = sin/cos</dt><dd id="tTan">—</dd></div>
+          <div class="readout"><dt>Quadrant &amp; signs</dt><dd id="tQuad">—</dd></div>
+          <div class="readout"><dt>θ in radians</dt><dd id="tRad">—</dd></div>
+        </dl>
+        <p class="feedback" id="tFeedback">Quest 1: find the angle in quadrant II with sin θ = 0.5.</p>
+      </div>
+      <div class="bench-side">
+        <div class="card">
+          <h3>Signs to remember</h3>
+          <p class="card-sub">Quadrant I: all positive. Quadrant II: sin positive, cos negative. Quadrant III: tan positive, sin and cos negative. Quadrant IV: cos positive, sin and tan negative.</p>
+          <p class="card-sub" style="margin-bottom:0">Special angles in quadrant I: sin 30° = 0.5, cos 60° = 0.5, sin 45° = cos 45° ≈ 0.7071.</p>
+        </div>
+        <div class="card">
+          <h3>Quests · 10 pts each</h3>
+          <ul class="quest-list">
+            <li data-quest="t1"><span><span class="q-title">sin θ = 0.5 in quadrant II</span><span class="q-sub">Sine is the y-coordinate. Where is y = 0.5 with x negative?</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="t2"><span><span class="q-title">cos θ ≈ −0.7071 in quadrant II</span><span class="q-sub">Cosine is the x-coordinate. Look near the 45° line on the left.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="t3"><span><span class="q-title">Visit 30°, 45° and 60°</span><span class="q-sub">Land exactly on all three special angles.</span></span><span class="q-state">Not yet</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 CIRCLE THEOREMS ============ -->
+  <section class="tabpanel" role="tabpanel" id="panel-circle" aria-labelledby="tab-circle" tabindex="0" hidden>
+    <div class="bench-grid">
+      <div class="card">
+        <h2>Circle Theorems Playground</h2>
+        <p class="card-sub">Drag points A, B, C… around the circumference, or use their sliders. Switch theorem with the buttons — the angles are recalculated live every move.</p>
+        <div class="button-row" style="margin-top:0" role="group" aria-label="Choose a circle theorem">
+          <button type="button" class="seg-btn btn btn-ghost btn-sm" data-cmode="centre" aria-pressed="true">Centre = 2 × circumference</button>
+          <button type="button" class="seg-btn btn btn-ghost btn-sm" data-cmode="quad" aria-pressed="false">Cyclic quadrilateral</button>
+          <button type="button" class="seg-btn btn btn-ghost btn-sm" data-cmode="semi" aria-pressed="false">Angle in a semicircle</button>
+        </div>
+        <div class="board" style="margin-top:12px">
+          <canvas class="lab-canvas" id="circleCanvas" width="560" height="400" aria-label="Circle canvas with draggable points on the circumference. Sliders below move the same points for keyboard users."></canvas>
+        </div>
+
+        <div id="centreControls">
+          <div class="control-row" style="margin-top:12px">
+            <div class="slider-block">
+              <label for="cAngleA">Point A position</label>
+              <output id="cAngleAVal" for="cAngleA">170°</output>
+              <input type="range" id="cAngleA" min="0" max="359" step="1" value="170">
+            </div>
+            <div class="slider-block">
+              <label for="cAngleB">Point B position</label>
+              <output id="cAngleBVal" for="cAngleB">30°</output>
+              <input type="range" id="cAngleB" min="0" max="359" step="1" value="30">
+            </div>
+            <div class="slider-block">
+              <label for="cAngleC">Point C (on circumference)</label>
+              <output id="cAngleCVal" for="cAngleC">280°</output>
+              <input type="range" id="cAngleC" min="0" max="359" step="1" value="280">
+            </div>
+          </div>
+          <div class="button-row">
+            <button type="button" class="btn btn-amber btn-sm" id="diameterBtn">Put B opposite A (make AB a diameter)</button>
+          </div>
+          <p class="hint">Positions are angles round the centre O, in degrees anticlockwise from the +x direction.</p>
+        </div>
+
+        <div id="quadControls" hidden>
+          <div class="control-row" style="margin-top:12px">
+            <div class="slider-block">
+              <label for="qAngleA">Point A</label>
+              <output id="qAngleAVal" for="qAngleA">35°</output>
+              <input type="range" id="qAngleA" min="10" max="85" step="1" value="35">
+            </div>
+            <div class="slider-block">
+              <label for="qAngleB">Point B</label>
+              <output id="qAngleBVal" for="qAngleB">135°</output>
+              <input type="range" id="qAngleB" min="100" max="175" step="1" value="135">
+            </div>
+            <div class="slider-block">
+              <label for="qAngleC">Point C</label>
+              <output id="qAngleCVal" for="qAngleC">225°</output>
+              <input type="range" id="qAngleC" min="190" max="265" step="1" value="225">
+            </div>
+            <div class="slider-block">
+              <label for="qAngleD">Point D</label>
+              <output id="qAngleDVal" for="qAngleD">315°</output>
+              <input type="range" id="qAngleD" min="280" max="355" step="1" value="315">
+            </div>
+          </div>
+          <p class="hint">Each point slides along its own arc so A–B–C–D always stays a proper quadrilateral in order.</p>
+        </div>
+
+        <div id="semiControls" hidden>
+          <div class="control-row" style="margin-top:12px">
+            <div class="slider-block">
+              <label for="sAngleA">Point A (B is always opposite)</label>
+              <output id="sAngleAVal" for="sAngleA">180°</output>
+              <input type="range" id="sAngleA" min="0" max="359" step="1" value="180">
+            </div>
+            <div class="slider-block">
+              <label for="sAngleC">Point C (anywhere on circle)</label>
+              <output id="sAngleCVal" for="sAngleC">90°</output>
+              <input type="range" id="sAngleC" min="0" max="359" step="1" value="90">
+            </div>
+          </div>
+          <p class="hint">AB is a diameter. Move C to a new place and watch ∠ACB.</p>
+        </div>
+
+        <div id="circleReadouts" style="margin-top:14px"></div>
+        <p class="feedback" id="circleFeedback">Move point C to different places and compare the two angles.</p>
+      </div>
+      <div class="bench-side">
+        <div class="card">
+          <h3>Theorems on this bench</h3>
+          <p class="card-sub"><strong>1.</strong> Angle at the centre = 2 × angle at the circumference (same chord).</p>
+          <p class="card-sub"><strong>2.</strong> Opposite angles of a cyclic quadrilateral add to 180°.</p>
+          <p class="card-sub" style="margin-bottom:0"><strong>3.</strong> Angle in a semicircle is a right angle, 90° (Thales).</p>
+        </div>
+        <div class="card">
+          <h3>Quests · 10 pts each</h3>
+          <ul class="quest-list">
+            <li data-quest="c1"><span><span class="q-title">Centre is twice circumference</span><span class="q-sub">Move C to at least 3 different places; the ratio stays 2.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="c2"><span><span class="q-title">Opposite angles sum to 180°</span><span class="q-sub">Try 4 different cyclic quadrilaterals; the sums never change.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="c3"><span><span class="q-title">Semicircle right angle</span><span class="q-sub">Make AB a diameter, then move C and check ∠ACB.</span></span><span class="q-state">Not yet</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 PROBABILITY ============ -->
+  <section class="tabpanel" role="tabpanel" id="panel-probability" aria-labelledby="tab-probability" tabindex="0" hidden>
+    <div class="bench-grid">
+      <div class="card">
+        <h2>Probability Lab: theory vs experiment</h2>
+        <p class="card-sub">Run trials and watch the empirical probability wobble, then settle toward the theoretical probability as the trial count grows.</p>
+        <div class="button-row" style="margin-top:0" role="group" aria-label="Choose an experiment">
+          <button type="button" class="seg-btn btn btn-ghost btn-sm" data-device="dice" aria-pressed="true">Dice</button>
+          <button type="button" class="seg-btn btn btn-ghost btn-sm" data-device="coin" aria-pressed="false">Coin</button>
+          <button type="button" class="seg-btn btn btn-ghost btn-sm" data-device="spinner" aria-pressed="false">Spinner</button>
+        </div>
+
+        <div class="visual-stage" id="dieWrap">
+          <div class="die-face" id="dieFace" aria-hidden="true"></div>
+        </div>
+        <div class="visual-stage" id="coinWrap" hidden>
+          <div class="coin-face" id="coinFace">H</div>
+        </div>
+        <div class="visual-stage" id="spinnerWrap" hidden>
+          <div class="board" style="display:inline-block; padding:10px">
+            <canvas class="lab-canvas static-canvas" id="spinnerCanvas" width="340" height="340" style="width:280px" aria-label="Spinner divided into coloured sections. Use the section sliders below."></canvas>
+          </div>
+        </div>
+        <p class="last-outcome" id="lastOutcome">No rolls yet.</p>
+
+        <div id="spinnerControls" hidden>
+          <div class="control-row" style="margin-top:14px">
+            <div class="slider-block">
+              <label for="spinSections">Spinner sections</label>
+              <output id="spinSectionsVal" for="spinSections">4</output>
+              <input type="range" id="spinSections" min="2" max="6" step="1" value="4">
+            </div>
+            <div class="slider-block">
+              <label for="spinRed">Red sections</label>
+              <output id="spinRedVal" for="spinRed">1</output>
+              <input type="range" id="spinRed" min="1" max="4" step="1" value="1">
+            </div>
+          </div>
+          <p class="hint" id="spinTheory">P(red) = 1 ÷ 4 = 0.25</p>
+        </div>
+
+        <div class="button-row">
+          <button type="button" class="btn btn-primary" id="run1Btn">Roll 1</button>
+          <button type="button" class="btn btn-amber" id="run100Btn">Roll 100</button>
+          <button type="button" class="btn btn-ghost" id="probResetBtn">Reset tally</button>
+        </div>
+
+        <dl class="readouts" style="margin-top:14px">
+          <div class="readout"><dt id="probFocusLabel">Focus event</dt><dd id="probFocusVal">—</dd></div>
+          <div class="readout"><dt>Total trials</dt><dd id="probTrials">0</dd></div>
+          <div class="readout"><dt>Empirical probability</dt><dd id="probEmp">—</dd></div>
+          <div class="readout"><dt>Theoretical probability</dt><dd id="probTheory">—</dd></div>
+          <div class="readout"><dt>Expected frequency</dt><dd id="probExpected">—</dd></div>
+          <div class="readout"><dt>Gap (empirical − theory)</dt><dd id="probGap">—</dd></div>
+        </dl>
+
+        <h3 style="margin-top:16px">Tally chart</h3>
+        <div id="probBars"></div>
+        <p class="legend-note"><span class="swatch" style="background:#123B2A"></span>Black tick = theoretical probability. Bar length = empirical probability from your trials.</p>
+        <p class="feedback" id="probFeedback">Roll the die 100 times and compare P(6) with the theory, 1/6 ≈ 16.7%.</p>
+      </div>
+      <div class="bench-side">
+        <div class="card">
+          <h3>Key idea</h3>
+          <p class="card-sub">Theoretical probability = favourable outcomes ÷ total outcomes (for equally likely outcomes).</p>
+          <p class="card-sub" style="margin-bottom:0">Empirical probability = times it happened ÷ trials so far. Small samples wobble; large samples settle.</p>
+        </div>
+        <div class="card">
+          <h3>Quests · 10 pts each</h3>
+          <ul class="quest-list">
+            <li data-quest="p1"><span><span class="q-title">Dice: within 5% of theory</span><span class="q-sub">At least 100 rolls, and P̂(6) within 5 percentage points of 16.7%.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="p2"><span><span class="q-title">Spinner: P(red) = 1/3</span><span class="q-sub">Find section counts with red ÷ total = 1/3.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="p3"><span><span class="q-title">Coin: heads near 50%</span><span class="q-sub">At least 100 tosses, P̂(heads) within 10 points of 50%.</span></span><span class="q-state">Not yet</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 SEQUENCES ============ -->
+  <section class="tabpanel" role="tabpanel" id="panel-sequences" aria-labelledby="tab-sequences" tabindex="0" hidden>
+    <div class="bench-grid">
+      <div class="card">
+        <h2>Sequences Lab: AP and GP</h2>
+        <p class="card-sub">Arithmetic sequences add the same amount each step. Geometric sequences multiply by the same amount. Generate terms one by one and build the nth-term formula.</p>
+        <div class="button-row" style="margin-top:0" role="group" aria-label="Choose sequence type">
+          <button type="button" class="seg-btn btn btn-ghost btn-sm" data-seqtype="ap" aria-pressed="true">Arithmetic (AP)</button>
+          <button type="button" class="seg-btn btn btn-ghost btn-sm" data-seqtype="gp" aria-pressed="false">Geometric (GP)</button>
+        </div>
+        <div class="control-row" style="margin-top:12px">
+          <div class="slider-block">
+            <label for="seqA">First term a (U₁)</label>
+            <output id="seqAVal" for="seqA">3</output>
+            <input type="range" id="seqA" min="-5" max="15" step="1" value="3">
+          </div>
+          <div class="slider-block" id="seqDWrap">
+            <label for="seqD">Common difference d</label>
+            <output id="seqDVal" for="seqD">4</output>
+            <input type="range" id="seqD" min="-5" max="10" step="1" value="4">
+          </div>
+          <div class="slider-block" id="seqRWrap" hidden>
+            <label for="seqR">Common ratio r</label>
+            <output id="seqRVal" for="seqR">2</output>
+            <input type="range" id="seqR" min="0.5" max="3" step="0.5" value="2">
+          </div>
+          <div class="slider-block">
+            <label for="seqN">n (which term / how many)</label>
+            <output id="seqNVal" for="seqN">10</output>
+            <input type="range" id="seqN" min="1" max="15" step="1" value="10">
+          </div>
+        </div>
+
+        <ol class="term-strip" id="termStrip" aria-label="Generated sequence terms">
+          <li class="empty-note">No terms yet — press “Generate next term”.</li>
+        </ol>
+
+        <div class="button-row">
+          <button type="button" class="btn btn-primary" id="genBtn">Generate next term</button>
+          <button type="button" class="btn btn-ghost" id="gen10Btn">Generate up to 10 terms</button>
+          <button type="button" class="btn btn-ghost" id="seqResetBtn">Start again</button>
+          <button type="button" class="btn btn-amber" id="sumBtn">Compute sum Sₙ</button>
+        </div>
+
+        <dl class="readouts" style="margin-top:14px">
+          <div class="readout"><dt>Nth-term formula</dt><dd id="seqFormula">—</dd></div>
+          <div class="readout"><dt id="seqUnLabel">U₁₀</dt><dd id="seqUn">—</dd></div>
+          <div class="readout"><dt id="seqSnLabel">S₁₀ (sum)</dt><dd id="seqSn">—</dd></div>
+        </dl>
+        <p class="feedback" id="sumBox">Press “Compute sum Sₙ” to see the working.</p>
+        <p class="feedback" id="seqFeedback">Quest: generate 3, 7, 11, … up to its 10th term.</p>
+      </div>
+      <div class="bench-side">
+        <div class="card">
+          <h3>Race to 100</h3>
+          <p class="card-sub">AP: start at 5, add 7 each term. GP: start at 5, multiply by 2 each term. Which sequence reaches (or passes) 100 first?</p>
+          <div class="button-row" style="margin-top:0">
+            <button type="button" class="btn btn-amber btn-sm" id="raceBtn">Race both sequences</button>
+          </div>
+          <div id="raceResult" aria-label="Race results table"></div>
+          <div class="button-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="raceApBtn">Arithmetic reaches first</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="raceGpBtn">Geometric reaches first</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Quests · 10 pts each</h3>
+          <ul class="quest-list">
+            <li data-quest="s1"><span><span class="q-title">10th term of 3, 7, 11, …</span><span class="q-sub">Set a = 3, d = 4 and generate at least 10 terms.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="s2"><span><span class="q-title">Which reaches 100 first?</span><span class="q-sub">Race the two sequences, then pick the winner.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="s3"><span><span class="q-title">Sum S₁₀ for a = 2, d = 3</span><span class="q-sub">Set those values, n = 10, and press “Compute sum”.</span></span><span class="q-state">Not yet</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 NUMBER BASES ============ -->
+  <section class="tabpanel" role="tabpanel" id="panel-bases" aria-labelledby="tab-bases" tabindex="0" hidden>
+    <div class="bench-grid">
+      <div class="card">
+        <h2>Number Bases Lab: counting in other bases</h2>
+        <p class="card-sub">In base b there are b digit symbols, and each place is worth a power of b. Change the base and watch the same decimal number rewrite itself.</p>
+        <div class="control-row">
+          <div>
+            <label for="decNumber" style="font-weight:700;color:var(--green-deep);display:block;margin-bottom:6px">Decimal (base 10) number, 0–255</label>
+            <input type="number" id="decNumber" min="0" max="255" step="1" value="13">
+          </div>
+          <div class="slider-block">
+            <label for="decRange">Decimal slider</label>
+            <output id="decRangeVal" for="decRange">13</output>
+            <input type="range" id="decRange" min="0" max="255" step="1" value="13">
+          </div>
+        </div>
+        <fieldset class="control-group" style="margin-top:14px">
+          <legend>Target base</legend>
+          <div class="segmented" id="baseSeg" role="group" aria-label="Target base">
+            <button type="button" class="seg-btn" data-base="2" aria-pressed="true">Base 2</button>
+            <button type="button" class="seg-btn" data-base="3" aria-pressed="false">Base 3</button>
+            <button type="button" class="seg-btn" data-base="4" aria-pressed="false">Base 4</button>
+            <button type="button" class="seg-btn" data-base="5" aria-pressed="false">Base 5</button>
+            <button type="button" class="seg-btn" data-base="6" aria-pressed="false">Base 6</button>
+            <button type="button" class="seg-btn" data-base="7" aria-pressed="false">Base 7</button>
+            <button type="button" class="seg-btn" data-base="8" aria-pressed="false">Base 8</button>
+            <button type="button" class="seg-btn" data-base="9" aria-pressed="false">Base 9</button>
+          </div>
+        </fieldset>
+
+        <h3 style="margin-top:16px" id="convTitle">In base 2</h3>
+        <p class="big-digits" id="convDigits">1101₂</p>
+        <p class="expansion" id="convExpansion">—</p>
+        <div class="digit-boxes" id="convBoxes" aria-label="Digits by place value"></div>
+        <div id="convAll"></div>
+        <p class="feedback" id="baseFeedback">Quest: write 45 in base 8.</p>
+      </div>
+      <div class="bench-side">
+        <div class="card">
+          <h3>Tap counter (in the chosen base)</h3>
+          <p class="card-sub">Each tap adds 1. When a place fills up to the base, it carries — exactly like 9 → 10 in decimal, but at your chosen base.</p>
+          <p class="big-digits" id="counterDigits">000₂</p>
+          <div class="digit-boxes" id="counterBoxes" aria-label="Counter digits by place"></div>
+          <p id="counterValText" style="margin:4px 0 0;font-weight:700;color:var(--green-deep)">Counter = 0</p>
+          <div class="button-row">
+            <button type="button" class="btn btn-primary" id="plus1Btn">Add 1</button>
+            <button type="button" class="btn btn-ghost" id="minus1Btn">Take away 1</button>
+            <button type="button" class="btn btn-ghost" id="counterResetBtn">Reset counter</button>
+          </div>
+          <p class="hint" id="counterBaseNote">Counting in base 2 right now.</p>
+        </div>
+        <div class="card">
+          <h3>Quests · 10 pts each</h3>
+          <ul class="quest-list">
+            <li data-quest="n1"><span><span class="q-title">Write 45 in base 8</span><span class="q-sub">Set decimal 45 and base 8; check the expansion.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="n2"><span><span class="q-title">Count to 20 in binary</span><span class="q-sub">Stay in base 2 and tap Add 1 twenty times — watch the carries.</span></span><span class="q-state">Not yet</span></li>
+            <li data-quest="n3"><span><span class="q-title">100 in base 8</span><span class="q-sub">Set decimal 100 and base 8; read the place-value expansion.</span></span><span class="q-state">Not yet</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot-note">Formulas used on this bench: vertex (−b/2a, c−b²/4a) and roots from D = b²−4ac; P = (cos θ, sin θ); centre angle = 2 × inscribed angle; AP Uₙ = a+(n−1)d, Sₙ = n/2·[2a+(n−1)d]; GP Uₙ = a·rⁿ⁻¹, Sₙ = a(rⁿ−1)/(r−1); P(E) = favourable ÷ total; base-b digits from repeated division by b. Progress is saved only in this browser.</p>
+</div>
+
+<script>
+'use strict';
+const $ = function (s) { return document.querySelector(s); };
+const $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+/* ---------- shared helpers ---------- */
+function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+function fmt(n, dp) {
+  if (typeof n !== 'number' || !isFinite(n)) return '—';
+  if (dp === undefined) {
+    const r = Math.round(n * 10000) / 10000;
+    return String(r === 0 ? 0 : r);
+  }
+  let s = n.toFixed(dp);
+  if (s.indexOf('.') >= 0) { s = s.replace(/\.?0+$/, ''); if (s === '') s = '0'; if (s === '-') s = '0'; }
+  return s;
+}
+function norm360(d) { return ((d % 360) + 360) % 360; }
+function angleDiff(a, b) {
+  let d = Math.abs(norm360(a) - norm360(b)) % 360;
+  return d > 180 ? 360 - d : d;
+}
+function angleBetween(ax, ay, bx, by) {
+  const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+  if (la === 0 || lb === 0) return NaN;
+  let c = (ax * bx + ay * by) / (la * lb);
+  c = clamp(c, -1, 1);
+  return Math.acos(c) * 180 / Math.PI;
+}
+function circPoint(cx, cy, R, deg) {
+  const rad = deg * Math.PI / 180;
+  return { x: cx + R * Math.cos(rad), y: cy - R * Math.sin(rad) };
+}
+function canvasPos(e, canvas) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * canvas.width / r.width,
+    y: (e.clientY - r.top) * canvas.height / r.height
+  };
+}
+function pointerAngle(e, canvas, cx, cy) {
+  const p = canvasPos(e, canvas);
+  return norm360(Math.atan2(-(p.y - cy), p.x - cx) * 180 / Math.PI);
+}
+
+/* ---------- progress / quests ---------- */
+const STORE_KEY = 'scienceprep_lab_mathematics_v1';
+const QUEST_IDS = ['g1','g2','g3','t1','t2','t3','c1','c2','c3','p1','p2','p3','s1','s2','s3','n1','n2','n3'];
+let state = { completed: {}, score: 0 };
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      state.completed = (parsed.completed && typeof parsed.completed === 'object') ? parsed.completed : {};
+      state.score = QUEST_IDS.reduce(function (sum, id) { return sum + (state.completed[id] ? 10 : 0); }, 0);
+    }
+  }
+} catch (err) { /* storage unavailable: progress stays in memory */ }
+
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (err) { /* ignore */ }
+}
+function announce(msg) {
+  const el = $('#announcer');
+  el.textContent = '';
+  setTimeout(function () { el.textContent = msg; }, 40);
+}
+function renderProgress() {
+  const done = QUEST_IDS.filter(function (id) { return state.completed[id]; }).length;
+  state.score = done * 10;
+  $('#scoreVal').textContent = String(state.score);
+  $('#questVal').textContent = done + '/' + QUEST_IDS.length;
+  $('#progressFill').style.width = (done / QUEST_IDS.length * 100) + '%';
+  $('#progressText').textContent = done === QUEST_IDS.length
+    ? 'All 18 quests complete — every bench mastered. Score ' + state.score + '.'
+    : done + ' of 18 quests complete. Score ' + state.score + ' of 180.';
+  $$('[data-quest]').forEach(function (li) {
+    const id = li.getAttribute('data-quest');
+    const isDone = !!state.completed[id];
+    li.classList.toggle('is-done', isDone);
+    const st = li.querySelector('.q-state');
+    if (st) st.textContent = isDone ? 'Done · +10' : 'Not yet';
+  });
+}
+function completeQuest(id, msg) {
+  if (state.completed[id]) return false;
+  state.completed[id] = true;
+  state.score = QUEST_IDS.filter(function (q) { return state.completed[q]; }).length * 10;
+  saveState();
+  renderProgress();
+  announce('Quest complete, plus 10 points. ' + msg);
+  return true;
+}
+
+/* ---------- tabs ---------- */
+const tabBtns = $$('.tab-btn');
+function selectTab(name, focusIt) {
+  tabBtns.forEach(function (btn) {
+    const is = btn.getAttribute('data-tab') === name;
+    btn.setAttribute('aria-selected', is ? 'true' : 'false');
+    btn.tabIndex = is ? 0 : -1;
+    if (is && focusIt) btn.focus();
+  });
+  $$('.tabpanel').forEach(function (p) { p.hidden = (p.id !== 'panel-' + name); });
+}
+tabBtns.forEach(function (btn, i) {
+  btn.addEventListener('click', function () { selectTab(btn.getAttribute('data-tab'), false); });
+  btn.addEventListener('keydown', function (e) {
+    let j = null;
+    if (e.key === 'ArrowRight') j = (i + 1) % tabBtns.length;
+    if (e.key === 'ArrowLeft') j = (i - 1 + tabBtns.length) % tabBtns.length;
+    if (e.key === 'Home') j = 0;
+    if (e.key === 'End') j = tabBtns.length - 1;
+    if (j !== null) { e.preventDefault(); selectTab(tabBtns[j].getAttribute('data-tab'), true); }
+  });
+});
+
+/* =====================================================================
+   1. GRAPHING LAB
+===================================================================== */
+const graphTargets = [
+  { vx: 1, vy: -1, qid: 'g1' },
+  { vx: -1, vy: 2, qid: 'g2' },
+  { vx: 0, vy: -1, qid: 'g3' }
+];
+let graphTarget = null;
+let lastA = 1;
+
+function makeFreeTarget() {
+  const aChoices = [-2, -1, 1, 2];
+  let t = null;
+  let guard = 0;
+  do {
+    const a = aChoices[Math.floor(Math.random() * aChoices.length)];
+    const b = Math.floor(Math.random() * 7) - 3;
+    const c = Math.floor(Math.random() * 7) - 3;
+    const vx = -b / (2 * a);
+    const vy = a * vx * vx + b * vx + c;
+    t = { vx: Math.round(vx * 100) / 100, vy: Math.round(vy * 100) / 100, qid: null };
+    guard++;
+  } while (guard < 20 && graphTarget && Math.abs(t.vx - graphTarget.vx) < 0.001 && Math.abs(t.vy - graphTarget.vy) < 0.001);
+  return t;
+}
+function dealGraphTarget(manual) {
+  const remaining = graphTargets.filter(function (t) { return !state.completed[t.qid]; });
+  if (remaining.length > 0) {
+    graphTarget = remaining[0];
+  } else {
+    graphTarget = makeFreeTarget();
+  }
+  $('#targetText').textContent = graphTarget.qid
+    ? 'Target: put the vertex at (' + fmt(graphTarget.vx) + ', ' + fmt(graphTarget.vy) + ')'
+    : 'Free practice target: put the vertex at (' + fmt(graphTarget.vx) + ', ' + fmt(graphTarget.vy) + ')';
+  if (manual) {
+    setFeedback('#gFeedback', 'New target dealt: vertex at (' + fmt(graphTarget.vx) + ', ' + fmt(graphTarget.vy) + '). Move a, b and c to match it.', false);
+    announce('New vertex target dealt: (' + fmt(graphTarget.vx) + ', ' + fmt(graphTarget.vy) + ')');
+  }
+}
+function setFeedback(sel, msg, warn) {
+  const el = $(sel);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle('is-warn', !!warn);
+}
+function eqTerm(coef, suffix, isFirst) {
+  if (coef === 0) return '';
+  const mag = Math.abs(coef);
+  const body = (mag === 1 && suffix !== '') ? suffix : mag + suffix;
+  if (isFirst) return (coef < 0 ? '−' : '') + body;
+  return (coef < 0 ? ' − ' : ' + ') + body;
+}
+function formatEquation(a, b, c) {
+  let s = eqTerm(a, 'x²', true);
+  s += eqTerm(b, 'x', s === '');
+  s += eqTerm(c, '', s === '');
+  if (s === '') s = '0';
+  return 'y = ' + s;
+}
+function drawGraph(a, b, c, vx, vy, roots) {
+  const cv = $('#graphCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, ox = W / 2, oy = H / 2, sc = 32;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#FFFDF8';
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = '14px Outfit, sans-serif';
+  ctx.lineWidth = 1;
+  for (let gx = -8; gx <= 8; gx++) {
+    const x = ox + gx * sc;
+    if (x < 0 || x > W) continue;
+    ctx.strokeStyle = gx === 0 ? '#123B2A' : '#D8D0BE';
+    ctx.lineWidth = gx === 0 ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    if (gx !== 0) { ctx.fillStyle = '#55655C'; ctx.fillText(String(gx), x + 3, oy + 16); }
+  }
+  for (let gy = -6; gy <= 6; gy++) {
+    const y = oy - gy * sc;
+    if (y < 0 || y > H) continue;
+    ctx.strokeStyle = gy === 0 ? '#123B2A' : '#D8D0BE';
+    ctx.lineWidth = gy === 0 ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    if (gy !== 0) { ctx.fillStyle = '#55655C'; ctx.fillText(String(gy), ox + 5, y - 4); }
+  }
+  ctx.fillStyle = '#123B2A';
+  ctx.fillText('x', W - 18, oy - 8);
+  ctx.fillText('y', ox + 8, 18);
+  /* axis of symmetry through vertex */
+  const axX = ox + vx * sc;
+  if (axX >= 0 && axX <= W) {
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(axX, 0); ctx.lineTo(axX, H); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  /* parabola */
+  ctx.strokeStyle = '#147A4A';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  let started = false;
+  for (let x = -8; x <= 8.001; x += 0.05) {
+    const y = a * x * x + b * x + c;
+    const px = ox + x * sc, py = oy - y * sc;
+    if (py < -60 || py > H + 60) { started = false; continue; }
+    if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+  }
+  ctx.stroke();
+  /* vertex */
+  ctx.fillStyle = '#F59E0B';
+  ctx.strokeStyle = '#123B2A';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(ox + vx * sc, oy - vy * sc, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#123B2A';
+  ctx.fillText('vertex', ox + vx * sc + 12, oy - vy * sc - 10);
+  /* y-intercept */
+  ctx.fillStyle = '#123B2A';
+  ctx.beginPath(); ctx.arc(ox, oy - c * sc, 6, 0, Math.PI * 2); ctx.fill();
+  /* roots */
+  ctx.fillStyle = '#B3261E';
+  roots.forEach(function (r) {
+    if (r >= -8.5 && r <= 8.5) { ctx.beginPath(); ctx.arc(ox + r * sc, oy, 7, 0, Math.PI * 2); ctx.fill(); }
+  });
+}
+function updateGraph() {
+  let a = parseInt($('#gA').value, 10);
+  const b = parseInt($('#gB').value, 10);
+  const c = parseInt($('#gC').value, 10);
+  if (a === 0) {
+    a = lastA < 0 ? -1 : 1;
+    $('#gA').value = String(a);
+    setFeedback('#gFeedback', 'a cannot be 0 for a quadratic — snapped back to ' + a + '. A parabola needs an x² term.', true);
+  }
+  lastA = a;
+  $('#gAVal').textContent = String(a);
+  $('#gBVal').textContent = String(b);
+  $('#gCVal').textContent = String(c);
+  $('#gEq').textContent = formatEquation(a, b, c);
+  const vx = -b / (2 * a);
+  const vy = a * vx * vx + b * vx + c;
+  const D = b * b - 4 * a * c;
+  let roots = [];
+  let rootsText;
+  if (D > 1e-9) {
+    const sq = Math.sqrt(D);
+    const r1 = (-b - sq) / (2 * a), r2 = (-b + sq) / (2 * a);
+    roots = [Math.min(r1, r2), Math.max(r1, r2)];
+    rootsText = 'x = ' + fmt(roots[0], 2) + ' and x = ' + fmt(roots[1], 2) + '  (D > 0: two real roots)';
+  } else if (Math.abs(D) <= 1e-9) {
+    roots = [vx];
+    rootsText = 'x = ' + fmt(vx, 2) + '  (D = 0: one repeated root)';
+  } else {
+    rootsText = 'No real roots  (D < 0: the curve never reaches y = 0)';
+  }
+  $('#gVertex').innerHTML = '<strong>(' + fmt(vx, 2) + ', ' + fmt(vy, 2) + ')</strong> — from x = −b/2a = −(' + b + ')/(2×' + a + ')';
+  $('#gDisc').textContent = 'D = (' + b + ')² − 4×' + a + '×' + c + ' = ' + fmt(D, 2);
+  $('#gRoots').textContent = rootsText;
+  $('#gYInt').textContent = 'y-intercept = ' + c + ' (the value of c)';
+  $('#gGrad').innerHTML = 'dy/dx = 2ax + b, so at x = 1: 2×' + a + ' + ' + b + ' = <strong>' + fmt(2 * a + b, 2) + '</strong>';
+  $('#gOpens').textContent = a > 0 ? 'Opens upwards (a > 0) — vertex is a minimum' : 'Opens downwards (a < 0) — vertex is a maximum';
+  drawGraph(a, b, c, vx, vy, roots);
+  if (graphTarget && Math.abs(vx - graphTarget.vx) < 1e-9 && Math.abs(vy - graphTarget.vy) < 1e-9) {
+    const qid = graphTarget.qid;
+    const msg = 'Vertex matched at (' + fmt(vx, 2) + ', ' + fmt(vy, 2) + ')! Check: −b/2a = ' + fmt(vx, 2) + ' and f(vertex) = ' + fmt(vy, 2) + '.';
+    if (qid && completeQuest(qid, msg)) {
+      setFeedback('#gFeedback', msg + ' A new target has been dealt.', false);
+    } else if (qid) {
+      setFeedback('#gFeedback', msg, false);
+    } else {
+      setFeedback('#gFeedback', msg + ' Press “Deal a vertex target” for another.', false);
+      announce(msg);
+    }
+    dealGraphTarget(false);
+    if (qid) setFeedback('#gFeedback', msg + ' Next target: vertex at (' + fmt(graphTarget.vx) + ', ' + fmt(graphTarget.vy) + ').', false);
+  } else if (graphTarget) {
+    setFeedback('#gFeedback', 'Vertex is now (' + fmt(vx, 2) + ', ' + fmt(vy, 2) + '). Target is (' + fmt(graphTarget.vx) + ', ' + fmt(graphTarget.vy) + '). Vertex x = −b/2a, vertex y = c − b²/4a.', false);
+  }
+}
+['gA', 'gB', 'gC'].forEach(function (id) {
+  $('#' + id).addEventListener('input', updateGraph);
+});
+$('#dealBtn').addEventListener('click', function () { dealGraphTarget(true); });
+
+/* =====================================================================
+   2. TRIGONOMETRY LAB
+===================================================================== */
+const trigVisited = new Set();
+const specialExact = {
+  0: 'cos 0° = 1, sin 0° = 0',
+  30: 'sin 30° = 1/2, cos 30° ≈ 0.8660',
+  45: 'sin 45° = cos 45° ≈ 0.7071',
+  60: 'sin 60° ≈ 0.8660, cos 60° = 1/2',
+  90: 'sin 90° = 1, cos 90° = 0',
+  120: 'sin 120° ≈ 0.8660, cos 120° = −1/2',
+  135: 'sin 135° ≈ 0.7071, cos 135° ≈ −0.7071',
+  150: 'sin 150° = 1/2, cos 150° ≈ −0.8660',
+  180: 'cos 180° = −1, sin 180° = 0',
+  210: 'sin 210° = −1/2, cos 210° ≈ −0.8660',
+  225: 'sin 225° = cos 225° ≈ −0.7071',
+  240: 'sin 240° ≈ −0.8660, cos 240° = −1/2',
+  270: 'sin 270° = −1, cos 270° = 0',
+  300: 'sin 300° ≈ −0.8660, cos 300° = 1/2',
+  315: 'sin 315° ≈ −0.7071, cos 315° ≈ 0.7071',
+  330: 'sin 330° = −1/2, cos 330° ≈ 0.8660'
+};
+function drawTrig(deg, cosT, sinT) {
+  const cv = $('#trigCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2, R = 132;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#FFFDF8';
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = '14px Outfit, sans-serif';
+  /* quadrant tints */
+  ctx.fillStyle = 'rgba(20,122,74,0.08)';
+  ctx.fillRect(cx, cy - R - 18, R + 18, R + 18);
+  ctx.fillStyle = 'rgba(245,158,11,0.10)';
+  ctx.fillRect(cx - R - 18, cy, R + 18, R + 18);
+  /* axes + ticks */
+  ctx.strokeStyle = '#123B2A';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx - R - 26, cy); ctx.lineTo(cx + R + 26, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy - R - 26); ctx.lineTo(cx, cy + R + 26); ctx.stroke();
+  ctx.fillStyle = '#55655C';
+  ctx.fillText('−1', cx - R - 6, cy + 20);
+  ctx.fillText('1', cx + R - 2, cy + 20);
+  ctx.fillText('1', cx + 8, cy - R + 4);
+  ctx.fillText('−1', cx + 8, cy + R + 18);
+  ctx.fillStyle = '#123B2A';
+  ctx.font = '700 14px Outfit, sans-serif';
+  ctx.fillText('I', cx + R - 26, cy - R + 10);
+  ctx.fillText('II', cx - R - 22, cy - R + 10);
+  ctx.fillText('III', cx - R - 30, cy + R + 22);
+  ctx.fillText('IV', cx + R - 34, cy + R + 22);
+  ctx.font = '14px Outfit, sans-serif';
+  /* unit circle */
+  ctx.strokeStyle = '#55655C';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  const px = cx + R * cosT, py = cy - R * sinT;
+  /* projections */
+  ctx.setLineDash([7, 5]);
+  ctx.strokeStyle = '#F59E0B';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, cy); ctx.stroke();
+  ctx.strokeStyle = '#147A4A';
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(cx, py); ctx.stroke();
+  ctx.setLineDash([]);
+  /* radius */
+  ctx.strokeStyle = '#123B2A';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+  /* angle arc, drawn anticlockwise in maths orientation (canvas y flipped) */
+  if (deg > 1 && deg < 359) {
+    ctx.strokeStyle = '#B3261E';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let ad = 0; ad <= deg; ad += 3) {
+      const ar = ad * Math.PI / 180;
+      const axp = cx + 44 * Math.cos(ar), ayp = cy - 44 * Math.sin(ar);
+      if (ad === 0) ctx.moveTo(axp, ayp); else ctx.lineTo(axp, ayp);
+    }
+    ctx.stroke();
+  }
+  /* points */
+  ctx.fillStyle = '#123B2A';
+  ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#F59E0B';
+  ctx.strokeStyle = '#123B2A';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#123B2A';
+  ctx.fillText('P', px + 12, py - 10);
+  ctx.fillText('O', cx - 16, cy + 18);
+  /* projection labels */
+  ctx.fillStyle = '#9A6100';
+  ctx.fillText('cos θ', (cx + px) / 2 - 14, cy + 20);
+  ctx.fillStyle = '#147A4A';
+  ctx.fillText('sin θ', cx - 56, (cy + py) / 2 + 4);
+  ctx.fillStyle = '#B3261E';
+  if (deg > 12 && deg < 348) ctx.fillText('θ', cx + 52, cy - 8);
+}
+function updateTrig() {
+  const deg = parseInt($('#trigAngle').value, 10);
+  const rad = deg * Math.PI / 180;
+  let c = Math.cos(rad), s = Math.sin(rad);
+  if (Math.abs(c) < 0.00005) c = 0;
+  if (Math.abs(s) < 0.00005) s = 0;
+  $('#trigAngleVal').textContent = deg + '°';
+  $('#tPos').innerHTML = 'P = (<strong>' + fmt(c, 4) + '</strong>, <strong>' + fmt(s, 4) + '</strong>)';
+  $('#tSin').innerHTML = 'sin θ = <strong>' + fmt(s, 4) + '</strong>';
+  $('#tCos').innerHTML = 'cos θ = <strong>' + fmt(c, 4) + '</strong>';
+  const tanMissing = Math.abs(Math.cos(rad)) < 1e-9;
+  $('#tTan').innerHTML = tanMissing ? 'tan θ is <strong>undefined</strong> (cos θ = 0)' : 'tan θ = <strong>' + fmt(s / c, 4) + '</strong>';
+  let quad, signs;
+  const cs = c > 0 ? '+' : (c < 0 ? '−' : '0');
+  const ss = s > 0 ? '+' : (s < 0 ? '−' : '0');
+  const ts = tanMissing ? 'undefined' : (((s / c) > 0 ? '+' : (s / c) < 0 ? '−' : '0'));
+  if (deg === 0) { quad = 'On the +x axis'; }
+  else if (deg === 90) { quad = 'On the +y axis'; }
+  else if (deg === 180) { quad = 'On the −x axis'; }
+  else if (deg === 270) { quad = 'On the −y axis'; }
+  else if (deg < 90) { quad = 'Quadrant I'; }
+  else if (deg < 180) { quad = 'Quadrant II'; }
+  else if (deg < 270) { quad = 'Quadrant III'; }
+  else { quad = 'Quadrant IV'; }
+  signs = 'cos ' + cs + ', sin ' + ss + ', tan ' + ts;
+  $('#tQuad').textContent = quad + ' — ' + signs;
+  $('#tRad').textContent = fmt(rad, 4) + ' rad  (θ × π/180)';
+  const badge = $('#tBadge');
+  if (specialExact[deg]) {
+    badge.hidden = false;
+    badge.textContent = 'Special angle ' + deg + '°: ' + specialExact[deg];
+  } else if ([30, 45, 60].some(function (sp) { return Math.abs(deg - sp) <= 1; })) {
+    badge.hidden = false;
+    badge.textContent = 'Very close to a special angle — nudge to land exactly on 30°, 45° or 60°';
+  } else {
+    badge.hidden = true;
+    badge.textContent = '';
+  }
+  if ([30, 45, 60].indexOf(deg) >= 0) trigVisited.add(deg);
+  drawTrig(deg, c, s);
+  /* quests */
+  const inQ2 = deg > 90 && deg < 180;
+  if (inQ2 && Math.abs(s - 0.5) < 0.01) {
+    if (completeQuest('t1', 'θ = ' + deg + '° in quadrant II has sin θ = ' + fmt(s, 4) + ' ≈ 0.5.')) {
+      setFeedback('#tFeedback', 'Quest done: sin 150° = 0.5 in quadrant II. Next quest: cos θ ≈ −0.7071 in quadrant II.', false);
+    }
+  }
+  if (inQ2 && Math.abs(c + Math.SQRT1_2) < 0.01) {
+    if (completeQuest('t2', 'θ = ' + deg + '° in quadrant II has cos θ = ' + fmt(c, 4) + ' ≈ −0.7071.')) {
+      setFeedback('#tFeedback', 'Quest done: cos 135° ≈ −0.7071. Now visit 30°, 45° and 60° (' + trigVisited.size + '/3 so far).', false);
+    }
+  }
+  if (trigVisited.size >= 3) {
+    if (completeQuest('t3', 'You visited all three special angles 30°, 45° and 60°.')) {
+      setFeedback('#tFeedback', 'All special angles visited. Try reading sin and cos at 210° or 300° — the signs should match quadrants III and IV.', false);
+    }
+  }
+  if (!state.completed.t1 || !state.completed.t2 || !state.completed.t3) {
+    if (!state.completed.t1 && !(inQ2 && Math.abs(s - 0.5) < 0.01)) {
+      setFeedback('#tFeedback', 'Quest 1: sin θ = 0.5 in quadrant II. Right now sin = ' + fmt(s, 4) + ' in ' + quad.toLowerCase() + ' — you need y = 0.5 with x negative.', false);
+    } else if (!state.completed.t2) {
+      setFeedback('#tFeedback', 'Quest 2: cos θ ≈ −0.7071 in quadrant II. Right now cos = ' + fmt(c, 4) + '. Look for x ≈ −0.7071, y positive.', false);
+    } else if (!state.completed.t3) {
+      setFeedback('#tFeedback', 'Special angles visited: ' + Array.from(trigVisited).sort(function (x, y) { return x - y; }).join(', ') + ' (' + trigVisited.size + '/3). Land on the missing ones.', false);
+    }
+  }
+}
+$('#trigAngle').addEventListener('input', updateTrig);
+$$('[data-angle]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    $('#trigAngle').value = b.getAttribute('data-angle');
+    updateTrig();
+  });
+});
+(function () {
+  const cv = $('#trigCanvas');
+  cv.addEventListener('pointerdown', function (e) {
+    cv.setPointerCapture(e.pointerId);
+    $('#trigAngle').value = String(Math.round(pointerAngle(e, cv, cv.width / 2, cv.height / 2)) % 360);
+    updateTrig();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (e.buttons === 1) {
+      $('#trigAngle').value = String(Math.round(pointerAngle(e, cv, cv.width / 2, cv.height / 2)) % 360);
+      updateTrig();
+    }
+  });
+})();
+
+/* =====================================================================
+   3. CIRCLE THEOREMS
+===================================================================== */
+let circleMode = 'centre';
+const centreBuckets = new Set();
+const quadConfigs = new Set();
+const semiBuckets = new Set();
+const CIRC = { cx: 280, cy: 200, R: 138 };
+
+function drawPoint(ctx, pt, label, color) {
+  ctx.fillStyle = color || '#F59E0B';
+  ctx.strokeStyle = '#123B2A';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#123B2A';
+  ctx.font = '700 16px Outfit, sans-serif';
+  const dx = pt.x >= CIRC.cx ? 14 : -22;
+  const dy = pt.y >= CIRC.cy ? 22 : -12;
+  ctx.fillText(label, pt.x + dx, pt.y + dy);
+  ctx.font = '14px Outfit, sans-serif';
+}
+function circleBase(ctx) {
+  const cv = $('#circleCanvas');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#FFFDF8';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = '#123B2A';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(CIRC.cx, CIRC.cy, CIRC.R, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#123B2A';
+  ctx.beginPath(); ctx.arc(CIRC.cx, CIRC.cy, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.font = '14px Outfit, sans-serif';
+  ctx.fillText('O', CIRC.cx - 18, CIRC.cy + 18);
+}
+function line2(ctx, p, q, color, width, dash) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  if (dash) ctx.setLineDash([7, 5]); else ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+  ctx.setLineDash([]);
+}
+function readoutRow(dt, html) {
+  return '<div class="readout"><dt>' + dt + '</dt><dd>' + html + '</dd></div>';
+}
+function isOnMinorArc(c, a, b) {
+  return Math.abs(angleDiff(a, c) + angleDiff(c, b) - angleDiff(a, b)) < 1.5;
+}
+function updateCircle() {
+  const cv = $('#circleCanvas');
+  const ctx = cv.getContext('2d');
+  const wrap = $('#circleReadouts');
+  circleBase(ctx);
+  const O = { x: CIRC.cx, y: CIRC.cy };
+  if (circleMode === 'centre') {
+    const A = +$('#cAngleA').value, B = +$('#cAngleB').value, C = +$('#cAngleC').value;
+    $('#cAngleAVal').textContent = A + '°';
+    $('#cAngleBVal').textContent = B + '°';
+    $('#cAngleCVal').textContent = C + '°';
+    const pA = circPoint(CIRC.cx, CIRC.cy, CIRC.R, A);
+    const pB = circPoint(CIRC.cx, CIRC.cy, CIRC.R, B);
+    const pC = circPoint(CIRC.cx, CIRC.cy, CIRC.R, C);
+    line2(ctx, O, pA, '#55655C', 2, true);
+    line2(ctx, O, pB, '#55655C', 2, true);
+    line2(ctx, pA, pB, '#147A4A', 3, false);
+    line2(ctx, pC, pA, '#F59E0B', 3, false);
+    line2(ctx, pC, pB, '#F59E0B', 3, false);
+    drawPoint(ctx, pA, 'A');
+    drawPoint(ctx, pB, 'B');
+    drawPoint(ctx, pC, 'C', '#147A4A');
+    const minor = angleDiff(A, B);
+    const degenerate = angleDiff(A, B) < 3 || angleDiff(A, C) < 3 || angleDiff(B, C) < 3;
+    if (degenerate) {
+      wrap.innerHTML = '<dl class="readouts">' +
+        readoutRow('Angles', 'Undefined while points coincide — move C away from A and B.') + '</dl>';
+      setFeedback('#circleFeedback', 'Points are on top of each other. Separate A, B and C to measure a real angle.', true);
+      return;
+    }
+    const onMinor = isOnMinorArc(C, A, B);
+    const relevant = onMinor ? 360 - minor : minor;
+    const inscribed = angleBetween(pA.x - pC.x, pA.y - pC.y, pB.x - pC.x, pB.y - pC.y);
+    const ratio = relevant / inscribed;
+    wrap.innerHTML = '<dl class="readouts">' +
+      readoutRow('Angle at centre (arc AB facing C)', '<strong>' + fmt(relevant, 1) + '°</strong>' + (onMinor ? ' — the reflex angle, because C is on the minor arc' : ' — the minor angle at O')) +
+      readoutRow('Angle at circumference ∠ACB', '<strong>' + fmt(inscribed, 1) + '°</strong>') +
+      readoutRow('Centre ÷ circumference', '<strong>' + fmt(ratio, 2) + '</strong> — the theorem says exactly 2') +
+      '</dl>';
+    centreBuckets.add(Math.round(C / 15));
+    if (centreBuckets.size >= 3 && Math.abs(ratio - 2) < 0.06) {
+      if (completeQuest('c1', 'You moved C to ' + centreBuckets.size + ' different places; angle at centre stayed twice angle at circumference.')) {
+        setFeedback('#circleFeedback', 'Proved to yourself: wherever C goes, centre angle = 2 × circumference angle (here ' + fmt(relevant, 1) + '° = 2 × ' + fmt(inscribed, 1) + '°). Try the cyclic quadrilateral next.', false);
+        return;
+      }
+    }
+    setFeedback('#circleFeedback', 'Centre angle ' + fmt(relevant, 1) + '° is twice ∠ACB = ' + fmt(inscribed, 1) + '°. Places tried for C: ' + centreBuckets.size + '/3.', false);
+  } else if (circleMode === 'quad') {
+    const angles = [+$('#qAngleA').value, +$('#qAngleB').value, +$('#qAngleC').value, +$('#qAngleD').value];
+    $('#qAngleAVal').textContent = angles[0] + '°';
+    $('#qAngleBVal').textContent = angles[1] + '°';
+    $('#qAngleCVal').textContent = angles[2] + '°';
+    $('#qAngleDVal').textContent = angles[3] + '°';
+    const labels = ['A', 'B', 'C', 'D'];
+    const pts = angles.map(function (a) { return circPoint(CIRC.cx, CIRC.cy, CIRC.R, a); });
+    ctx.fillStyle = 'rgba(20,122,74,0.16)';
+    ctx.strokeStyle = '#147A4A';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    line2(ctx, pts[0], pts[2], '#55655C', 2, true);
+    line2(ctx, pts[1], pts[3], '#55655C', 2, true);
+    pts.forEach(function (p, i) { drawPoint(ctx, p, labels[i]); });
+    const inner = pts.map(function (p, i) {
+      const prev = pts[(i + 3) % 4], next = pts[(i + 1) % 4];
+      return angleBetween(prev.x - p.x, prev.y - p.y, next.x - p.x, next.y - p.y);
+    });
+    const sumAC = inner[0] + inner[2];
+    const sumBD = inner[1] + inner[3];
+    wrap.innerHTML = '<dl class="readouts">' +
+      readoutRow('∠A + ∠C (opposite pair)', '<strong>' + fmt(sumAC, 1) + '°</strong>') +
+      readoutRow('∠B + ∠D (opposite pair)', '<strong>' + fmt(sumBD, 1) + '°</strong>') +
+      readoutRow('All four angles', 'A ' + fmt(inner[0], 1) + '° · B ' + fmt(inner[1], 1) + '° · C ' + fmt(inner[2], 1) + '° · D ' + fmt(inner[3], 1) + '° · total ' + fmt(inner[0] + inner[1] + inner[2] + inner[3], 1) + '°') +
+      '</dl>';
+    quadConfigs.add(angles.join(','));
+    if (quadConfigs.size >= 4 && Math.abs(sumAC - 180) < 1.5 && Math.abs(sumBD - 180) < 1.5) {
+      if (completeQuest('c2', 'Across ' + quadConfigs.size + ' quadrilaterals, opposite angles always summed to 180°.')) {
+        setFeedback('#circleFeedback', 'Beautiful — opposite angles of a cyclic quadrilateral always add to 180° (here ' + fmt(sumAC, 1) + '° and ' + fmt(sumBD, 1) + '°), however you move the points.', false);
+        return;
+      }
+    }
+    setFeedback('#circleFeedback', 'Opposite sums: A+C = ' + fmt(sumAC, 1) + '°, B+D = ' + fmt(sumBD, 1) + '°. Configurations tried: ' + quadConfigs.size + '/4. Move a point to a new place.', false);
+  } else {
+    const A = +$('#sAngleA').value, C = +$('#sAngleC').value;
+    const B = norm360(A + 180);
+    $('#sAngleAVal').textContent = A + '° (B at ' + B + '°)';
+    $('#sAngleCVal').textContent = C + '°';
+    const pA = circPoint(CIRC.cx, CIRC.cy, CIRC.R, A);
+    const pB = circPoint(CIRC.cx, CIRC.cy, CIRC.R, B);
+    const pC = circPoint(CIRC.cx, CIRC.cy, CIRC.R, C);
+    line2(ctx, pA, pB, '#F59E0B', 5, false);
+    line2(ctx, pC, pA, '#147A4A', 3, false);
+    line2(ctx, pC, pB, '#147A4A', 3, false);
+    drawPoint(ctx, pA, 'A');
+    drawPoint(ctx, pB, 'B');
+    drawPoint(ctx, pC, 'C', '#147A4A');
+    const degenerate = angleDiff(A, C) < 3 || angleDiff(B, C) < 3;
+    if (degenerate) {
+      wrap.innerHTML = '<dl class="readouts">' +
+        readoutRow('∠ACB', 'Undefined while C sits on A or B — move C away.') + '</dl>';
+      setFeedback('#circleFeedback', 'C is on top of A or B. Move C somewhere else on the circle.', true);
+      return;
+    }
+    const ang = angleBetween(pA.x - pC.x, pA.y - pC.y, pB.x - pC.x, pB.y - pC.y);
+    wrap.innerHTML = '<dl class="readouts">' +
+      readoutRow('AB is a diameter?', '<strong>Yes</strong> — B is exactly opposite A (180° apart)') +
+      readoutRow('Angle in semicircle ∠ACB', '<strong>' + fmt(ang, 1) + '°</strong>') +
+      readoutRow('Right angle check', Math.abs(ang - 90) < 1 ? '<strong>✓ 90°</strong> — a right angle, as Thales promises' : 'Not 90° — check the points are distinct') +
+      '</dl>';
+    if (Math.abs(ang - 90) < 1) semiBuckets.add(Math.round(C / 15));
+    if (semiBuckets.size >= 2 && Math.abs(ang - 90) < 1) {
+      if (completeQuest('c3', 'With AB as diameter, ∠ACB stayed 90° at ' + semiBuckets.size + ' different positions of C.')) {
+        setFeedback('#circleFeedback', 'Angle in a semicircle is always 90° — here ∠ACB = ' + fmt(ang, 1) + '°, a right angle at C. That is Thales\u2019 theorem.', false);
+        return;
+      }
+    }
+    setFeedback('#circleFeedback', '∠ACB = ' + fmt(ang, 1) + '°. Move C to a new place (' + semiBuckets.size + '/2 places confirmed) — it should stay 90°.', false);
+  }
+}
+function setCircleMode(mode) {
+  circleMode = mode;
+  $$('[data-cmode]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.getAttribute('data-cmode') === mode ? 'true' : 'false');
+  });
+  $('#centreControls').hidden = mode !== 'centre';
+  $('#quadControls').hidden = mode !== 'quad';
+  $('#semiControls').hidden = mode !== 'semi';
+  updateCircle();
+}
+$$('[data-cmode]').forEach(function (b) {
+  b.addEventListener('click', function () { setCircleMode(b.getAttribute('data-cmode')); });
+});
+['cAngleA', 'cAngleB', 'cAngleC', 'qAngleA', 'qAngleB', 'qAngleC', 'qAngleD', 'sAngleA', 'sAngleC'].forEach(function (id) {
+  $('#' + id).addEventListener('input', updateCircle);
+});
+$('#diameterBtn').addEventListener('click', function () {
+  const A = +$('#cAngleA').value;
+  $('#sAngleA').value = String(A);
+  setCircleMode('semi');
+  setFeedback('#circleFeedback', 'AB is now a diameter (B opposite A). Now move point C to a new place and check ∠ACB.', false);
+  announce('AB made a diameter. Move point C to confirm the angle is 90 degrees.');
+});
+(function () {
+  const cv = $('#circleCanvas');
+  let dragId = null;
+  function currentPoints() {
+    if (circleMode === 'centre') {
+      return [
+        { id: 'cAngleA', deg: +$('#cAngleA').value, label: 'A' },
+        { id: 'cAngleB', deg: +$('#cAngleB').value, label: 'B' },
+        { id: 'cAngleC', deg: +$('#cAngleC').value, label: 'C' }
+      ];
+    }
+    if (circleMode === 'quad') {
+      return [
+        { id: 'qAngleA', deg: +$('#qAngleA').value, label: 'A' },
+        { id: 'qAngleB', deg: +$('#qAngleB').value, label: 'B' },
+        { id: 'qAngleC', deg: +$('#qAngleC').value, label: 'C' },
+        { id: 'qAngleD', deg: +$('#qAngleD').value, label: 'D' }
+      ];
+    }
+    const A = +$('#sAngleA').value;
+    return [
+      { id: 'sAngleA', deg: A, label: 'A' },
+      { id: 'sB', deg: norm360(A + 180), label: 'B', slider: null },
+      { id: 'sAngleC', deg: +$('#sAngleC').value, label: 'C' }
+    ];
+  }
+  function applyDrag(id, deg) {
+    if (id === 'sB') {
+      $('#sAngleA').value = String(Math.round(norm360(deg - 180)));
+    } else {
+      const el = $('#' + id);
+      const lo = parseFloat(el.getAttribute('min')), hi = parseFloat(el.getAttribute('max'));
+      el.value = String(Math.round(clamp(deg, lo, hi)));
+    }
+    updateCircle();
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    const p = canvasPos(e, cv);
+    let best = null, bestD = 1e9;
+    currentPoints().forEach(function (pt) {
+      const c = circPoint(CIRC.cx, CIRC.cy, CIRC.R, pt.deg);
+      const d = Math.hypot(p.x - c.x, p.y - c.y);
+      if (d < bestD) { bestD = d; best = pt; }
+    });
+    if (best && bestD < 42) {
+      dragId = best.id;
+      cv.setPointerCapture(e.pointerId);
+      applyDrag(dragId, pointerAngle(e, cv, CIRC.cx, CIRC.cy));
+    }
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (dragId && e.buttons === 1) applyDrag(dragId, pointerAngle(e, cv, CIRC.cx, CIRC.cy));
+  });
+  function endDrag() { dragId = null; }
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+})();
+
+/* =====================================================================
+   4. PROBABILITY LAB
+===================================================================== */
+let probDevice = 'dice';
+const tallies = {
+  dice: { trials: 0, counts: [0, 0, 0, 0, 0, 0], last: null },
+  coin: { trials: 0, counts: [0, 0], last: null },
+  spinner: { trials: 0, counts: [0, 0, 0, 0], last: null }
+};
+const spinnerColors = ['#B3261E', '#147A4A', '#F59E0B', '#123B2A', '#5B8C5A', '#9A6100'];
+function probSides() {
+  if (probDevice === 'dice') return 6;
+  if (probDevice === 'coin') return 2;
+  return parseInt($('#spinSections').value, 10);
+}
+function probTheory() {
+  const n = probSides();
+  const arr = [];
+  for (let i = 0; i < n; i++) arr.push(1 / n);
+  return arr;
+}
+function drawDie(v) {
+  const face = $('#dieFace');
+  const pips = {
+    1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
+  };
+  let html = '';
+  for (let i = 0; i < 9; i++) {
+    if (!v && i === 4) html += '<span class="pip on" style="opacity:.3"></span>';
+    else html += '<span class="pip' + (v && pips[v].indexOf(i) >= 0 ? ' on' : '') + '"></span>';
+  }
+  face.innerHTML = html;
+}
+function drawSpinner() {
+  const cv = $('#spinnerCanvas');
+  const ctx = cv.getContext('2d');
+  const n = parseInt($('#spinSections').value, 10);
+  const red = parseInt($('#spinRed').value, 10);
+  const cx = cv.width / 2, cy = cv.height / 2, R = 150;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < n; i++) {
+    const start = -Math.PI / 2 + i * 2 * Math.PI / n;
+    const end = start + 2 * Math.PI / n;
+    ctx.fillStyle = i < red ? '#B3261E' : spinnerColors[1 + (i % (spinnerColors.length - 1))];
+    if (i < red) ctx.fillStyle = '#B3261E';
+    else ctx.fillStyle = spinnerColors[(i % 5) + 1];
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, start, end);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#FFFDF8';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    if (tallies.spinner.last === i) {
+      ctx.strokeStyle = '#26302B';
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(cx, cy, R - 4, start, end); ctx.stroke();
+    }
+    const mid = (start + end) / 2;
+    const lx = cx + (R - 34) * Math.cos(mid), ly = cy + (R - 34) * Math.sin(mid);
+    ctx.fillStyle = '#FFFDF8';
+    ctx.font = '700 20px Outfit, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(i + 1), lx, ly + 7);
+    ctx.textAlign = 'left';
+    ctx.font = '14px Outfit, sans-serif';
+  }
+  ctx.fillStyle = '#26302B';
+  ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#FFFDF8';
+  ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+}
+function updateProb() {
+  const sides = probSides();
+  const t = tallies[probDevice];
+  const theory = probTheory();
+  $('#dieWrap').hidden = probDevice !== 'dice';
+  $('#coinWrap').hidden = probDevice !== 'coin';
+  $('#spinnerWrap').hidden = probDevice !== 'spinner';
+  $('#spinnerControls').hidden = probDevice !== 'spinner';
+  $$('[data-device]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.getAttribute('data-device') === probDevice ? 'true' : 'false');
+  });
+  const verb = probDevice === 'dice' ? 'Roll' : (probDevice === 'coin' ? 'Toss' : 'Spin');
+  $('#run1Btn').textContent = verb + ' 1';
+  $('#run100Btn').textContent = verb + ' 100';
+  /* visuals */
+  if (probDevice === 'dice') drawDie(t.last === null ? null : t.last + 1);
+  if (probDevice === 'coin') {
+    $('#coinFace').textContent = t.last === null ? 'H' : (t.last === 0 ? 'H' : 'T');
+  }
+  if (probDevice === 'spinner') {
+    $('#spinSectionsVal').textContent = String(sides);
+    const red = parseInt($('#spinRed').value, 10);
+    $('#spinRedVal').textContent = String(red);
+    $('#spinTheory').textContent = 'P(red) = ' + red + ' ÷ ' + sides + ' = ' + fmt(red / sides, 4) + '  ·  P(section) = 1/' + sides;
+    drawSpinner();
+  }
+  /* last outcome */
+  let lastTxt = 'No rolls yet.';
+  if (t.last !== null) {
+    if (probDevice === 'dice') lastTxt = 'Last roll: ' + (t.last + 1);
+    else if (probDevice === 'coin') lastTxt = 'Last toss: ' + (t.last === 0 ? 'Heads' : 'Tails');
+    else {
+      const red = parseInt($('#spinRed').value, 10);
+      lastTxt = 'Last spin: section ' + (t.last + 1) + (t.last < red ? ' (red)' : '');
+    }
+  }
+  $('#lastOutcome').textContent = lastTxt;
+  /* focus event */
+  let focusLabel, focusCount, focusTheory;
+  if (probDevice === 'dice') {
+    focusLabel = 'Focus event: rolling a six';
+    focusCount = t.counts[5];
+    focusTheory = 1 / 6;
+  } else if (probDevice === 'coin') {
+    focusLabel = 'Focus event: heads';
+    focusCount = t.counts[0];
+    focusTheory = 1 / 2;
+  } else {
+    const red = parseInt($('#spinRed').value, 10);
+    focusLabel = 'Focus event: red';
+    focusCount = t.counts.slice(0, red).reduce(function (a, b) { return a + b; }, 0);
+    focusTheory = red / sides;
+  }
+  const emp = t.trials > 0 ? focusCount / t.trials : null;
+  $('#probFocusLabel').textContent = focusLabel;
+  $('#probFocusVal').textContent = probDevice === 'dice' ? 'Six (probability ' + fmt(focusTheory, 4) + ')' :
+    (probDevice === 'coin' ? 'Heads (probability 1/2)' : 'Red (probability ' + fmt(focusTheory, 4) + ')');
+  $('#probTrials').textContent = String(t.trials);
+  $('#probTheory').innerHTML = '<strong>' + fmt(focusTheory, 4) + '</strong> = ' + fmt(focusTheory * 100, 1) + '%';
+  if (emp === null) {
+    $('#probEmp').textContent = '— (no trials yet)';
+    $('#probExpected').textContent = '—';
+    $('#probGap').textContent = '—';
+  } else {
+    $('#probEmp').innerHTML = '<strong>' + fmt(emp, 4) + '</strong> = ' + fmt(emp * 100, 1) + '%  (' + focusCount + '/' + t.trials + ' times)';
+    $('#probExpected').textContent = fmt(t.trials * focusTheory, 1) + ' (' + t.trials + ' × ' + fmt(focusTheory, 4) + ')';
+    const gap = (emp - focusTheory) * 100;
+    $('#probGap').innerHTML = '<strong>' + (gap >= 0 ? '+' : '−') + fmt(Math.abs(gap), 1) + ' percentage points</strong>';
+  }
+  /* bars */
+  const labels = probDevice === 'coin' ? ['Heads', 'Tails'] :
+    Array.from({ length: sides }, function (_, i) { return String(i + 1); });
+  const red = probDevice === 'spinner' ? parseInt($('#spinRed').value, 10) : 0;
+  let bars = '';
+  for (let i = 0; i < sides; i++) {
+    const cnt = t.counts[i] || 0;
+    const e = t.trials > 0 ? cnt / t.trials : 0;
+    const w = e * 100;
+    const cls = probDevice === 'spinner' && i < red ? ' is-red' : (probDevice === 'coin' ? ' is-amber' : '');
+    bars += '<div class="bar-row">' +
+      '<span class="bar-label">' + (probDevice === 'spinner' && i < red ? labels[i] + ' (R)' : labels[i]) + '</span>' +
+      '<span class="bar-track"><span class="bar-fill' + cls + '" style="width:' + fmt(w, 1) + '%"></span>' +
+      '<span class="bar-theory" style="left:' + fmt(theory[i] * 100, 2) + '%" title="Theory marker"></span></span>' +
+      '<span class="bar-value">count ' + cnt + ' · ' + fmt(e * 100, 1) + '% (theory ' + fmt(theory[i] * 100, 1) + '%)</span>' +
+      '</div>';
+  }
+  $('#probBars').innerHTML = bars;
+}
+function checkProbQuests(source) {
+  const t = tallies[probDevice];
+  if (probDevice === 'dice' && t.trials >= 100) {
+    const emp6 = t.counts[5] / t.trials;
+    if (Math.abs(emp6 - 1 / 6) <= 0.05) {
+      if (completeQuest('p1', 'After ' + t.trials + ' rolls, P(six) = ' + fmt(emp6 * 100, 1) + '% is within 5 points of the theoretical 16.7%.')) {
+        setFeedback('#probFeedback', 'Quest done: ' + t.trials + ' rolls, six came up ' + t.counts[5] + ' times → ' + fmt(emp6 * 100, 1) + '%, close to 1/6 ≈ 16.7%. More rolls would settle it further.', false);
+        return;
+      }
+    } else if (source === 'run') {
+      setFeedback('#probFeedback', 'So close: ' + t.trials + ' rolls give P(6) = ' + fmt(emp6 * 100, 1) + '%, which is ' + fmt(Math.abs(emp6 - 1 / 6) * 100, 1) + ' points from 16.7%. Roll 100 more — tallies keep accumulating.', false);
+      return;
+    }
+  }
+  if (probDevice === 'coin' && t.trials >= 100) {
+    const empH = t.counts[0] / t.trials;
+    if (Math.abs(empH - 0.5) <= 0.10) {
+      if (completeQuest('p3', 'After ' + t.trials + ' tosses, heads = ' + fmt(empH * 100, 1) + '%, within 10 points of 50%.')) {
+        setFeedback('#probFeedback', 'Quest done: ' + t.trials + ' tosses, heads ' + fmt(empH * 100, 1) + '% — near the theoretical 50%.', false);
+        return;
+      }
+    } else if (source === 'run') {
+      setFeedback('#probFeedback', 'Heads = ' + fmt(empH * 100, 1) + '% after ' + t.trials + ' tosses — still more than 10 points from 50%. Toss 100 more.', false);
+      return;
+    }
+  }
+  if (probDevice === 'spinner') {
+    const n = probSides();
+    const red = parseInt($('#spinRed').value, 10);
+    if (Math.abs(red / n - 1 / 3) < 1e-9) {
+      if (completeQuest('p2', 'P(red) = ' + red + '/' + n + ' = 1/3 ≈ 33.3%.')) {
+        setFeedback('#probFeedback', 'Quest done: with ' + n + ' sections and ' + red + ' red, P(red) = ' + red + '/' + n + ' = 1/3. Spin 100 times and watch red land about a third of the time.', false);
+        return;
+      }
+    }
+  }
+  /* generic running feedback */
+  if (source === 'run') {
+    const emp = probDevice === 'dice' ? (t.trials ? t.counts[5] / t.trials : 0) :
+      probDevice === 'coin' ? (t.trials ? t.counts[0] / t.trials : 0) :
+      (function () {
+        const red = parseInt($('#spinRed').value, 10);
+        return t.trials ? t.counts.slice(0, red).reduce(function (a, b) { return a + b; }, 0) / t.trials : 0;
+      })();
+    const theoryTxt = probDevice === 'dice' ? '16.7%' : (probDevice === 'coin' ? '50%' : fmt(parseInt($('#spinRed').value, 10) / probSides() * 100, 1) + '%');
+    setFeedback('#probFeedback', lastOutcomeText() + ' Trials: ' + t.trials + '. Focus empirical ≈ ' + fmt(emp * 100, 1) + '% vs theory ' + theoryTxt + '.', false);
+  }
+}
+function lastOutcomeText() { return $('#lastOutcome').textContent; }
+function runTrials(k) {
+  const sides = probSides();
+  const t = tallies[probDevice];
+  for (let i = 0; i < k; i++) {
+    const idx = Math.floor(Math.random() * sides);
+    t.counts[idx] = (t.counts[idx] || 0) + 1;
+    t.last = idx;
+    t.trials++;
+  }
+  updateProb();
+  checkProbQuests('run');
+  announce(lastOutcomeText() + ' ' + t.trials + ' trials so far.');
+}
+$$('[data-device]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    probDevice = b.getAttribute('data-device');
+    updateProb();
+    checkProbQuests('switch');
+  });
+});
+$('#run1Btn').addEventListener('click', function () { runTrials(1); });
+$('#run100Btn').addEventListener('click', function () { runTrials(100); });
+$('#probResetBtn').addEventListener('click', function () {
+  const t = tallies[probDevice];
+  t.trials = 0;
+  t.counts = t.counts.map(function () { return 0; });
+  t.last = null;
+  updateProb();
+  setFeedback('#probFeedback', 'Tally reset for this experiment. Run again to collect fresh data.', false);
+  announce('Tally reset.');
+});
+$('#spinSections').addEventListener('input', function () {
+  const n = parseInt($('#spinSections').value, 10);
+  const redEl = $('#spinRed');
+  redEl.max = String(n);
+  if (parseInt(redEl.value, 10) > n) redEl.value = String(n);
+  const t = tallies.spinner;
+  t.trials = 0;
+  t.counts = Array.from({ length: n }, function () { return 0; });
+  t.last = null;
+  updateProb();
+  checkProbQuests('settings');
+  if (!state.completed.p2) {
+    const red = parseInt(redEl.value, 10);
+    if (Math.abs(red / n - 1 / 3) < 1e-9) { /* completed above */ }
+    else setFeedback('#probFeedback', 'P(red) = ' + red + '/' + n + ' = ' + fmt(red / n * 100, 1) + '%. Quest: make it exactly 1/3 = 33.3%.', true);
+  }
+});
+$('#spinRed').addEventListener('input', function () {
+  updateProb();
+  checkProbQuests('settings');
+  if (!state.completed.p2) {
+    const n = probSides(), red = parseInt($('#spinRed').value, 10);
+    if (Math.abs(red / n - 1 / 3) >= 1e-9) {
+      setFeedback('#probFeedback', 'P(red) = ' + red + '/' + n + ' = ' + fmt(red / n * 100, 1) + '%. Try 1 red out of 3 sections, or 2 red out of 6.', true);
+    }
+  }
+});
+
+/* =====================================================================
+   5. SEQUENCES LAB
+===================================================================== */
+let seqType = 'ap';
+let revealed = 0;
+let raceWinner = null;
+let raceRan = false;
+function seqParams() {
+  return {
+    a: parseFloat($('#seqA').value),
+    d: parseFloat($('#seqD').value),
+    r: parseFloat($('#seqR').value),
+    n: parseInt($('#seqN').value, 10)
+  };
+}
+function seqTerm(i, p) {
+  if (seqType === 'ap') return p.a + (i - 1) * p.d;
+  return p.a * Math.pow(p.r, i - 1);
+}
+function seqSum(n, p) {
+  if (seqType === 'ap') return n / 2 * (2 * p.a + (n - 1) * p.d);
+  if (Math.abs(p.r - 1) < 1e-12) return n * p.a;
+  return p.a * (Math.pow(p.r, n) - 1) / (p.r - 1);
+}
+function renderTerms() {
+  const p = seqParams();
+  const strip = $('#termStrip');
+  if (revealed === 0) {
+    strip.innerHTML = '<li class="empty-note">No terms yet — press “Generate next term”.</li>';
+    return;
+  }
+  let html = '';
+  for (let i = 1; i <= revealed; i++) {
+    html += '<li><small>U' + i + '</small>' + fmt(seqTerm(i, p)) + '</li>';
+  }
+  strip.innerHTML = html;
+}
+function updateSeq() {
+  const p = seqParams();
+  $('#seqAVal').textContent = fmt(p.a);
+  $('#seqDVal').textContent = fmt(p.d);
+  $('#seqRVal').textContent = fmt(p.r);
+  $('#seqNVal').textContent = String(p.n);
+  $('#seqDWrap').hidden = seqType !== 'ap';
+  $('#seqRWrap').hidden = seqType !== 'gp';
+  renderTerms();
+  let formula, unText, snText;
+  if (seqType === 'ap') {
+    formula = 'Uₙ = a + (n−1)d = ' + fmt(p.a) + ' + (n−1)×' + fmt(p.d) + ' = ' + fmt(p.a - p.d) + ' + ' + fmt(p.d) + 'n';
+    unText = '<strong>' + fmt(seqTerm(p.n, p), 2) + '</strong>  (= ' + fmt(p.a) + ' + ' + (p.n - 1) + '×' + fmt(p.d) + ')';
+    snText = '<strong>' + fmt(seqSum(p.n, p), 2) + '</strong>  (= ' + p.n + '/2 × [2×' + fmt(p.a) + ' + ' + (p.n - 1) + '×' + fmt(p.d) + '])';
+  } else {
+    formula = 'Uₙ = a·rⁿ⁻¹ = ' + fmt(p.a) + ' × ' + fmt(p.r) + 'ⁿ⁻¹';
+    unText = '<strong>' + fmt(seqTerm(p.n, p), 2) + '</strong>  (= ' + fmt(p.a) + ' × ' + fmt(p.r) + '^' + (p.n - 1) + ')';
+    snText = '<strong>' + fmt(seqSum(p.n, p), 2) + '</strong>' + (Math.abs(p.r - 1) < 1e-12 ? '  (= n × a, since r = 1)' : '  (= a(rⁿ−1)/(r−1))');
+  }
+  $('#seqFormula').textContent = formula;
+  $('#seqUnLabel').textContent = 'U' + p.n;
+  $('#seqUn').innerHTML = unText;
+  $('#seqSnLabel').textContent = 'S' + p.n + ' (sum)';
+  $('#seqSn').innerHTML = snText;
+  /* quest s1 */
+  if (seqType === 'ap' && p.a === 3 && p.d === 4 && revealed >= 10) {
+    if (completeQuest('s1', 'U₁₀ = 3 + 9×4 = 39 in 3, 7, 11, …')) {
+      setFeedback('#seqFeedback', 'Quest done: 3, 7, 11, … has d = 4, so U₁₀ = 3 + 9×4 = 39. Now try the race to 100.', false);
+    }
+  }
+}
+function seqParamsChanged() {
+  revealed = 0;
+  $('#sumBox').textContent = 'Press “Compute sum Sₙ” to see the working.';
+  renderTerms();
+  updateSeq();
+}
+$$('[data-seqtype]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    seqType = b.getAttribute('data-seqtype');
+    $$('[data-seqtype]').forEach(function (x) {
+      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    });
+    seqParamsChanged();
+    announce(seqType === 'ap' ? 'Arithmetic sequence. Terms add d each step.' : 'Geometric sequence. Terms multiply by r each step.');
+  });
+});
+['seqA', 'seqD', 'seqR', 'seqN'].forEach(function (id) {
+  $('#' + id).addEventListener('input', seqParamsChanged);
+});
+$('#genBtn').addEventListener('click', function () {
+  if (revealed >= 15) {
+    setFeedback('#seqFeedback', '15 terms is the bench limit. Adjust n or start again with new values.', true);
+    return;
+  }
+  revealed++;
+  updateSeq();
+  const p = seqParams();
+  announce('U' + revealed + ' = ' + fmt(seqTerm(revealed, p)) + '. ' + revealed + ' term(s) generated.');
+});
+$('#gen10Btn').addEventListener('click', function () {
+  revealed = Math.max(revealed, 10);
+  updateSeq();
+  announce('Generated up to U10.');
+});
+$('#seqResetBtn').addEventListener('click', function () {
+  revealed = 0;
+  $('#sumBox').textContent = 'Press “Compute sum Sₙ” to see the working.';
+  renderTerms();
+  updateSeq();
+});
+$('#sumBtn').addEventListener('click', function () {
+  const p = seqParams();
+  revealed = Math.max(revealed, Math.min(p.n, 15));
+  updateSeq();
+  let working;
+  if (seqType === 'ap') {
+    working = 'S' + p.n + ' = ' + p.n + '/2 × [2×' + fmt(p.a) + ' + ' + (p.n - 1) + '×' + fmt(p.d) + '] = ' + p.n + '/2 × ' + fmt(2 * p.a + (p.n - 1) * p.d) + ' = ' + fmt(seqSum(p.n, p), 2) + '. (First ' + p.n + ' terms are now on the strip — add them up to check.)';
+  } else if (Math.abs(p.r - 1) < 1e-12) {
+    working = 'S' + p.n + ' = n × a = ' + p.n + ' × ' + fmt(p.a) + ' = ' + fmt(seqSum(p.n, p), 2) + ' (r = 1, so every term equals a).';
+  } else {
+    working = 'S' + p.n + ' = a(rⁿ−1)/(r−1) = ' + fmt(p.a) + '×(' + fmt(p.r) + '^' + p.n + ' − 1)/(' + fmt(p.r) + ' − 1) = ' + fmt(seqSum(p.n, p), 2) + '.';
+  }
+  $('#sumBox').textContent = working;
+  announce('Sum computed: ' + working);
+  if (seqType === 'ap' && p.a === 2 && p.d === 3 && p.n === 10) {
+    if (completeQuest('s3', 'S₁₀ = 10/2 × [2×2 + 9×3] = 5 × 31 = 155.')) {
+      setFeedback('#seqFeedback', 'Quest done: S₁₀ = 155 for a = 2, d = 3. Try a GP sum next — geometric sums grow fast!', false);
+    }
+  }
+});
+$('#raceBtn').addEventListener('click', function () {
+  raceRan = true;
+  const apTerms = [], gpTerms = [];
+  let apFirst = null, gpFirst = null;
+  for (let i = 1; i <= 60; i++) {
+    const av = 5 + (i - 1) * 7;
+    const gv = 5 * Math.pow(2, i - 1);
+    apTerms.push(av); gpTerms.push(gv);
+    if (apFirst === null && av >= 100) apFirst = i;
+    if (gpFirst === null && gv >= 100) gpFirst = i;
+    if (apFirst !== null && gpFirst !== null) break;
+  }
+  raceWinner = apFirst < gpFirst ? 'ap' : 'gp';
+  const upto = Math.max(apFirst, gpFirst);
+  let html = '<table class="race-table"><thead><tr><th>Term</th><th>AP: 5, +7 each time</th><th>GP: 5, ×2 each time</th></tr></thead><tbody>';
+  for (let i = 1; i <= upto; i++) {
+    html += '<tr><td>U' + i + '</td>' +
+      '<td class="' + (apTerms[i - 1] >= 100 ? 'hit' : '') + '">' + fmt(apTerms[i - 1]) + '</td>' +
+      '<td class="' + (gpTerms[i - 1] >= 100 ? 'hit' : '') + '">' + fmt(gpTerms[i - 1]) + '</td></tr>';
+  }
+  html += '</tbody></table><p class="hint">Highlighted cells are the first terms at or past 100. Which column highlights first (smallest term number)?</p>';
+  $('#raceResult').innerHTML = html;
+  $('#raceResult').setAttribute('data-ap-first', String(apFirst));
+  $('#raceResult').setAttribute('data-gp-first', String(gpFirst));
+  announce('Race run. AP first reaches 100 at term ' + apFirst + '. GP first reaches 100 at term ' + gpFirst + '.');
+});
+function raceAnswer(choice) {
+  if (!raceRan || !raceWinner) {
+    setFeedback('#seqFeedback', 'Press “Race both sequences” first, then choose the winner from the table.', true);
+    return;
+  }
+  const apFirst = parseInt($('#raceResult').getAttribute('data-ap-first'), 10);
+  const gpFirst = parseInt($('#raceResult').getAttribute('data-gp-first'), 10);
+  if (choice === raceWinner) {
+    const winnerTxt = raceWinner === 'gp' ? 'Geometric' : 'Arithmetic';
+    if (completeQuest('s2', winnerTxt + ' reaches 100 first: GP at term ' + gpFirst + ' (160), AP only at term ' + apFirst + ' (103).')) {
+      setFeedback('#seqFeedback', 'Correct — the geometric sequence wins: 5, 10, 20, 40, 80, 160 hits 100+ at U6, while the arithmetic (adding 7) needs until U' + apFirst + '. Multiplying outruns adding!', false);
+    }
+  } else {
+    setFeedback('#seqFeedback', 'Not quite — check the term numbers where each column first highlights. AP first ≥100 is at term ' + apFirst + '; GP first ≥100 is at term ' + gpFirst + '. Which is smaller?', true);
+  }
+}
+$('#raceApBtn').addEventListener('click', function () { raceAnswer('ap'); });
+$('#raceGpBtn').addEventListener('click', function () { raceAnswer('gp'); });
+
+/* =====================================================================
+   6. NUMBER BASES LAB
+===================================================================== */
+let currentBase = 2;
+let counterValue = 0;
+let binarySteps = 0;
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+function supNum(n) {
+  return String(n).split('').map(function (c) { return SUP[c] || c; }).join('');
+}
+function toBaseDigits(value, b) {
+  let v = Math.floor(value);
+  if (v === 0) return [0];
+  const digits = [];
+  while (v > 0) {
+    digits.unshift(v % b);
+    v = Math.floor(v / b);
+  }
+  return digits;
+}
+function placeLabel(place, b) {
+  return b + supNum(place);
+}
+function updateBases() {
+  let dec = parseInt($('#decNumber').value, 10);
+  if (isNaN(dec)) dec = 0;
+  dec = clamp(dec, 0, 255);
+  $('#decNumber').value = String(dec);
+  $('#decRange').value = String(dec);
+  $('#decRangeVal').textContent = String(dec);
+  const b = currentBase;
+  $$('#baseSeg [data-base]').forEach(function (btn) {
+    btn.setAttribute('aria-pressed', parseInt(btn.getAttribute('data-base'), 10) === b ? 'true' : 'false');
+  });
+  const digits = toBaseDigits(dec, b);
+  $('#convTitle').textContent = dec + ' in base ' + b;
+  $('#convDigits').innerHTML = digits.join('') + '<sub>' + b + '</sub>';
+  const terms = [];
+  digits.forEach(function (d, idx) {
+    const place = digits.length - 1 - idx;
+    terms.push(d + '×' + b + supNum(place));
+  });
+  $('#convExpansion').textContent = dec + ' = ' + terms.join(' + ') + '  (place-value expansion in base ' + b + ')';
+  let boxes = '';
+  digits.forEach(function (d, idx) {
+    const place = digits.length - 1 - idx;
+    boxes += '<span class="digit-box"><span class="dval">' + d + '</span><span class="dplace">× ' + placeLabel(place, b) + '</span></span>';
+  });
+  $('#convBoxes').innerHTML = boxes;
+  const others = [2, 8, 10].filter(function (x) { return x !== b; });
+  let all = '<p class="hint" style="margin-top:8px">';
+  [b].concat(others).forEach(function (ob, i) {
+    if (i > 0) all += ' &nbsp;·&nbsp; ';
+    all += ob === 10 ? dec + '₁₀ (itself)' : toBaseDigits(dec, ob).join('') + '<sub>' + ob + '</sub>';
+  });
+  all += '</p>';
+  $('#convAll').innerHTML = all;
+  /* counter */
+  const cDigits = toBaseDigits(counterValue, b);
+  while (cDigits.length < 3) cDigits.unshift(0);
+  $('#counterDigits').innerHTML = cDigits.join('') + '<sub>' + b + '</sub>';
+  let cBoxes = '';
+  cDigits.forEach(function (d, idx) {
+    const place = cDigits.length - 1 - idx;
+    cBoxes += '<span class="digit-box"><span class="dval">' + d + '</span><span class="dplace">× ' + placeLabel(place, b) + '</span></span>';
+  });
+  $('#counterBoxes').innerHTML = cBoxes;
+  $('#counterValText').textContent = 'Counter = ' + counterValue + ' (decimal) = ' + cDigits.join('') + ' in base ' + b;
+  $('#counterBaseNote').textContent = 'Counting in base ' + b + ' right now.' + (b === 2 ? ' Binary increments made: ' + binarySteps + '.' : '');
+  /* quests n1, n3 */
+  if (dec === 45 && b === 8) {
+    if (completeQuest('n1', '45 = 5×8¹ + 5×8⁰ = 55₈.')) {
+      setFeedback('#baseFeedback', 'Quest done: 45 in base 8 is 55₈ — five 8s (40) plus five 1s. Notice it looks like “fifty-five” but is worth forty-five.', false);
+    }
+  }
+  if (dec === 100 && b === 8) {
+    if (completeQuest('n3', '100 = 1×8² + 4×8¹ + 4×8⁰ = 144₈.')) {
+      setFeedback('#baseFeedback', 'Quest done: 100 in base 8 is 144₈ (1×64 + 4×8 + 4). Same digits as a square number — coincidence!', false);
+    }
+  }
+  if (!state.completed.n1 && !state.completed.n3) {
+    if (dec === 45) setFeedback('#baseFeedback', '45 decimal is showing in base ' + b + '. Quest 1 needs base 8 — switch the target base to 8.', true);
+    else if (dec === 100) setFeedback('#baseFeedback', '100 decimal is showing in base ' + b + '. Quest 3 needs base 8.', true);
+    else if (counterValue > 0) { /* keep counter feedback */ }
+    else setFeedback('#baseFeedback', 'Quest: write 45 in base 8. Set the decimal to 45 and the target base to 8, then read the expansion.', false);
+  }
+}
+$('#decNumber').addEventListener('input', updateBases);
+$('#decRange').addEventListener('input', function () {
+  $('#decNumber').value = $('#decRange').value;
+  updateBases();
+});
+$$('#baseSeg [data-base]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    currentBase = parseInt(btn.getAttribute('data-base'), 10);
+    updateBases();
+    announce('Target base ' + currentBase + '.');
+  });
+});
+$('#plus1Btn').addEventListener('click', function () {
+  counterValue++;
+  if (currentBase === 2) binarySteps++;
+  updateBases();
+  if (counterValue === 20) {
+    if (currentBase === 2 && binarySteps >= 20) {
+      if (completeQuest('n2', 'Counted to 20 in binary: 10100₂, with carries at 2, 4, 8 and 16.')) {
+        setFeedback('#baseFeedback', 'Quest done: 20 in binary is 10100₂ (16 + 4). Every carry happened when a place reached 2 — that is why binary digits only ever show 0 and 1.', false);
+        return;
+      }
+    }
+    setFeedback('#baseFeedback', 'Counter is at 20, but this was not counted out in base 2 (binary steps: ' + binarySteps + '). Switch to base 2, reset the counter, and tap Add 1 twenty times.', true);
+  } else {
+    setFeedback('#baseFeedback', 'Counter = ' + counterValue + ' → ' + toBaseDigits(counterValue, currentBase).join('') + ' in base ' + currentBase + (currentBase === 2 ? ' (' + binarySteps + '/20 binary taps)' : ''), false);
+  }
+});
+$('#minus1Btn').addEventListener('click', function () {
+  if (counterValue > 0) counterValue--;
+  updateBases();
+  setFeedback('#baseFeedback', 'Counter = ' + counterValue + ' → ' + toBaseDigits(counterValue, currentBase).join('') + ' in base ' + currentBase + '. Borrowing works in reverse when a place empties.', false);
+});
+$('#counterResetBtn').addEventListener('click', function () {
+  counterValue = 0;
+  binarySteps = 0;
+  updateBases();
+  setFeedback('#baseFeedback', 'Counter reset to 0. Tip for the binary quest: choose base 2 first, then tap Add 1 and watch 0111 become 1000.', false);
+});
+
+/* ---------- reset ---------- */
+function resetAll() {
+  state = { completed: {}, score: 0 };
+  saveState();
+  /* graphing */
+  $('#gA').value = '1'; $('#gB').value = '0'; $('#gC').value = '0'; lastA = 1;
+  /* trig */
+  $('#trigAngle').value = '45'; trigVisited.clear();
+  /* circle */
+  $('#cAngleA').value = '170'; $('#cAngleB').value = '30'; $('#cAngleC').value = '280';
+  $('#qAngleA').value = '35'; $('#qAngleB').value = '135'; $('#qAngleC').value = '225'; $('#qAngleD').value = '315';
+  $('#sAngleA').value = '180'; $('#sAngleC').value = '90';
+  centreBuckets.clear(); quadConfigs.clear(); semiBuckets.clear();
+  /* probability */
+  probDevice = 'dice';
+  tallies.dice = { trials: 0, counts: [0, 0, 0, 0, 0, 0], last: null };
+  tallies.coin = { trials: 0, counts: [0, 0], last: null };
+  tallies.spinner = { trials: 0, counts: [0, 0, 0, 0], last: null };
+  $('#spinSections').value = '4'; $('#spinRed').value = '1'; $('#spinRed').max = '4';
+  /* sequences */
+  seqType = 'ap'; revealed = 0; raceRan = false; raceWinner = null;
+  $('#seqA').value = '3'; $('#seqD').value = '4'; $('#seqR').value = '2'; $('#seqN').value = '10';
+  $$('[data-seqtype]').forEach(function (x) {
+    x.setAttribute('aria-pressed', x.getAttribute('data-seqtype') === 'ap' ? 'true' : 'false');
+  });
+  $('#raceResult').innerHTML = '';
+  $('#sumBox').textContent = 'Press “Compute sum Sₙ” to see the working.';
+  /* bases */
+  currentBase = 2; counterValue = 0; binarySteps = 0;
+  $('#decNumber').value = '13'; $('#decRange').value = '13';
+  /* refresh everything without awarding quests at the defaults */
+  renderProgress();
+  dealGraphTarget(false);
+  updateGraph();
+  updateTrig();
+  setCircleMode('centre');
+  updateProb();
+  updateSeq();
+  updateBases();
+  setFeedback('#gFeedback', 'Progress reset. Press “Deal a vertex target” to start again.', false);
+  setFeedback('#tFeedback', 'Quest 1: find the angle in quadrant II with sin θ = 0.5.', false);
+  setFeedback('#probFeedback', 'Roll the die 100 times and compare P(6) with the theory, 1/6 ≈ 16.7%.', false);
+  setFeedback('#seqFeedback', 'Quest: generate 3, 7, 11, … up to its 10th term.', false);
+  setFeedback('#baseFeedback', 'Quest: write 45 in base 8.', false);
+  announce('Progress reset. All quests are available again.');
+}
+$('#resetBtn').addEventListener('click', resetAll);
+
+/* ---------- init ---------- */
+renderProgress();
+dealGraphTarget(false);
+updateGraph();
+updateTrig();
+setCircleMode('centre');
+updateProb();
+updateSeq();
+updateBases();
+</script>
+<script>/*SP-LAB-READY*/(function(){var l=document.getElementById("sp-lab-loading");if(l)l.remove();})();</script>
+</body>
+</html>

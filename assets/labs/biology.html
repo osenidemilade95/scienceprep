@@ -1,0 +1,2520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biology Lab — SciencePrep</title>
+<meta name="description" content="A virtual biology lab: photosynthesis limiting factors, an ecosystem tank, and DNA extraction.">
+<style>
+@font-face { font-family: "Outfit"; src: url("../fonts/Outfit-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("../fonts/Outfit-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../fonts/BricolageGrotesque-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root{
+  --paper:#F7F3EC; --card:#FFFDF7; --ink:#123B2A; --green:#147A4A; --green-deep:#123B2A;
+  --green-mid:#1B5E3B; --mint:#DCEFE0; --mint-2:#EFF6EE; --amber:#F59E0B; --amber-dark:#9A6200;
+  --muted:#4C6555; --line:#E2D9C4; --red:#B3261E; --red-bg:#FDECEA; --water:#DDEFEA;
+  --shadow:0 10px 28px rgba(18,59,42,.10); --radius:18px;
+  --font-body:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-head:"Bricolage Grotesque","Outfit",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-head);line-height:1.12;margin:0}
+p{margin:0}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:50;background:var(--green-deep);color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700;transition:top .18s ease}
+.skip-link:focus{top:12px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 20px 28px}
+
+/* ---------- Top bar ---------- */
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.back-link{display:inline-flex;align-items:center;gap:8px;color:var(--green-deep);text-decoration:none;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px 9px 12px;box-shadow:0 2px 8px rgba(18,59,42,.06)}
+.back-link:hover{border-color:var(--green);color:var(--green)}
+.back-link svg{width:17px;height:17px;flex:none}
+.topbar .spacer{flex:1}
+.score-pill{display:inline-flex;align-items:center;gap:8px;background:var(--green-deep);color:#fff;border-radius:999px;padding:9px 18px;font-weight:700;font-size:1.02rem;box-shadow:var(--shadow)}
+.score-pill svg{width:18px;height:18px}
+.score-pill .of{opacity:.75;font-weight:400;font-size:.86rem}
+.btn{border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;padding:10px 18px;font-size:.95rem;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green-mid);border-color:var(--green-mid);color:#fff}
+.btn-amber{background:var(--amber);border-color:var(--amber);color:#231600}
+.btn-amber:hover{background:#E8890A;border-color:#E8890A;color:#231600}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- Hero header ---------- */
+.hero{background:linear-gradient(135deg,var(--green-deep) 0%,var(--green-mid) 70%,var(--green) 115%);color:#fff;border-radius:24px;padding:26px 28px;display:flex;gap:22px;align-items:center;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(245,158,11,.16);pointer-events:none}
+.hero-main{flex:1;min-width:0;position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#FBD98A;margin-bottom:8px}
+.eyebrow svg{width:15px;height:15px}
+.hero h1{font-size:2.15rem;letter-spacing:-.01em}
+.hero p{color:#D9EDE0;max-width:560px;margin-top:8px;font-size:1rem}
+.hero-ring{flex:none;text-align:center;position:relative;z-index:1}
+.hero-ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.hero-ring .ring-bg{stroke:rgba(255,255,255,.22)}
+.hero-ring .ring-val{stroke:var(--amber);transition:stroke-dashoffset .5s ease}
+.hero-ring-label{margin-top:2px;font-size:.82rem;color:#D9EDE0;font-weight:700}
+.hero-ring-label strong{color:#fff;font-size:1rem}
+
+/* ---------- Tabs ---------- */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 0}
+.tab{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:14px 16px;color:var(--ink);transition:border-color .15s ease,background .15s ease}
+.tab:hover{border-color:var(--green)}
+.tab[aria-selected="true"]{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
+.tab-num{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:var(--font-head);font-size:1.05rem;background:var(--mint);color:var(--green-deep)}
+.tab[aria-selected="true"] .tab-num{background:var(--amber);color:#231600}
+.tab-text{min-width:0;flex:1}
+.tab-name{display:block;font-weight:700;font-size:1.02rem;line-height:1.2}
+.tab-sub{display:block;font-size:.82rem;color:var(--muted);margin-top:1px}
+.tab[aria-selected="true"] .tab-sub{color:#CBE6D4}
+.tab-state{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--mint-2);color:var(--green-mid);border:1px solid var(--line)}
+.tab[aria-selected="true"] .tab-state{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+.tab-state.done{background:var(--amber);color:#231600;border-color:var(--amber)}
+.tab-state svg{width:13px;height:13px}
+
+.panel{margin-top:16px}
+.panel[hidden]{display:none}
+.panel-card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:24px}
+.station-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.station-head .icon-badge{flex:none;width:48px;height:48px;border-radius:14px;background:var(--mint);display:grid;place-items:center;color:var(--green)}
+.station-head .icon-badge svg{width:26px;height:26px}
+.station-head h2{font-size:1.45rem}
+.station-head p{color:var(--muted);max-width:620px;margin-top:3px}
+.grid-2{display:grid;grid-template-columns:1.02fr .98fr;gap:20px;margin-top:14px}
+.sub-card{border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:var(--card)}
+.sub-card h3{font-size:1.05rem;margin-bottom:4px}
+.sub-card .hint-text{color:var(--muted);font-size:.9rem}
+
+/* ---------- Controls / sliders ---------- */
+.slider-row{margin-top:16px}
+.slider-row:first-of-type{margin-top:8px}
+.slider-label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.slider-label label{font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.factor-dot{width:11px;height:11px;border-radius:50%;flex:none}
+.slider-label output{font-weight:700;color:var(--green-deep);background:var(--mint-2);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.92rem;min-width:76px;text-align:center}
+input[type="range"]{width:100%;height:34px;-webkit-appearance:none;appearance:none;background:transparent;margin:0}
+input[type="range"]::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:linear-gradient(90deg,var(--mint) 0%,var(--mint) 100%);border:1px solid var(--line)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--card);border:3px solid var(--green);margin-top:-9px;box-shadow:0 2px 6px rgba(18,59,42,.25);cursor:pointer}
+input[type="range"]::-moz-range-track{height:10px;border-radius:999px;background:var(--mint);border:1px solid var(--line)}
+input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--green);box-shadow:0 2px 6px rgba(18,59,42,.25);cursor:pointer}
+.slider-scale{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-top:-2px}
+
+.factor-bars{margin-top:18px;display:grid;gap:9px}
+.factor-bar{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:10px;font-size:.88rem}
+.factor-bar .fb-name{font-weight:700;display:flex;align-items:center;gap:7px}
+.fb-track{height:12px;border-radius:999px;background:var(--mint-2);border:1px solid var(--line);overflow:hidden}
+.fb-fill{height:100%;border-radius:999px;background:var(--green);transition:width .25s ease}
+.factor-bar.limiting .fb-fill{background:var(--amber)}
+.fb-val{text-align:right;font-weight:700;color:var(--muted)}
+.limiting-banner{margin-top:16px;border-radius:14px;padding:13px 16px;display:flex;gap:11px;align-items:center;background:#FEF4DE;border:1.5px solid var(--amber);color:#5C3D00}
+.limiting-banner svg{width:22px;height:22px;flex:none;color:var(--amber-dark)}
+.limiting-banner strong{font-size:1.02rem}
+.limiting-banner span{font-size:.9rem;color:#7A5510}
+.law-line{margin-top:12px;font-size:.92rem;color:var(--muted);border-left:4px solid var(--green);padding:4px 0 4px 12px}
+.law-line strong{color:var(--green-deep)}
+
+/* ---------- Pondweed tube ---------- */
+.tube-stage{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.tube-stage .tube-col{display:flex;flex-direction:column;align-items:center}
+.tube{position:relative;width:172px;height:308px;flex:none;margin:0 auto;border:3px solid #9DB8A8;border-top-width:5px;border-radius:10px 10px 84px 84px;background:linear-gradient(180deg,#F2F9F2 0%,var(--water) 55%,#CDE7DC 100%);overflow:hidden;box-shadow:inset 0 0 0 6px rgba(255,255,255,.35)}
+.tube::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:12px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.05));border-radius:999px}
+.tube-plant{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:130px;height:230px}
+.bubbles-layer{position:absolute;inset:0;pointer-events:none}
+.bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffffff 0%,rgba(255,255,255,.35) 45%,rgba(147,197,184,.55) 100%);border:1px solid rgba(20,122,74,.45);animation:bubble-rise linear forwards}
+@keyframes bubble-rise{0%{transform:translateY(0);opacity:0}12%{opacity:1}100%{transform:translateY(-205px);opacity:.15}}
+.static-bubble{position:absolute;border-radius:50%;background:rgba(255,255,255,.8);border:1px solid rgba(20,122,74,.5)}
+.tube-caption{font-size:.86rem;color:var(--muted);text-align:center;margin-top:10px;max-width:230px}
+.rate-readout{text-align:center;margin-bottom:6px}
+.rate-big{font-family:var(--font-head);font-size:2.6rem;line-height:1;color:var(--green-deep)}
+.rate-big small{font-size:1rem;font-family:var(--font-body);font-weight:700;color:var(--muted)}
+.rate-sub{color:var(--muted);font-size:.9rem;margin-top:4px}
+.rate-sub strong{color:var(--green)}
+.session-count{font-size:.85rem;color:var(--muted)}
+.session-count strong{color:var(--ink)}
+.spark-wrap{margin-top:14px}
+.spark-wrap h4{margin:0 0 6px;font-size:.92rem}
+#sparkCanvas{width:100%;height:150px;display:block;background:var(--mint-2);border:1px solid var(--line);border-radius:14px}
+.spark-note{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* ---------- Quests ---------- */
+.quests{display:grid;gap:12px;margin-top:20px}
+.quests h3{font-size:1.05rem;display:flex;align-items:center;gap:9px}
+.quests h3 svg{width:20px;height:20px;color:var(--amber-dark)}
+.quest{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card);display:grid;gap:8px}
+.quest-top{display:flex;align-items:flex-start;gap:10px}
+.quest-check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--green);display:grid;place-items:center;color:transparent;margin-top:1px;background:var(--card)}
+.quest-check svg{width:14px;height:14px}
+.quest.done .quest-check{background:var(--green);color:#fff}
+.quest-title{font-weight:700;flex:1}
+.quest-points{flex:none;background:#FEF4DE;border:1px solid var(--amber);color:var(--amber-dark);font-weight:700;font-size:.82rem;border-radius:999px;padding:3px 11px}
+.quest-desc{color:var(--muted);font-size:.9rem}
+.quest.done .quest-desc{color:var(--green-mid)}
+.progress{height:12px;border-radius:999px;background:var(--mint-2);border:1px solid var(--line);overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:999px;transition:width .35s ease}
+.quest.done .progress-fill{background:var(--amber)}
+.progress-text{font-size:.85rem;color:var(--muted);font-weight:700}
+.quest.celebrate{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
+
+/* ---------- Feedback ---------- */
+.feedback{margin-top:16px;border-radius:14px;padding:13px 16px;font-size:.95rem;display:flex;gap:10px;align-items:flex-start;background:var(--mint-2);border:1px solid var(--line);color:var(--ink)}
+.feedback svg{width:20px;height:20px;flex:none;color:var(--green);margin-top:1px}
+.feedback.warn{background:var(--red-bg);border-color:#F0B8B2;color:#6E130E}
+.feedback.warn svg{color:var(--red)}
+.feedback.good{background:#FEF4DE;border-color:var(--amber);color:#5C3D00}
+.feedback.good svg{color:var(--amber-dark)}
+
+/* ---------- Ecosystem ---------- */
+.tank{border:3px solid #8FAE9B;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#F7F3EC 0%,#EAF3E4 46%,#DCEBD2 100%);box-shadow:inset 0 0 0 4px rgba(255,255,255,.4)}
+.tank-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border-bottom:1px solid rgba(18,59,42,.12);flex-wrap:wrap}
+.tank-head h3{font-size:1.05rem}
+.day-chip{background:var(--green-deep);color:#fff;font-weight:700;border-radius:999px;padding:5px 15px;font-size:.92rem}
+.day-chip span{color:#FBD98A}
+.tank-body{display:grid;gap:0}
+.species-row{display:grid;grid-template-columns:150px 1fr 92px;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px dashed rgba(18,59,42,.18)}
+.species-row:last-child{border-bottom:0}
+.species-name{font-weight:700}
+.species-name small{display:block;font-weight:400;color:var(--muted);font-size:.82rem}
+.icon-cluster{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end;min-height:34px}
+.mini-icon{width:26px;height:26px;display:grid;place-items:center}
+.mini-icon svg{width:100%;height:100%}
+.mini-icon.grass{width:20px;height:28px}
+.icon-none{font-size:.85rem;color:var(--muted);font-style:italic}
+.pop-bar-wrap{min-width:0}
+.pop-bar{height:12px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid var(--line);overflow:hidden}
+.pop-fill{height:100%;border-radius:999px;transition:width .4s ease}
+.pop-fill.p-producers{background:var(--green)}
+.pop-fill.p-herbivores{background:#7BAF2E}
+.pop-fill.p-predators{background:#0E7C6B}
+.pop-count{font-family:var(--font-head);font-size:1.5rem;text-align:right;line-height:1.1}
+.pop-count small{display:block;font-family:var(--font-body);font-size:.78rem;color:var(--muted);font-weight:700}
+.species-row.extinct{background:var(--red-bg)}
+.species-row.extinct .pop-count{color:var(--red)}
+.extinct-tag{display:inline-block;margin-top:3px;background:var(--red);color:#fff;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 9px;font-family:var(--font-body)}
+.extinct-tag[hidden]{display:none}
+.tank-foot{padding:12px 18px;background:rgba(255,253,247,.85);border-top:1px solid rgba(18,59,42,.12);font-size:.88rem;color:var(--muted)}
+.tank-foot strong{color:var(--green-deep)}
+.controls-list{display:grid;gap:12px;margin-top:14px}
+.control-row{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;background:var(--card)}
+.control-row .c-name{font-weight:700}
+.control-row .c-name small{display:block;font-weight:400;color:var(--muted);font-size:.82rem}
+.step-btn{width:44px;height:44px;border-radius:50%;border:2px solid var(--green);background:var(--card);color:var(--green-deep);font-size:1.15rem;font-weight:700;display:grid;place-items:center;line-height:1}
+.step-btn:hover{background:var(--green);color:#fff}
+.step-btn:active{transform:scale(.94)}
+.c-count{min-width:52px;text-align:center;font-family:var(--font-head);font-size:1.25rem}
+.day-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.day-actions .btn-primary{flex:1;min-width:170px;padding:13px 20px;font-size:1.02rem}
+.rules-box{margin-top:14px;font-size:.88rem;color:var(--muted);background:var(--mint-2);border:1px solid var(--line);border-radius:14px;padding:12px 15px}
+.rules-box strong{color:var(--green-deep)}
+
+/* ---------- DNA ---------- */
+.dna-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat-chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.94rem}
+.stat-chip svg{width:17px;height:17px;color:var(--green)}
+.stat-chip .num{font-family:var(--font-head);color:var(--green-deep)}
+.stat-chip.bad .num{color:var(--red)}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.step-card{position:relative;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:9px;color:var(--ink);transition:border-color .15s ease,transform .15s ease,background .15s ease;min-height:158px}
+.step-card:hover:not(:disabled){border-color:var(--green);transform:translateY(-2px)}
+.step-card:disabled{cursor:default}
+.step-card.locked{border-color:var(--green);background:#EAF6EC}
+.step-card.locked .step-badge{background:var(--green);color:#fff;border-color:var(--green)}
+.step-card.shake{animation:shake .42s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.step-badge{position:absolute;top:13px;right:13px;font-size:.76rem;font-weight:700;border-radius:999px;padding:3px 11px;background:var(--mint-2);border:1px solid var(--line);color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.step-badge svg{width:12px;height:12px}
+.step-icon{width:52px;height:52px;border-radius:15px;background:var(--mint-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--green)}
+.step-card.locked .step-icon{background:var(--card);color:var(--green)}
+.step-icon svg{width:30px;height:30px}
+.step-card h3{font-size:1.08rem;padding-right:64px}
+.step-card p{color:var(--muted);font-size:.93rem}
+.step-card.locked p{color:var(--green-mid)}
+.dna-final{margin-top:20px;border:2px solid var(--green);border-radius:20px;background:linear-gradient(180deg,#FBFFFB,#EFF7EE);padding:22px;display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:center}
+.dna-final[hidden]{display:none}
+.dna-visual{text-align:center}
+.dna-visual svg{width:170px;height:210px}
+.dna-visual figcaption{font-size:.85rem;color:var(--muted);margin-top:6px;font-weight:700}
+.dna-final h3{font-size:1.35rem}
+.why-list{display:grid;gap:9px;margin-top:12px}
+.why-list li{margin:0}
+.why-list ul{margin:0;padding-left:20px;display:grid;gap:7px;color:var(--ink)}
+.why-list strong{color:var(--green-deep)}
+.dna-final .bonus-line{margin-top:12px;font-weight:700;color:var(--amber-dark)}
+.replay-row{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ===== Stations 4-7 (added expansion) ===== */
+select.gen-sel{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+select.gen-sel:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.field-label{font-weight:700;display:block;margin-bottom:6px}
+.punnett-wrap{margin-top:14px}
+.punnett-grid{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;max-width:340px;margin:10px auto 0}
+.punnett-corner{display:grid;place-items:center;font-weight:700;color:var(--muted);font-size:.9rem}
+.punnett-head{display:grid;place-items:center;background:var(--mint);border:1.5px solid var(--line);border-radius:12px;padding:9px;font-family:var(--font-head);font-size:1.15rem;color:var(--green-deep)}
+.punnett-head.row{background:#FEF4DE}
+.punnett-cell{display:grid;place-items:center;min-height:64px;background:var(--card);border:2px solid var(--line);border-radius:14px;font-family:var(--font-head);font-size:1.35rem;color:var(--green-deep);opacity:.25;transform:scale(.96);transition:opacity .3s ease,transform .3s ease,background .3s ease}
+.punnett-cell.revealed{opacity:1;transform:scale(1)}
+.punnett-cell.tall{background:var(--mint-2)}
+.punnett-cell.short{background:#FDECEA}
+.pheno-bar{display:grid;grid-template-columns:86px 1fr 64px;gap:10px;align-items:center;margin-top:9px;font-size:.9rem}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.preset-row .btn[aria-pressed="true"]{background:var(--green-deep);color:#fff;border-color:var(--green-deep)}
+.trace-stops{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.trace-chip{font-size:.8rem;font-weight:700;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;color:var(--muted)}
+.trace-chip.on{background:var(--green-deep);color:#fff;border-color:var(--green-deep)}
+.trace-chip.checkpoint{border-color:var(--amber);color:var(--amber-dark)}
+.choice-row{display:grid;gap:8px;margin-top:10px}
+.choice-btn{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:700;color:var(--ink)}
+.choice-btn:hover{border-color:var(--green)}
+.choice-btn.wrong{border-color:var(--red);background:var(--red-bg)}
+.choice-btn.right{border-color:var(--green);background:var(--mint-2)}
+#microCanvas{width:100%;height:220px;display:block;background:var(--mint-2);border:1px solid var(--line);border-radius:14px}
+.phase-chip{display:inline-block;background:var(--green-deep);color:#fff;font-weight:700;border-radius:999px;padding:4px 13px;font-size:.88rem}
+.aseptic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.aseptic-btn{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700;color:var(--ink);display:grid;gap:4px}
+.aseptic-btn small{color:var(--muted);font-weight:400}
+.aseptic-btn:hover:not(:disabled){border-color:var(--green)}
+.aseptic-btn.locked{background:#EAF6EC;border-color:var(--green);cursor:default}
+.potometer-bubble{transition:cx .12s linear}
+@media (max-width:620px){.aseptic-grid{grid-template-columns:1fr}.punnett-cell{min-height:56px;font-size:1.15rem}}
+
+footer{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;font-size:.9rem;color:var(--muted);display:flex;gap:12px;align-items:flex-start}
+footer svg{width:22px;height:22px;flex:none;color:var(--green);margin-top:2px}
+footer strong{color:var(--green-deep)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+  .steps-grid{grid-template-columns:repeat(2,1fr)}
+  .dna-final{grid-template-columns:1fr}
+  .dna-visual svg{width:140px;height:175px}
+}
+@media (max-width:620px){
+  .wrap{padding:14px 12px 22px}
+  .hero{padding:20px}
+  .hero h1{font-size:1.7rem}
+  .hero-ring svg{width:74px;height:74px}
+  .tabs{grid-template-columns:1fr}
+  .tab{padding:12px 14px}
+  .panel-card{padding:18px 15px}
+  .steps-grid{grid-template-columns:1fr}
+  .species-row{grid-template-columns:104px 1fr 64px;padding:12px 13px;gap:9px}
+  .tube-stage{flex-direction:column;align-items:center}
+  .factor-bar{grid-template-columns:82px 1fr 46px}
+  .control-row{grid-template-columns:1fr auto auto auto;gap:7px;padding:10px}
+  .step-btn{width:40px;height:40px}
+  .c-count{min-width:42px;font-size:1.1rem}
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  .step-card:hover:not(:disabled){transform:none}
+  .step-btn:active{transform:none}
+  .step-card.shake{animation:none;border-color:var(--red)}
+  .quest.celebrate{animation:none}
+}
+</style>
+<script>/* SP-THEME-BRIDGE:START */
+(function(){var THEMES={"paper-lab": {"--paper": "#F7F3EC", "--surface": "#FFFFFF", "--text": "#17201B", "--muted": "#5E6B63", "--faint": "#636C66", "--green": "#147A4A", "--amber": "#F59E0B", "--line": "#E4DDD0", "--line-strong": "#C9BBA0", "--mint": "#EAF6EF", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "midnight-phonk": {"--paper": "#101014", "--surface": "#1C1C24", "--text": "#ECECF1", "--muted": "#A7A7B5", "--faint": "#878795", "--green": "#A3E635", "--amber": "#FACC15", "--line": "#2C2C38", "--line-strong": "#454556", "--mint": "#232B26", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}, "ocean-depth": {"--paper": "#EDF4F7", "--surface": "#FFFFFF", "--text": "#12262E", "--muted": "#52707C", "--faint": "#586C74", "--green": "#0E7490", "--amber": "#F59E0B", "--line": "#D3E3E8", "--line-strong": "#A8C4CF", "--mint": "#D9EEF3", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "sunset-ember": {"--paper": "#FBF1E8", "--surface": "#FFF9F2", "--text": "#2B1A12", "--muted": "#836554", "--faint": "#81685A", "--green": "#C2410C", "--amber": "#F59E0B", "--line": "#EED9C4", "--line-strong": "#DBB894", "--mint": "#FDEBD7", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "cream-scholar": {"--paper": "#FAF6EE", "--surface": "#FFFDF8", "--text": "#2E2118", "--muted": "#7C6A57", "--faint": "#7B6E5D", "--green": "#B45309", "--amber": "#EAB308", "--line": "#E7DCC8", "--line-strong": "#CBB694", "--mint": "#F1EAD8", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "forest-mono": {"--paper": "#FFFFFF", "--surface": "#FFFFFF", "--text": "#171717", "--muted": "#6B7280", "--faint": "#6D727A", "--green": "#111111", "--amber": "#F59E0B", "--line": "#E5E7EB", "--line-strong": "#C9CDD3", "--mint": "#EDEDED", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "royal-gold": {"--paper": "#12141B", "--surface": "#1C1F2A", "--text": "#EDEDF2", "--muted": "#A9ADC0", "--faint": "#83879E", "--green": "#C9A227", "--amber": "#D4A95F", "--line": "#2A2E42", "--line-strong": "#454A66", "--mint": "#262A3C", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}, "rose-studio": {"--paper": "#FBF3F3", "--surface": "#FFFFFF", "--text": "#33202A", "--muted": "#83666E", "--faint": "#78636A", "--green": "#B02A4A", "--amber": "#F59E0B", "--line": "#EFD9DE", "--line-strong": "#DBAEB9", "--mint": "#F9E1E4", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "arctic-ice": {"--paper": "#F2F6FA", "--surface": "#FFFFFF", "--text": "#1B2A3A", "--muted": "#596D7E", "--faint": "#62717F", "--green": "#1D4ED8", "--amber": "#F59E0B", "--line": "#D9E4EE", "--line-strong": "#B3CBDF", "--mint": "#E1EEF7", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "neon-circuit": {"--paper": "#0A0F0D", "--surface": "#121916", "--text": "#E6F2EC", "--muted": "#8FA89B", "--faint": "#748D7D", "--green": "#00E676", "--amber": "#FFEA00", "--line": "#22352C", "--line-strong": "#38503F", "--mint": "#1B2A24", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}};
+function hx(c){c=c.replace('#','');if(c.length===3)c=c.split('').map(function(x){return x+x;}).join('');var n=parseInt(c,16);return [n>>16&255,n>>8&255,n&255];}
+function toHex(r){return '#'+r.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return ('0'+v.toString(16)).slice(-2);}).join('');}
+function blend(a,b,f){var A=hx(a),B=hx(b);return toHex([A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f]);}
+function lum(c){var x=hx(c).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*x[0]+0.7152*x[1]+0.0722*x[2];}
+function contrast(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
+function shadeForWhite(hex){var c=hex;for(var i=0;i<24;i++){if(contrast(c,'#FFFFFF')>=4.5)return c;c=blend(c,'#000000',0.08);}return c;}
+function applyTheme(id){var t=THEMES[id]||THEMES['paper-lab'];if(!t)return;var r=document.documentElement.style;
+function set(k,v){if(v)r.setProperty(k,v);}
+var green=shadeForWhite(t['--green']||'#147A4A');
+set('--paper',t['--paper']);set('--card',t['--surface']);set('--surface',t['--surface']);
+set('--ink',t['--text']);set('--ink-soft',t['--muted']);set('--muted',t['--muted']);set('--faint',t['--faint']);
+set('--green',green);set('--green-deep',shadeForWhite(blend(t['--green']||'#147A4A','#000000',0.22)));set('--green-mid',green);set('--green-mist',t['--mint']);set('--green-soft',t['--mint']);set('--mint',t['--mint']);
+set('--amber',t['--amber']);set('--amber-dark',blend(t['--amber']||'#F59E0B','#000000',0.25));set('--amber-deep',blend(t['--amber']||'#F59E0B','#000000',0.25));set('--amber-soft',t['--amber-soft']);
+set('--line',t['--line']);set('--line-strong',t['--line-strong']);
+set('--red',t['--danger']);set('--red-bg',t['--danger-soft']);set('--red-soft',t['--danger-soft']);set('--red-line',t['--danger']);
+document.documentElement.dataset.spTheme=id;}
+var q=null;try{q=new URLSearchParams(location.search).get('theme');}catch(e){}
+var ls=null;try{ls=localStorage.getItem('scienceprep_theme_v1');}catch(e){}
+applyTheme(q||ls||'paper-lab');
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='sp-theme')applyTheme(e.data.theme);});
+})();
+/* SP-THEME-BRIDGE:END */</script>
+</head>
+<body><div id="sp-lab-loading" style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--paper,#F7F3EC);color:var(--ink,#26302B);font:600 16px system-ui,sans-serif">Loading lab…</div><!-- /SP-LAB-LOADER -->
+<a class="skip-link" href="#stations">Skip to lab stations</a>
+<div class="sr-only" id="srAnnounce" aria-live="polite"></div>
+
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-link" href="/#/labs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      Back to SciencePrep
+    </a>
+    <span class="spacer"></span>
+    <span class="score-pill" aria-label="Your score">
+      <svg viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+      <span id="scoreValue">0</span><span class="of">/ 500 pts</span>
+    </span>
+    <button class="btn" id="resetBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg>
+      Reset lab
+    </button>
+  </div>
+
+  <header class="hero">
+    <div class="hero-main">
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L4.8 18a2.4 2.4 0 0 0 2.1 3.5h10.2A2.4 2.4 0 0 0 19.2 18L14 8.5V3"/><path d="M7.5 14h9"/></svg>
+        SciencePrep · Virtual practicals
+      </span>
+      <h1>Biology Lab</h1>
+      <p>Seven hands-on stations, no real chemicals required. Grow oxygen bubbles, keep an ecosystem alive, extract DNA, breed pea plants, trace blood, grow microbes and run a potometer — complete quests to earn up to 500 points.</p>
+    </div>
+    <div class="hero-ring" aria-hidden="true">
+      <svg viewBox="0 0 96 96">
+        <circle class="ring-bg" cx="48" cy="48" r="40" fill="none" stroke-width="9"/>
+        <circle class="ring-val" id="ringVal" cx="48" cy="48" r="40" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+      </svg>
+      <div class="hero-ring-label"><strong id="questCount">0 / 16</strong><br>quests done</div>
+    </div>
+    <span class="sr-only" id="questCountSr">0 of 16 quests complete</span>
+  </header>
+
+  <main id="stations" tabindex="-1">
+    <div class="tabs" role="tablist" aria-label="Lab stations">
+      <button class="tab" role="tab" id="tab-photo" aria-controls="panel-photo" aria-selected="true" type="button">
+        <span class="tab-num" aria-hidden="true">1</span>
+        <span class="tab-text"><span class="tab-name">Photosynthesis Lab</span><span class="tab-sub">Pondweed &amp; limiting factors</span></span>
+        <span class="tab-state" id="tabState-photo">0 / 2 quests</span>
+      </button>
+      <button class="tab" role="tab" id="tab-eco" aria-controls="panel-eco" aria-selected="false" tabindex="-1" type="button">
+        <span class="tab-num" aria-hidden="true">2</span>
+        <span class="tab-text"><span class="tab-name">Ecosystem Tank</span><span class="tab-sub">Grass, hoppers &amp; frogs</span></span>
+        <span class="tab-state" id="tabState-eco">0 / 2 quests</span>
+      </button>
+      <button class="tab" role="tab" id="tab-dna" aria-controls="panel-dna" aria-selected="false" tabindex="-1" type="button">
+        <span class="tab-num" aria-hidden="true">3</span>
+        <span class="tab-text"><span class="tab-name">DNA Extraction</span><span class="tab-sub">Recipe challenge</span></span>
+        <span class="tab-state" id="tabState-dna">0 / 2 quests</span>
+      </button>
+      <button class="tab" role="tab" id="tab-genetics" aria-controls="panel-genetics" aria-selected="false" tabindex="-1" type="button">
+        <span class="tab-num" aria-hidden="true">4</span>
+        <span class="tab-text"><span class="tab-name">Genetics Lab</span><span class="tab-sub">Punnett squares &amp; trials</span></span>
+        <span class="tab-state" id="tabState-genetics">0 / 3 quests</span>
+      </button>
+      <button class="tab" role="tab" id="tab-breath" aria-controls="panel-breath" aria-selected="false" tabindex="-1" type="button">
+        <span class="tab-num" aria-hidden="true">5</span>
+        <span class="tab-text"><span class="tab-name">Breathing &amp; Circulation</span><span class="tab-sub">Spirometer &amp; blood tracer</span></span>
+        <span class="tab-state" id="tabState-breath">0 / 2 quests</span>
+      </button>
+      <button class="tab" role="tab" id="tab-microbes" aria-controls="panel-microbes" aria-selected="false" tabindex="-1" type="button">
+        <span class="tab-num" aria-hidden="true">6</span>
+        <span class="tab-text"><span class="tab-name">Microbes Growth</span><span class="tab-sub">Lag, log, stationary, death</span></span>
+        <span class="tab-state" id="tabState-microbes">0 / 3 quests</span>
+      </button>
+      <button class="tab" role="tab" id="tab-plant" aria-controls="panel-plant" aria-selected="false" tabindex="-1" type="button">
+        <span class="tab-num" aria-hidden="true">7</span>
+        <span class="tab-text"><span class="tab-name">Plant Transport</span><span class="tab-sub">Potometer &amp; transpiration</span></span>
+        <span class="tab-state" id="tabState-plant">0 / 2 quests</span>
+      </button>
+    </div>
+
+    <!-- ================= STATION 1 ================= -->
+    <section class="panel" role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" tabindex="0">
+      <div class="panel-card">
+        <div class="station-head">
+          <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-3.5-2.8-5.5-6.5-5.5C5.5 11.5 8 13.5 12 13z"/><path d="M12 10c0-3.5 2.8-5.5 6.5-5.5C18.5 8.5 16 10.5 12 10z"/><path d="M12 13V4"/></svg></span>
+          <div>
+            <h2>Station 1 · Photosynthesis Lab</h2>
+            <p>A sprig of pondweed in a tube of water makes oxygen bubbles in bright light. Turn the dials, hunt for the fastest rate, and find what is holding the plant back.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="sub-card">
+            <h3>Adjust the tank conditions</h3>
+            <p class="hint-text">Raise a factor and watch the bubbles. Only the scarcest factor sets the pace.</p>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <label for="lightRange"><span class="factor-dot" style="background:#F59E0B" aria-hidden="true"></span>Light intensity</label>
+                <output id="lightOut" for="lightRange">60%</output>
+              </div>
+              <input type="range" id="lightRange" min="0" max="100" step="5" value="60" aria-describedby="lightScale">
+              <div class="slider-scale" id="lightScale" aria-hidden="true"><span>Dark</span><span>Bright lamp</span></div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <label for="co2Range"><span class="factor-dot" style="background:#0E7C6B" aria-hidden="true"></span>CO&#8322; supply</label>
+                <output id="co2Out" for="co2Range">55%</output>
+              </div>
+              <input type="range" id="co2Range" min="0" max="100" step="5" value="55" aria-describedby="co2Scale">
+              <div class="slider-scale" id="co2Scale" aria-hidden="true"><span>Very little CO&#8322;</span><span>Lots of CO&#8322;</span></div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <label for="tempRange"><span class="factor-dot" style="background:#B45309" aria-hidden="true"></span>Water temperature</label>
+                <output id="tempOut" for="tempRange">22&#176;C</output>
+              </div>
+              <input type="range" id="tempRange" min="0" max="45" step="1" value="22" aria-describedby="tempScale">
+              <div class="slider-scale" id="tempScale" aria-hidden="true"><span>0&#176;C ice</span><span>30&#176;C best</span><span>45&#176;C too hot</span></div>
+            </div>
+
+            <div class="factor-bars" aria-label="How much each factor allows photosynthesis">
+              <div class="factor-bar" id="fb-light">
+                <span class="fb-name"><span class="factor-dot" style="background:#F59E0B" aria-hidden="true"></span>Light</span>
+                <span class="fb-track"><span class="fb-fill" id="fbFill-light" style="display:block;width:60%"></span></span>
+                <span class="fb-val" id="fbVal-light">60%</span>
+              </div>
+              <div class="factor-bar" id="fb-co2">
+                <span class="fb-name"><span class="factor-dot" style="background:#0E7C6B" aria-hidden="true"></span>CO&#8322;</span>
+                <span class="fb-track"><span class="fb-fill" id="fbFill-co2" style="display:block;width:55%"></span></span>
+                <span class="fb-val" id="fbVal-co2">55%</span>
+              </div>
+              <div class="factor-bar" id="fb-temp">
+                <span class="fb-name"><span class="factor-dot" style="background:#B45309" aria-hidden="true"></span>Temp.</span>
+                <span class="fb-track"><span class="fb-fill" id="fbFill-temp" style="display:block;width:73%"></span></span>
+                <span class="fb-val" id="fbVal-temp">73%</span>
+              </div>
+            </div>
+
+            <div class="limiting-banner" role="status">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+              <div><strong id="limitingText">CO&#8322; supply is limiting you</strong><br><span id="limitingSub">Raise CO&#8322; until something else becomes the smallest factor.</span></div>
+            </div>
+
+            <p class="law-line"><strong>Liebig&rsquo;s law:</strong> growth is limited by whichever factor is in shortest supply &mdash; like the shortest stave of a barrel.</p>
+          </div>
+
+          <div class="sub-card">
+            <div class="rate-readout">
+              <div class="rate-big"><span id="rateValue">22</span> <small>bubbles / minute</small></div>
+              <p class="rate-sub" id="rateSub">Best so far: <strong>22</strong> &middot; target <strong>28+</strong></p>
+              <p class="session-count">Bubbles you have seen rise: <strong id="sessionBubbles">0</strong></p>
+            </div>
+            <div class="tube-stage">
+              <div class="tube-col">
+                <div class="tube" aria-hidden="true">
+                  <div class="bubbles-layer" id="bubbleLayer"></div>
+                  <svg class="tube-plant" viewBox="0 0 130 230" aria-hidden="true">
+                    <path d="M40 228 C38 170 44 110 40 55" fill="none" stroke="#147A4A" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M66 228 C64 160 70 100 64 38" fill="none" stroke="#1B5E3B" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M92 228 C94 175 88 120 94 70" fill="none" stroke="#147A4A" stroke-width="4" stroke-linecap="round"/>
+                    <g fill="#2E9E5B">
+                      <ellipse cx="34" cy="80" rx="13" ry="6" transform="rotate(-38 34 80)"/>
+                      <ellipse cx="46" cy="105" rx="13" ry="6" transform="rotate(35 46 105)"/>
+                      <ellipse cx="32" cy="135" rx="13" ry="6" transform="rotate(-35 32 135)"/>
+                      <ellipse cx="47" cy="165" rx="13" ry="6" transform="rotate(35 47 165)"/>
+                      <ellipse cx="57" cy="70" rx="13" ry="6" transform="rotate(38 57 70)"/>
+                      <ellipse cx="72" cy="100" rx="13" ry="6" transform="rotate(-35 72 100)"/>
+                      <ellipse cx="58" cy="132" rx="13" ry="6" transform="rotate(38 58 132)"/>
+                      <ellipse cx="73" cy="168" rx="13" ry="6" transform="rotate(-35 73 168)"/>
+                      <ellipse cx="88" cy="95" rx="12" ry="5.5" transform="rotate(35 88 95)"/>
+                      <ellipse cx="99" cy="125" rx="12" ry="5.5" transform="rotate(-35 99 125)"/>
+                      <ellipse cx="87" cy="158" rx="12" ry="5.5" transform="rotate(35 87 158)"/>
+                    </g>
+                  </svg>
+                </div>
+                <p class="tube-caption">Pondweed in water &mdash; bubbles of oxygen rise as photosynthesis runs.</p>
+              </div>
+              <div style="width:100%">
+                <div class="spark-wrap">
+                  <h4>Bubble rate over time</h4>
+                  <canvas id="sparkCanvas" width="640" height="300" role="img" aria-label="Graph of bubbles per minute over time. The text readout above gives the current value."></canvas>
+                  <p class="spark-note">Every wiggle is a settings change. Flat-out at the top means you have beaten the 28 target.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quests" aria-label="Station 1 quests">
+          <h3><svg viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Station quests</h3>
+          <div class="quest" id="quest-photo-fast">
+            <div class="quest-top">
+              <span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+              <span class="quest-title">Find the fastest bubble rate</span>
+              <span class="quest-points">+40 pts</span>
+            </div>
+            <p class="quest-desc">Reach at least <strong>28 bubbles per minute</strong>. Every factor must be high enough &mdash; the smallest one rules.</p>
+            <div class="progress" role="progressbar" aria-label="Fastest bubble rate progress" aria-valuemin="0" aria-valuemax="28" aria-valuenow="22" id="prog-fast"><div class="progress-fill" id="progFastFill" style="width:79%"></div></div>
+            <p class="progress-text" id="progFastText">Best: 22 / 28 bubbles per minute</p>
+          </div>
+          <div class="quest" id="quest-photo-switch">
+            <div class="quest-top">
+              <span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+              <span class="quest-title">Spot the limiting factor</span>
+              <span class="quest-points">+30 pts</span>
+            </div>
+            <p class="quest-desc" id="switchDesc">Move the sliders so a <strong>different</strong> factor becomes the limiting one.</p>
+            <p class="progress-text" id="progSwitchText">Limiting factor right now: CO&#8322; supply</p>
+          </div>
+        </div>
+
+        <div class="feedback" id="photoFeedback" role="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <span id="photoFeedbackText">Try raising CO&#8322; past 60% &mdash; then watch which factor takes over as the limiting one.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STATION 2 ================= -->
+    <section class="panel" role="tabpanel" id="panel-eco" aria-labelledby="tab-eco" tabindex="0" hidden>
+      <div class="panel-card">
+        <div class="station-head">
+          <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c0-5 1-8 3-10M9 20c0-6 1-10 3-13M14 20c0-5 1-8 3-10M19 20c0-6-1-9-2-11"/><path d="M3 21h18"/></svg></span>
+          <div>
+            <h2>Station 2 · Ecosystem Tank</h2>
+            <p>Grass feeds grasshoppers, grasshoppers feed frogs. Press <strong>End day</strong> to run the tank, and keep everybody alive for a week.</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns:1.15fr .85fr">
+          <div>
+            <div class="tank">
+              <div class="tank-head">
+                <h3>The tank right now</h3>
+                <span class="day-chip">Day <span id="dayValue">0</span></span>
+              </div>
+              <div class="tank-body">
+                <div class="species-row" id="row-producers">
+                  <div class="species-name">Producers<small>grass &middot; makes food</small></div>
+                  <div>
+                    <div class="icon-cluster" id="icons-producers" aria-hidden="true"></div>
+                    <div class="pop-bar-wrap"><div class="pop-bar"><div class="pop-fill p-producers" id="bar-producers" style="width:44%"></div></div></div>
+                  </div>
+                  <div class="pop-count"><span id="count-producers">40</span><small>units</small><span class="extinct-tag" id="extinct-producers" hidden>EXTINCT</span></div>
+                </div>
+                <div class="species-row" id="row-herbivores">
+                  <div class="species-name">Herbivores<small>grasshoppers &middot; eat grass</small></div>
+                  <div>
+                    <div class="icon-cluster" id="icons-herbivores" aria-hidden="true"></div>
+                    <div class="pop-bar-wrap"><div class="pop-bar"><div class="pop-fill p-herbivores" id="bar-herbivores" style="width:20%"></div></div></div>
+                  </div>
+                  <div class="pop-count"><span id="count-herbivores">12</span><small>units</small><span class="extinct-tag" id="extinct-herbivores" hidden>EXTINCT</span></div>
+                </div>
+                <div class="species-row" id="row-predators">
+                  <div class="species-name">Predators<small>frogs &middot; eat hoppers</small></div>
+                  <div>
+                    <div class="icon-cluster" id="icons-predators" aria-hidden="true"></div>
+                    <div class="pop-bar-wrap"><div class="pop-bar"><div class="pop-fill p-predators" id="bar-predators" style="width:13%"></div></div></div>
+                  </div>
+                  <div class="pop-count"><span id="count-predators">4</span><small>units</small><span class="extinct-tag" id="extinct-predators" hidden>EXTINCT</span></div>
+                </div>
+              </div>
+              <div class="tank-foot"><strong>Food chain:</strong> grass &rarr; grasshopper &rarr; frog. Only about <strong>10% of energy</strong> passes to the next level &mdash; that is why frogs are never the most numerous.</div>
+            </div>
+
+            <div class="feedback" id="ecoFeedback" role="status">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <span id="ecoFeedbackText">The tank starts balanced at 40 grass / 12 hoppers / 4 frogs. Press End day and see what happens.</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="sub-card">
+              <h3>Intervene in the tank</h3>
+              <p class="hint-text">Add or remove animals before the day runs. Grass steps are 5 units, hoppers 2, frogs 1.</p>
+              <div class="controls-list">
+                <div class="control-row">
+                  <span class="c-name">Grass<small>producers &middot; replant +5</small></span>
+                  <button class="step-btn" type="button" data-eco="producers" data-dir="-1" aria-label="Remove 5 grass units">&minus;</button>
+                  <span class="c-count" id="ctl-producers">40</span>
+                  <button class="step-btn" type="button" data-eco="producers" data-dir="1" aria-label="Add 5 grass units">+</button>
+                </div>
+                <div class="control-row">
+                  <span class="c-name">Grasshoppers<small>herbivores &middot; add +2</small></span>
+                  <button class="step-btn" type="button" data-eco="herbivores" data-dir="-1" aria-label="Remove 2 grasshopper units">&minus;</button>
+                  <span class="c-count" id="ctl-herbivores">12</span>
+                  <button class="step-btn" type="button" data-eco="herbivores" data-dir="1" aria-label="Add 2 grasshopper units">+</button>
+                </div>
+                <div class="control-row">
+                  <span class="c-name">Frogs<small>predators &middot; add +1</small></span>
+                  <button class="step-btn" type="button" data-eco="predators" data-dir="-1" aria-label="Remove 1 frog unit">&minus;</button>
+                  <span class="c-count" id="ctl-predators">4</span>
+                  <button class="step-btn" type="button" data-eco="predators" data-dir="1" aria-label="Add 1 frog unit">+</button>
+                </div>
+              </div>
+              <div class="day-actions">
+                <button class="btn btn-primary" id="endDayBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+                  End day
+                </button>
+                <button class="btn" id="restartTankBtn" type="button">Restart tank</button>
+              </div>
+              <div class="rules-box">
+                <strong>How a day runs:</strong> grass regrows toward its limit of 90 units (extinct grass cannot regrow &mdash; replant it). Hoppers eat grass and breed only if they ate enough. Frogs must catch hoppers to breed. Anything hitting zero shows a red EXTINCT warning.
+              </div>
+            </div>
+
+            <div class="quests" aria-label="Station 2 quests" style="margin-top:18px">
+              <h3><svg viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Station quests</h3>
+              <div class="quest" id="quest-eco-survive">
+                <div class="quest-top">
+                  <span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+                  <span class="quest-title">Survive 7 days with all three species alive</span>
+                  <span class="quest-points">+40 pts</span>
+                </div>
+                <p class="quest-desc">Keep grass, hoppers and frogs all above zero at the end of 7 straight days. Top up hoppers when frogs get hungry.</p>
+                <div class="progress" role="progressbar" aria-label="Days survived with all species alive progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" id="prog-survive"><div class="progress-fill" id="progSurviveFill" style="width:0%"></div></div>
+                <p class="progress-text" id="progSurviveText">Longest all-alive run: 0 / 7 days</p>
+              </div>
+              <div class="quest" id="quest-eco-frogs">
+                <div class="quest-top">
+                  <span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+                  <span class="quest-title">Grow the biggest frog population &mdash; without wiping out the grass</span>
+                  <span class="quest-points">+40 pts</span>
+                </div>
+                <p class="quest-desc">End a day with <strong>10 or more frogs</strong> while at least <strong>15 grass units</strong> remain. Too many hoppers wipe the grass; too few starve the frogs.</p>
+                <div class="progress" role="progressbar" aria-label="Frog population progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="prog-frogs"><div class="progress-fill" id="progFrogsFill" style="width:0%"></div></div>
+                <p class="progress-text" id="progFrogsText">Best frog count (grass &ge; 15): 0 / 10 frogs</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STATION 3 ================= -->
+    <section class="panel" role="tabpanel" id="panel-dna" aria-labelledby="tab-dna" tabindex="0" hidden>
+      <div class="panel-card">
+        <div class="station-head">
+          <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c3 2 7 2 10 0M7 20c3-2 7-2 10 0M12 4v16M8.5 8h7M8.5 16h7"/></svg></span>
+          <div>
+            <h2>Station 3 · DNA Extraction Recipe</h2>
+            <p>You can pull real DNA out of a banana with kitchen chemicals. The recipe cards are shuffled &mdash; tap them in the right order. Wrong taps cost points and your streak.</p>
+          </div>
+        </div>
+
+        <div class="dna-stats">
+          <span class="stat-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Step <span class="num" id="dnaStepNum">1</span> of 6</span>
+          <span class="stat-chip bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Mistakes <span class="num" id="dnaMistakes">0</span></span>
+          <span class="stat-chip"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>Streak <span class="num" id="dnaStreak">0</span></span>
+          <span class="stat-chip"><svg viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Quest: finish with &le; 2 mistakes for a <span class="num">+20</span> bonus</span>
+        </div>
+
+        <div class="steps-grid" id="stepsGrid" role="group" aria-label="DNA extraction steps, shuffled"></div>
+
+        <div class="feedback" id="dnaFeedback" role="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <span id="dnaFeedbackText">Which step comes first? Break the banana cells open somehow&hellip;</span>
+        </div>
+
+        <div class="dna-final" id="dnaFinal" hidden>
+          <figure class="dna-visual" style="margin:0">
+            <svg viewBox="0 0 170 210" role="img" aria-label="White stringy DNA strands spooled on a stick above a beaker">
+              <path d="M30 196 L140 196 L132 120 L38 120 Z" fill="#CBE6D4" stroke="#147A4A" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M38 120 L132 120" stroke="#147A4A" stroke-width="4" stroke-linecap="round"/>
+              <g fill="none" stroke="#8FAE9B" stroke-width="7" stroke-linecap="round" transform="translate(2.5 2.5)">
+                <path d="M68 122 C60 104 78 96 70 80 C64 68 74 60 86 62"/>
+                <path d="M84 122 C78 106 94 98 88 82 C83 70 92 62 102 64"/>
+                <path d="M100 122 C96 108 110 100 104 86 C100 76 108 68 116 70"/>
+                <path d="M76 122 C84 108 70 100 80 86 C86 78 80 70 90 66"/>
+              </g>
+              <g fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round">
+                <path d="M68 122 C60 104 78 96 70 80 C64 68 74 60 86 62"/>
+                <path d="M84 122 C78 106 94 98 88 82 C83 70 92 62 102 64"/>
+                <path d="M100 122 C96 108 110 100 104 86 C100 76 108 68 116 70"/>
+                <path d="M76 122 C84 108 70 100 80 86 C86 78 80 70 90 66"/>
+              </g>
+              <g fill="none" stroke="#E9E4D2" stroke-width="2.4" stroke-linecap="round">
+                <path d="M70 84 C78 78 84 84 92 78"/>
+                <path d="M86 68 C94 62 100 68 108 63"/>
+              </g>
+              <rect x="98" y="18" width="7" height="52" rx="3.5" fill="#F59E0B" transform="rotate(14 101 44)"/>
+              <path d="M92 30 C100 24 114 28 118 20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <figcaption>White, stringy DNA on a stick</figcaption>
+          </figure>
+          <div>
+            <h3 tabindex="-1" id="dnaFinalHeading">You extracted DNA!</h3>
+            <p style="color:var(--muted);margin-top:6px" id="dnaFinalText">Those white threads are DNA &mdash; millions of long molecules clumped together. Here is why each chemical mattered:</p>
+            <div class="why-list">
+              <ul>
+                <li><strong>Detergent</strong> breaks membranes: it dissolves the fatty cell membrane and nuclear membrane so DNA leaks out.</li>
+                <li><strong>Salt</strong> clumps DNA: it neutralises DNA&rsquo;s negative charges, so strands stick together instead of repelling.</li>
+                <li><strong>Ice-cold ethanol</strong> precipitates DNA: DNA will not dissolve in cold alcohol, so it floats up as white threads you can spool.</li>
+                <li><strong>Mashing and filtering</strong> do the support work: mashing breaks cells open, filtering removes the big debris.</li>
+              </ul>
+            </div>
+            <p class="bonus-line" id="dnaBonusLine"></p>
+            <div class="replay-row">
+              <button class="btn btn-amber" id="dnaReplayBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg>
+                Play again &mdash; reshuffle cards
+              </button>
+              <span style="color:var(--muted);font-size:.9rem">Replay is practice only &mdash; step points are awarded once.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="quests" aria-label="Station 3 quests">
+          <h3><svg viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Station quests</h3>
+          <div class="quest" id="quest-dna-done">
+            <div class="quest-top">
+              <span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+              <span class="quest-title">Extract the DNA</span>
+              <span class="quest-points">6 &times; +5 pts</span>
+            </div>
+            <p class="quest-desc">Put all six steps in the right order. Each correct step earns 5 points (once), a wrong tap costs 2 points and your streak.</p>
+            <div class="progress" role="progressbar" aria-label="DNA steps completed progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="prog-dna"><div class="progress-fill" id="progDnaFill" style="width:0%"></div></div>
+            <p class="progress-text" id="progDnaText">Recipe progress: 0 / 6 steps</p>
+          </div>
+          <div class="quest" id="quest-dna-bonus">
+            <div class="quest-top">
+              <span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+              <span class="quest-title">Clean recipe &mdash; finish with 2 mistakes or fewer</span>
+              <span class="quest-points">+20 pts</span>
+            </div>
+            <p class="quest-desc">A tidy run earns the bonus. Made too many mistakes? Press &ldquo;Play again&rdquo; and try for a cleaner run.</p>
+            <p class="progress-text" id="progDnaBonusText">Mistakes this run: 0 &mdash; budget: 2</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ================= STATION 4 ================= -->
+    <section class="panel" role="tabpanel" id="panel-genetics" aria-labelledby="tab-genetics" tabindex="0" hidden>
+      <div class="panel-card">
+        <div class="station-head">
+          <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M12 8c-4 0-6-2-6-5 3 0 5 1 6 3M12 8c4 0 6-2 6-5-3 0-5 1-6 3M12 16c-4 0-6 2-6 5 3 0 5-1 6-3M12 16c4 0 6 2 6 5-3 0-5-1-6-3"/></svg></span>
+          <div>
+            <h2>Station 4 · Genetics Punnett Lab</h2>
+            <p>Mendel crossed pea plants tall/short and got ratios. <strong>T</strong> (tall) is dominant, <strong>t</strong> (short) is recessive — only <strong>tt</strong> plants are short. Pick two parents and watch the square fill itself.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="sub-card">
+            <h3>Choose the parents</h3>
+            <p class="hint-text">Gametes (egg/pollen letters) are listed automatically — each parent passes ONE allele to each offspring.</p>
+            <div style="display:grid;gap:14px;margin-top:14px">
+              <div>
+                <label class="field-label" for="motherSel">Parent 1 (top of square)</label>
+                <select class="gen-sel" id="motherSel">
+                  <option value="TT">TT — homozygous tall</option>
+                  <option value="Tt" selected>Tt — heterozygous tall</option>
+                  <option value="tt">tt — homozygous short</option>
+                </select>
+                <p class="hint-text" id="motherGametes" style="margin-top:6px">Gametes: T, t</p>
+              </div>
+              <div>
+                <label class="field-label" for="fatherSel">Parent 2 (side of square)</label>
+                <select class="gen-sel" id="fatherSel">
+                  <option value="TT">TT — homozygous tall</option>
+                  <option value="Tt">Tt — heterozygous tall</option>
+                  <option value="tt" selected>tt — homozygous short</option>
+                </select>
+                <p class="hint-text" id="fatherGametes" style="margin-top:6px">Gametes: t</p>
+              </div>
+            </div>
+            <div class="punnett-wrap">
+              <div class="punnett-grid" role="img" aria-label="Punnett square being filled cell by cell" id="punnettGrid"></div>
+              <p class="hint-text" style="text-align:center;margin-top:10px" id="punnettCaption">Cells fill one by one&hellip;</p>
+            </div>
+          </div>
+          <div class="sub-card">
+            <h3>What the square predicts</h3>
+            <p class="hint-text" id="genCountsText">Genotypes: —</p>
+            <p class="hint-text" id="genRatioText" style="margin-top:4px">Phenotype ratio: —</p>
+            <div style="margin-top:12px" aria-label="Phenotype percentages">
+              <div class="pheno-bar"><span style="font-weight:700">Tall</span><span class="fb-track"><span class="fb-fill" id="genTallFill" style="display:block;width:75%"></span></span><span class="fb-val" id="genTallPct">75%</span></div>
+              <div class="pheno-bar"><span style="font-weight:700">Short</span><span class="fb-track"><span class="fb-fill" id="genShortFill" style="display:block;width:25%;background:#B45309"></span></span><span class="fb-val" id="genShortPct">25%</span></div>
+            </div>
+            <div style="border-top:1.5px solid var(--line);margin-top:18px;padding-top:16px">
+              <h3>Run 100 offspring trials</h3>
+              <p class="hint-text">Monte-Carlo: 100 random gamete pairings from these parents. Real babies vary — compare actual % with the square&rsquo;s expected %.</p>
+              <button class="btn btn-primary" id="genTrialBtn" type="button" style="margin-top:10px">Run 100 offspring trials</button>
+              <p class="hint-text" id="genTrialText" style="margin-top:10px" role="status">No trials yet. Expected tall: 75%.</p>
+            </div>
+            <p class="law-line"><strong>Read the square:</strong> count the cells. Heterozygous parents (Tt × Tt) hide the recessive allele in 2 cells, so short plants appear once in four — the famous <strong>3 tall : 1 short</strong>.</p>
+          </div>
+        </div>
+        <div class="quests" aria-label="Station 4 quests">
+          <h3><svg viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Station quests</h3>
+          <div class="quest" id="quest-gen-ratio">
+            <div class="quest-top"><span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="quest-title">Get a 3:1 ratio</span><span class="quest-points">+30 pts</span></div>
+            <p class="quest-desc">Make the phenotype ratio simplify to <strong>3 tall : 1 short</strong>. (Hint: both parents heterozygous.)</p>
+            <p class="progress-text" id="progGenRatioText">Current phenotype ratio: —</p>
+          </div>
+          <div class="quest" id="quest-gen-alltall">
+            <div class="quest-top"><span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="quest-title">Get all tall</span><span class="quest-points">+30 pts</span></div>
+            <p class="quest-desc">Choose parents so <strong>every</strong> offspring in the square is tall (no tt cells).</p>
+            <p class="progress-text" id="progGenAllText">Tall % right now: —</p>
+          </div>
+          <div class="quest" id="quest-gen-trial">
+            <div class="quest-top"><span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="quest-title">Actual trial within 5% of expected</span><span class="quest-points">+30 pts</span></div>
+            <p class="quest-desc">Run the 100 trials until the actual tall % is within <strong>5 percentage points</strong> of the square&rsquo;s expected %.</p>
+            <p class="progress-text" id="progGenTrialText">No trial run yet.</p>
+          </div>
+        </div>
+        <div class="feedback" id="genFeedback" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="genFeedbackText">Try Tt × Tt first — watch for 3 tall : 1 short.</span></div>
+      </div>
+    </section>
+
+    <!-- ================= STATION 5 ================= -->
+    <section class="panel" role="tabpanel" id="panel-breath" aria-labelledby="tab-breath" tabindex="0" hidden>
+      <div class="panel-card">
+        <div class="station-head">
+          <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-4 1-7-1-7-5V9c0-2 1-3 3-3 0 3 1 4 2 5V5c0-1 1-2 2-2s2 1 2 2v6c1-1 2-2 2-5 2 0 3 1 3 3v6c0 4-3 6-7 5z"/></svg></span>
+          <div>
+            <h2>Station 5 · Breathing &amp; Circulation Lab</h2>
+            <p>Exercise makes muscles demand more oxygen — breathing rate <strong>and</strong> depth both rise. Then ride one red blood cell around the <strong>double circulation</strong>.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="sub-card">
+            <h3>Spirometer — minute ventilation</h3>
+            <p class="hint-text">Pick an activity, or move the sliders yourself. <strong>Minute ventilation = breathing rate × tidal volume.</strong></p>
+            <div class="preset-row" role="group" aria-label="Activity presets">
+              <button class="btn" type="button" id="presetRest" aria-pressed="true">Rest</button>
+              <button class="btn" type="button" id="presetWalk" aria-pressed="false">Walking</button>
+              <button class="btn" type="button" id="presetRun" aria-pressed="false">Running</button>
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><label for="rrRange">Breathing rate</label><output id="rrOut" for="rrRange">12 /min</output></div>
+              <input type="range" id="rrRange" min="6" max="40" step="1" value="12" aria-describedby="rrScale">
+              <div class="slider-scale" id="rrScale" aria-hidden="true"><span>6 slow</span><span>40 panting</span></div>
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><label for="vtRange">Tidal volume (per breath)</label><output id="vtOut" for="vtRange">500 mL</output></div>
+              <input type="range" id="vtRange" min="200" max="3000" step="100" value="500" aria-describedby="vtScale">
+              <div class="slider-scale" id="vtScale" aria-hidden="true"><span>200 mL shallow</span><span>3000 mL deep</span></div>
+            </div>
+            <div class="rate-readout" style="margin-top:16px;text-align:left">
+              <div class="rate-big"><span id="ventValue">6,000</span> <small>mL/min</small></div>
+              <p class="rate-sub" id="ventSub">Resting textbook value: 12 × 500 mL = 6 L/min. Running needs roughly <strong>55,000+ mL/min</strong>.</p>
+            </div>
+            <p class="law-line"><strong>Why both rise:</strong> deeper breaths move more air per breath; faster breathing repeats it. Ventilation = rate × depth, live.</p>
+          </div>
+          <div class="sub-card">
+            <h3>Chest &amp; lungs</h3>
+            <p class="hint-text">Lungs swell as tidal volume grows — watch them fill from rest to a runner&rsquo;s deep breaths.</p>
+            <svg viewBox="0 0 240 200" style="width:100%;max-width:320px;display:block;margin:8px auto 0" role="img" aria-label="Diagram of chest and lungs. Lung size grows with tidal volume.">
+              <g id="lungGroup">
+                <path id="lungL" d="M112 42 C92 44 76 66 78 104 C79 132 90 152 108 154 L112 154 Z" fill="#F6C6C6" stroke="#B3261E" stroke-width="2.5"/>
+                <path id="lungR" d="M128 42 C148 44 164 66 162 104 C161 132 150 152 132 154 L128 154 Z" fill="#F6C6C6" stroke="#B3261E" stroke-width="2.5"/>
+              </g>
+              <path d="M120 14 L120 46" stroke="#123B2A" stroke-width="7" stroke-linecap="round"/>
+              <path d="M120 46 C116 56 110 58 102 62 M120 46 C124 56 130 58 138 62" stroke="#123B2A" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M62 168 C92 158 148 158 178 168" stroke="#147A4A" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <text x="120" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#123B2A" id="lungLabel">Tidal volume 500 mL</text>
+            </svg>
+            <p class="hint-text" style="text-align:center">Diaphragm domes down on inspiration — the chest volume grows and air rushes in.</p>
+          </div>
+        </div>
+        <div class="sub-card" style="margin-top:20px">
+          <h3>Trace the blood — double circulation</h3>
+          <p class="hint-text">One bead of blood, one full loop: heart → lungs → heart → body → heart. At 3 checkpoints the bead stops and asks <strong>“Where next?”</strong></p>
+          <svg viewBox="0 0 520 250" style="width:100%;display:block;margin-top:10px;background:var(--mint-2);border:1px solid var(--line);border-radius:14px" role="img" aria-label="Circulation diagram with labelled chambers and vessels: right atrium, right ventricle, pulmonary artery, lungs, pulmonary vein, left atrium, left ventricle, aorta, body, vena cava.">
+            <path d="M150 178 L150 128" stroke="#5B7FB8" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M196 150 L268 138" stroke="#5B7FB8" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M300 132 C322 112 330 104 338 96" stroke="#5B7FB8" stroke-width="7" fill="none"/>
+            <ellipse cx="356" cy="84" rx="34" ry="26" fill="#F6C6C6" stroke="#B3261E" stroke-width="2"/>
+            <text x="356" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#123B2A">LUNGS</text>
+            <path d="M376 104 C402 118 410 130 410 142" stroke="#D64541" stroke-width="7" fill="none"/>
+            <path d="M404 150 L368 158" stroke="#D64541" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M352 172 L352 128" stroke="#D64541" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M352 128 C352 104 388 92 430 96 C462 100 478 112 486 126" stroke="#D64541" stroke-width="7" fill="none"/>
+            <ellipse cx="492" cy="140" rx="22" ry="16" fill="#FDECEA" stroke="#D64541" stroke-width="2"/>
+            <text x="492" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#123B2A">BODY</text>
+            <path d="M482 152 C460 186 420 202 340 204 C260 206 190 196 158 186" stroke="#5B7FB8" stroke-width="7" fill="none"/>
+            <rect x="118" y="82" width="250" height="118" rx="16" fill="#FFFDF7" stroke="#123B2A" stroke-width="2.5"/>
+            <line x1="243" y1="82" x2="243" y2="200" stroke="#123B2A" stroke-width="2"/>
+            <text x="180" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#123B2A">Right atrium</text>
+            <text x="180" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#123B2A">Right ventricle</text>
+            <text x="305" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#123B2A">Left atrium</text>
+            <text x="305" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#123B2A">Left ventricle</text>
+            <text x="205" y="126" font-size="10" fill="#4C6555">deoxygenated ↓</text>
+            <text x="372" y="76" font-size="10" fill="#4C6555">pulmonary artery</text>
+            <text x="384" y="132" font-size="10" fill="#4C6555">pulmonary vein</text>
+            <text x="392" y="88" font-size="10" fill="#4C6555">aorta →</text>
+            <text x="300" y="222" text-anchor="middle" font-size="10" fill="#4C6555">vena cava (returning, deoxygenated)</text>
+            <circle id="traceBead" cx="150" cy="178" r="11" fill="#F59E0B" stroke="#123B2A" stroke-width="3" style="transition:cx .65s ease,cy .65s ease"/>
+          </svg>
+          <div class="trace-stops" id="traceStops" aria-label="Route progress"></div>
+          <p class="hint-text" id="traceStatus" role="status" style="margin-top:10px">Press “Trace the blood” to start the bead at the right atrium.</p>
+          <div class="choice-row" id="traceChoices" hidden></div>
+          <button class="btn btn-primary" id="traceBtn" type="button" style="margin-top:12px">Trace the blood</button>
+          <span class="hint-text" id="traceMistakeText" style="margin-left:8px">Mistakes this trace: 0</span>
+        </div>
+        <div class="quests" aria-label="Station 5 quests">
+          <h3><svg viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Station quests</h3>
+          <div class="quest" id="quest-breath-vent">
+            <div class="quest-top"><span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="quest-title">Match running ventilation</span><span class="quest-points">+30 pts</span></div>
+            <p class="quest-desc">Reach at least <strong>55,000 mL/min</strong> minute ventilation — the Running preset gets you there; verify the maths: rate × tidal volume.</p>
+            <p class="progress-text" id="progVentText">Best so far: 6,000 mL/min</p>
+          </div>
+          <div class="quest" id="quest-breath-trace">
+            <div class="quest-top"><span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="quest-title">Trace the double circulation without a mistake</span><span class="quest-points">+40 pts</span></div>
+            <p class="quest-desc">Complete a full trace and answer all 3 “Where next?” checkpoints correctly first time.</p>
+            <p class="progress-text" id="progTraceText">No clean trace yet.</p>
+          </div>
+        </div>
+        <div class="feedback" id="breathFeedback" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="breathFeedbackText">Try the Running preset, then trace the blood: right side → lungs → left side → body → back.</span></div>
+      </div>
+    </section>
+
+    <!-- ================= STATION 6 ================= -->
+    <section class="panel" role="tabpanel" id="panel-microbes" aria-labelledby="tab-microbes" tabindex="0" hidden>
+      <div class="panel-card">
+        <div class="station-head">
+          <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="15" r="4"/><circle cx="7" cy="17" r="2"/><path d="M11 10l3 3M13 6l2 4"/></svg></span>
+          <div>
+            <h2>Station 6 · Microbes Growth Lab</h2>
+            <p>Bacteria double by binary fission — until food runs out. Temperature sets the doubling speed. Drag the incubator dial and the clock, and read the growth curve like a WAEC practical graph.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="sub-card">
+            <h3>Incubator &amp; clock</h3>
+            <div class="slider-row">
+              <div class="slider-label"><label for="microTempRange">Temperature</label><output id="microTempOut" for="microTempRange">37°C</output></div>
+              <input type="range" id="microTempRange" min="5" max="45" step="1" value="37" aria-describedby="microTempScale">
+              <div class="slider-scale" id="microTempScale" aria-hidden="true"><span>5°C fridge</span><span>37°C optimum</span><span>45°C too hot</span></div>
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><label for="microTimeRange">Time elapsed</label><output id="microTimeOut" for="microTimeRange">3 h</output></div>
+              <input type="range" id="microTimeRange" min="0" max="12" step="0.5" value="3" aria-describedby="microTimeScale">
+              <div class="slider-scale" id="microTimeScale" aria-hidden="true"><span>0 h inoculated</span><span>12 h</span></div>
+            </div>
+            <p class="hint-text" id="microStatsText" role="status" style="margin-top:12px">—</p>
+            <p class="law-line"><strong>Log phase maths:</strong> after lag, N = N₀ × 2<sup>generations</sup>. Straight line on a log-count graph = exponential growth. Optimum 37°C doubles fastest — but reaches stationary (food gone) sooner.</p>
+            <div style="border-top:1.5px solid var(--line);margin-top:16px;padding-top:14px">
+              <h3>Predict: 5 generations</h3>
+              <p class="hint-text" id="predictText">Starting from 2,000 cells/mL, every bacterium doubles 5 times. How many cells/mL?</p>
+              <div class="choice-row" id="predictChoices"></div>
+            </div>
+          </div>
+          <div class="sub-card">
+            <h3>Bacterial growth curve</h3>
+            <p class="hint-text">Count (log scale) vs time. Bands: <strong>A lag</strong> · <strong>B log</strong> · <strong>C stationary</strong> · <strong>D death</strong>. <span class="phase-chip" id="microPhaseChip">Log phase</span></p>
+            <canvas id="microCanvas" width="640" height="440" role="img" aria-label="Bacterial growth curve graph. The text readout gives current count and phase."></canvas>
+            <p class="spark-note" id="microCurveNote">At 37°C the culture rockets up, plateaus when nutrients run out, then dies back.</p>
+          </div>
+        </div>
+        <div class="sub-card" style="margin-top:20px">
+          <h3>Aseptic technique — put the steps in order</h3>
+          <p class="hint-text">Contamination ruins practicals. Tap the 4 steps in the safe order.</p>
+          <div class="aseptic-grid" id="asepticGrid" role="group" aria-label="Aseptic technique steps, shuffled"></div>
+          <p class="hint-text" id="asepticStatus" role="status" style="margin-top:10px">Step 1 of 4 — start clean.</p>
+        </div>
+        <div class="quests" aria-label="Station 6 quests">
+          <h3><svg viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Station quests</h3>
+          <div class="quest" id="quest-micro-log">
+            <div class="quest-top"><span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="quest-title">Keep the culture in log phase longest</span><span class="quest-points">+30 pts</span></div>
+            <p class="quest-desc">Beat the 37°C optimum: find a temperature where log phase lasts at least <strong>8 hours</strong> in the 12-hour window <strong>and</strong> the count still reaches 1,000,000 cells/mL. (Slower doubling = longer log phase; 37°C only manages ~6 h.)</p>
+            <p class="progress-text" id="progMicroLogText">Best log-phase stretch so far: 0 h</p>
+          </div>
+          <div class="quest" id="quest-micro-predict">
+            <div class="quest-top"><span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="quest-title">Predict the count after 5 generations</span><span class="quest-points">+30 pts</span></div>
+            <p class="quest-desc">Use N = N₀ × 2<sup>5</sup> and pick the right count in the Predict panel.</p>
+            <p class="progress-text" id="progMicroPredictText">Not predicted yet.</p>
+          </div>
+          <div class="quest" id="quest-micro-aseptic">
+            <div class="quest-top"><span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="quest-title">Clean hands, clean culture — aseptic order</span><span class="quest-points">+20 pts</span></div>
+            <p class="quest-desc">Put all 4 aseptic steps in the correct order.</p>
+            <p class="progress-text" id="progMicroAsepticText">Aseptic progress: 0 / 4 steps</p>
+          </div>
+        </div>
+        <div class="feedback" id="microFeedback" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="microFeedbackText">37°C grows fastest. Try cooling to ~27°C to stretch the log phase out.</span></div>
+      </div>
+    </section>
+
+    <!-- ================= STATION 7 ================= -->
+    <section class="panel" role="tabpanel" id="panel-plant" aria-labelledby="tab-plant" tabindex="0" hidden>
+      <div class="panel-card">
+        <div class="station-head">
+          <span class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14C12 10 9 8 5 8c0 4 3 6 7 6zM12 11c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M8 21h8"/></svg></span>
+          <div>
+            <h2>Station 7 · Plant Transport Lab</h2>
+            <p>A leafy shoot in a <strong>potometer</strong>: as the shoot transpires, it sucks water up and the air bubble races along the capillary. Rate of uptake ≈ rate of transpiration.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="sub-card">
+            <h3>Weather around the shoot</h3>
+            <p class="hint-text">Bright light opens stomata. Dry, windy air steepens the diffusion gradient. Humid, still air chokes it.</p>
+            <div class="slider-row">
+              <div class="slider-label"><label for="plantLightRange"><span class="factor-dot" style="background:#F59E0B" aria-hidden="true"></span>Light intensity</label><output id="plantLightOut" for="plantLightRange">70%</output></div>
+              <input type="range" id="plantLightRange" min="0" max="100" step="5" value="70" aria-describedby="plantLightScale">
+              <div class="slider-scale" id="plantLightScale" aria-hidden="true"><span>Dark, stomata shut</span><span>Bright, stomata open</span></div>
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><label for="plantHumRange"><span class="factor-dot" style="background:#0E7C6B" aria-hidden="true"></span>Humidity</label><output id="plantHumOut" for="plantHumRange">40%</output></div>
+              <input type="range" id="plantHumRange" min="0" max="100" step="5" value="40" aria-describedby="plantHumScale">
+              <div class="slider-scale" id="plantHumScale" aria-hidden="true"><span>Dry air</span><span>Saturated, steamy</span></div>
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><label for="plantWindRange"><span class="factor-dot" style="background:#5B7FB8" aria-hidden="true"></span>Wind</label><output id="plantWindRangeOut" for="plantWindRange">50%</output></div>
+              <input type="range" id="plantWindRange" min="0" max="100" step="5" value="50" aria-describedby="plantWindScale">
+              <div class="slider-scale" id="plantWindScale" aria-hidden="true"><span>Still air</span><span>Fan blowing</span></div>
+            </div>
+            <div class="limiting-banner" role="status">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.2"/></svg>
+              <div><strong id="plantLimitText">Wind is limiting you most</strong><br><span id="plantLimitSub">The smallest multiplier drags the whole rate down.</span></div>
+            </div>
+          </div>
+          <div class="sub-card">
+            <div class="rate-readout">
+              <div class="rate-big"><span id="plantRateValue">41</span> <small>relative units</small></div>
+              <p class="rate-sub" id="plantRateSub">Best so far: <strong>41</strong> · maximum target <strong>90+</strong></p>
+            </div>
+            <svg viewBox="0 0 340 210" style="width:100%;display:block;margin-top:6px" role="img" aria-label="Potometer diagram. A leafy shoot seals into a tube of water; an air bubble moves along the capillary as transpiration pulls water up. Bubble speed matches the rate.">
+              <path d="M96 150 C94 110 98 70 92 34" stroke="#147A4A" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <g fill="#2E9E5B">
+                <ellipse cx="78" cy="52" rx="20" ry="9" transform="rotate(-35 78 52)"/>
+                <ellipse cx="108" cy="66" rx="20" ry="9" transform="rotate(35 108 66)"/>
+                <ellipse cx="74" cy="84" rx="19" ry="8" transform="rotate(-30 74 84)"/>
+                <ellipse cx="110" cy="96" rx="19" ry="8" transform="rotate(30 110 96)"/>
+              </g>
+              <g id="plantDroplets" fill="#7FB3D5" opacity="0.9">
+                <circle cx="52" cy="40" r="4"/><circle cx="138" cy="48" r="4"/><circle cx="58" cy="70" r="3.4"/><circle cx="140" cy="82" r="3.4"/><circle cx="70" cy="26" r="3"/>
+              </g>
+              <path d="M92 150 L92 168 L286 168" stroke="#9DB8A8" stroke-width="3" fill="none"/>
+              <path d="M92 168 L92 182 L286 182 L286 168" stroke="#9DB8A8" stroke-width="2.5" fill="none"/>
+              <path d="M94 182 L94 170 L284 170 L284 182 Z" fill="#CDE7DC"/>
+              <rect x="100" y="173" width="176" height="6" rx="3" fill="#fff" stroke="#9DB8A8"/>
+              <circle id="potBubble" cx="120" cy="176" r="5" fill="#F59E0B" stroke="#123B2A" stroke-width="1.5"/>
+              <text x="189" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#123B2A" id="potBubbleLabel">Bubble creeping along…</text>
+              <text x="60" y="24" font-size="11" font-weight="700" fill="#123B2A">shoot →</text>
+              <path d="M238 150 L238 168" stroke="#147A4A" stroke-width="4"/>
+              <rect x="228" y="148" width="20" height="20" rx="4" fill="#147A4A"/>
+              <text x="238" y="196" font-size="10" fill="#4C6555" text-anchor="middle">tap / reservoir</text>
+            </svg>
+            <p class="tube-caption">Potometer: bubble speed stands for water uptake, which stands for water lost by transpiration (cohesion–tension pulls the column up).</p>
+          </div>
+        </div>
+        <div class="quests" aria-label="Station 7 quests">
+          <h3><svg viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Station quests</h3>
+          <div class="quest" id="quest-plant-max">
+            <div class="quest-top"><span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="quest-title">Maximise transpiration</span><span class="quest-points">+30 pts</span></div>
+            <p class="quest-desc">Reach <strong>90+ relative units</strong>: bright light, dry air, good wind — every multiplier near 1.</p>
+            <div class="progress" role="progressbar" aria-label="Transpiration rate progress" aria-valuemin="0" aria-valuemax="90" aria-valuenow="41" id="prog-plant"><div class="progress-fill" id="progPlantFill" style="width:46%"></div></div>
+            <p class="progress-text" id="progPlantText">Best: 41 / 90 relative units</p>
+          </div>
+          <div class="quest" id="quest-plant-limit">
+            <div class="quest-top"><span class="quest-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="quest-title">Find what limits it on a humid, windless day</span><span class="quest-points">+30 pts</span></div>
+            <p class="quest-desc">Set humidity to <strong>80%+</strong> and wind to <strong>20% or less</strong>. The banner should name humidity or wind as limiting — that is your answer.</p>
+            <p class="progress-text" id="progPlantLimitText">Limiting factor right now: —</p>
+          </div>
+        </div>
+        <div class="feedback" id="plantFeedback" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="plantFeedbackText">Crank light and wind up, humidity down — then try the opposite: a humid, windless day.</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4.5"/></svg>
+    <p><strong>Safety note:</strong> this is a <strong>virtual-only</strong> lab &mdash; no real chemicals, glassware or living specimens are used here, and nothing in it is safe to touch, taste or copy at home. In a real laboratory, always follow your teacher&rsquo;s instructions, wear eye protection when using ethanol or detergent, and never taste lab materials.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var LS_KEY = "scienceprep_lab_biology_v1";
+var REDUCED_QUERY = window.matchMedia("(prefers-reduced-motion: reduce)");
+function reducedMotion(){ return REDUCED_QUERY.matches; }
+
+/* ---------------- helpers ---------------- */
+function $(id){ return document.getElementById(id); }
+function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
+function round1(v){ return Math.round(v); }
+function announce(msg){ var el = $("srAnnounce"); el.textContent = ""; window.setTimeout(function(){ el.textContent = msg; }, 40); }
+
+/* ---------------- state ---------------- */
+function defaultState(){
+  return {
+    version: 1,
+    score: 0,
+    activeTab: "photo",
+    quests: { photoFast:false, photoSwitch:false, ecoSurvive:false, ecoFrogs:false, dnaDone:false, dnaBonus:false,
+      genRatio:false, genAllTall:false, genTrial:false, breathVent:false, breathTrace:false,
+      microLog:false, microPredict:false, microAseptic:false, plantMax:false, plantLimit:false },
+    photo: { light:60, co2:55, temp:22, bestRate:0, initialLimit:null },
+    eco: { producers:40, herbivores:12, predators:4, day:0, bestSurvive:0, runAlive:0, bestFrogs:0 },
+    dna: { seed:20261212, order:[], next:0, mistakes:0, streak:0, bestStreak:0, done:false, stepScored:[false,false,false,false,false,false] },
+    genetics: { mother:"Tt", father:"tt", trialTall:null, trialShort:null, expectedTallPct:50, trialDiff:null },
+    breath: { rr:12, vt:500, bestVent:0, traceMistakes:0, traceBestClean:false },
+    microbes: { temp:37, timeH:3, bestLogH:0, predictDone:false, asepticNext:0, asepticMistakes:0, asepticDone:false },
+    plant: { light:70, humidity:40, wind:50, bestRate:0 }
+  };
+}
+var state = defaultState();
+try {
+  var raw = localStorage.getItem(LS_KEY);
+  if (raw) {
+    var parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") {
+      var d = defaultState();
+      state.score = (typeof parsed.score === "number" && isFinite(parsed.score)) ? parsed.score : 0;
+      if (parsed.quests) { for (var qk in d.quests) { if (typeof parsed.quests[qk] === "boolean") state.quests[qk] = parsed.quests[qk]; } }
+      if (parsed.photo) { state.photo.light = clamp(+parsed.photo.light || 60, 0, 100); state.photo.co2 = clamp(+parsed.photo.co2 || 55, 0, 100); state.photo.temp = clamp((parsed.photo.temp === 0 ? 0 : (+parsed.photo.temp || 22)), 0, 45); state.photo.bestRate = clamp(+parsed.photo.bestRate || 0, 0, 40); state.photo.initialLimit = parsed.photo.initialLimit || null; }
+      if (parsed.eco) { state.eco.producers = clamp(+parsed.eco.producers || 0, 0, 120); state.eco.herbivores = clamp(+parsed.eco.herbivores || 0, 0, 80); state.eco.predators = clamp(+parsed.eco.predators || 0, 0, 40); state.eco.day = clamp(+parsed.eco.day || 0, 0, 100000); state.eco.bestSurvive = clamp(+parsed.eco.bestSurvive || 0, 0, 7); state.eco.runAlive = clamp(+parsed.eco.runAlive || 0, 0, 100000); state.eco.bestFrogs = clamp(+parsed.eco.bestFrogs || 0, 0, 100000); }
+      if (parsed.dna) { state.dna.seed = (+parsed.dna.seed || 20261212); state.dna.order = Array.isArray(parsed.dna.order) ? parsed.dna.order.slice() : []; state.dna.next = clamp(+parsed.dna.next || 0, 0, 6); state.dna.mistakes = clamp(+parsed.dna.mistakes || 0, 0, 100000); state.dna.streak = clamp(+parsed.dna.streak || 0, 0, 100000); state.dna.bestStreak = clamp(+parsed.dna.bestStreak || 0, 0, 6); state.dna.done = !!parsed.dna.done; if (Array.isArray(parsed.dna.stepScored)) { state.dna.stepScored = [0,1,2,3,4,5].map(function(i){ return !!parsed.dna.stepScored[i]; }); } }
+      if (parsed.genetics) { if (["TT","Tt","tt"].indexOf(parsed.genetics.mother) !== -1) state.genetics.mother = parsed.genetics.mother; if (["TT","Tt","tt"].indexOf(parsed.genetics.father) !== -1) state.genetics.father = parsed.genetics.father; state.genetics.trialTall = (typeof parsed.genetics.trialTall === "number") ? parsed.genetics.trialTall : null; state.genetics.trialShort = (typeof parsed.genetics.trialShort === "number") ? parsed.genetics.trialShort : null; state.genetics.expectedTallPct = clamp(+parsed.genetics.expectedTallPct || 75, 0, 100); state.genetics.trialDiff = (typeof parsed.genetics.trialDiff === "number") ? parsed.genetics.trialDiff : null; }
+      if (parsed.breath) { state.breath.rr = clamp(+parsed.breath.rr || 12, 6, 40); state.breath.vt = clamp(+parsed.breath.vt || 500, 200, 3000); state.breath.bestVent = clamp(+parsed.breath.bestVent || 0, 0, 200000); state.breath.traceMistakes = clamp(+parsed.breath.traceMistakes || 0, 0, 1000); state.breath.traceBestClean = !!parsed.breath.traceBestClean; }
+      if (parsed.microbes) { state.microbes.temp = clamp((parsed.microbes.temp === 0 ? 0 : (+parsed.microbes.temp || 37)), 5, 45); state.microbes.timeH = clamp((parsed.microbes.timeH === 0 ? 0 : (+parsed.microbes.timeH || 3)), 0, 12); state.microbes.bestLogH = clamp(+parsed.microbes.bestLogH || 0, 0, 12); state.microbes.predictDone = !!parsed.microbes.predictDone; state.microbes.asepticNext = clamp(+parsed.microbes.asepticNext || 0, 0, 4); state.microbes.asepticMistakes = clamp(+parsed.microbes.asepticMistakes || 0, 0, 1000); state.microbes.asepticDone = !!parsed.microbes.asepticDone; }
+      if (parsed.plant) { state.plant.light = clamp(+parsed.plant.light || 70, 0, 100); state.plant.humidity = clamp((parsed.plant.humidity === 0 ? 0 : (+parsed.plant.humidity || 40)), 0, 100); state.plant.wind = clamp((parsed.plant.wind === 0 ? 0 : (+parsed.plant.wind || 50)), 0, 100); state.plant.bestRate = clamp(+parsed.plant.bestRate || 0, 0, 100); }
+      if (["eco","dna","photo","genetics","breath","microbes","plant"].indexOf(parsed.activeTab) !== -1) state.activeTab = parsed.activeTab;
+    }
+  }
+} catch(e){ state = defaultState(); }
+
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+}
+function addScore(delta){
+  var before = state.score;
+  state.score = clamp(state.score + delta, 0, 500);
+  renderScore();
+  return state.score - before;
+}
+function questsDoneCount(){
+  var n = 0; for (var k in state.quests) { if (state.quests[k]) n++; } return n;
+}
+
+/* ---------------- score / header ---------------- */
+function renderScore(){
+  $("scoreValue").textContent = state.score;
+  var done = questsDoneCount();
+  $("questCount").textContent = done + " / 16";
+  $("questCountSr").textContent = done + " of 16 quests complete";
+  var ring = $("ringVal");
+  var circ = 251.2;
+  ring.setAttribute("stroke-dashoffset", (circ * (1 - done/16)).toFixed(1));
+  setTabState("photo", (state.quests.photoFast?1:0) + (state.quests.photoSwitch?1:0), 2);
+  setTabState("eco", (state.quests.ecoSurvive?1:0) + (state.quests.ecoFrogs?1:0), 2);
+  setTabState("dna", (state.quests.dnaDone?1:0) + (state.quests.dnaBonus?1:0), 2);
+  setTabState("genetics", (state.quests.genRatio?1:0) + (state.quests.genAllTall?1:0) + (state.quests.genTrial?1:0), 3);
+  setTabState("breath", (state.quests.breathVent?1:0) + (state.quests.breathTrace?1:0), 2);
+  setTabState("microbes", (state.quests.microLog?1:0) + (state.quests.microPredict?1:0) + (state.quests.microAseptic?1:0), 3);
+  setTabState("plant", (state.quests.plantMax?1:0) + (state.quests.plantLimit?1:0), 2);
+}
+function setTabState(key, n, total){
+  var el = $("tabState-" + key);
+  if (!el) return;
+  el.textContent = n + " / " + total + " quests";
+  el.classList.toggle("done", n >= total);
+  var check = el.querySelector("svg");
+  if (n >= total && !check) {
+    el.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>');
+  }
+}
+var questAwardsEnabled = false;
+function completeQuest(flag, cardId, label, points){
+  if (!questAwardsEnabled) return false;
+  if (state.quests[flag]) return false;
+  state.quests[flag] = true;
+  addScore(points);
+  var card = $(cardId);
+  if (card) {
+    card.classList.add("done");
+    if (!reducedMotion()) { card.classList.add("celebrate"); window.setTimeout(function(){ card.classList.remove("celebrate"); }, 650); }
+  }
+  announce("Quest complete: " + label + ". Plus " + points + " points. Score is now " + state.score + ".");
+  return true;
+}
+function syncQuestCard(cardId, done){
+  var card = $(cardId); if (!card) return;
+  card.classList.toggle("done", !!done);
+}
+
+/* ---------------- feedback helpers ---------------- */
+function setFeedback(boxId, textId, msg, kind){
+  var box = $(boxId); if (!box) return;
+  box.classList.remove("warn","good");
+  if (kind) box.classList.add(kind);
+  $(textId).textContent = msg;
+}
+
+/* ---------------- tabs ---------------- */
+var TAB_KEYS = ["photo","eco","dna","genetics","breath","microbes","plant"];
+function selectTab(key, focusTab){
+  state.activeTab = key;
+  TAB_KEYS.forEach(function(k){
+    var tab = $("tab-"+k), panel = $("panel-"+k);
+    var selected = (k === key);
+    tab.setAttribute("aria-selected", selected ? "true" : "false");
+    tab.tabIndex = selected ? 0 : -1;
+    if (selected) { panel.removeAttribute("hidden"); } else { panel.setAttribute("hidden",""); }
+  });
+  if (key === "photo") { drawSparkline(); }
+  if (key === "microbes") { drawMicrobes(); }
+  if (focusTab) $("tab-"+key).focus();
+  save();
+}
+TAB_KEYS.forEach(function(k, idx){
+  var tab = $("tab-"+k);
+  tab.addEventListener("click", function(){ selectTab(k, false); });
+  tab.addEventListener("keydown", function(ev){
+    var next = null;
+    if (ev.key === "ArrowRight") next = TAB_KEYS[(idx+1) % TAB_KEYS.length];
+    else if (ev.key === "ArrowLeft") next = TAB_KEYS[(idx + TAB_KEYS.length - 1) % TAB_KEYS.length];
+    else if (ev.key === "Home") next = TAB_KEYS[0];
+    else if (ev.key === "End") next = TAB_KEYS[TAB_KEYS.length-1];
+    if (next) { ev.preventDefault(); selectTab(next, true); }
+  });
+});
+
+/* ================================================================
+   STATION 1 — PHOTOSYNTHESIS
+   rate = 40 * min(lightFactor, co2Factor, tempFactor)
+   tempFactor peaks at 30C and falls either side.
+================================================================ */
+var FACTOR_META = {
+  light: { label:"Light", phrase:"Light is limiting you", raise:"Raise the light intensity." },
+  co2:   { label:"CO\u2082 supply", phrase:"CO\u2082 supply is limiting you", raise:"Raise the CO\u2082 supply." },
+  temp:  { label:"Temperature", phrase:"Temperature is limiting you", raise:"Move the temperature toward 30\u00B0C." }
+};
+function photoFactors(){
+  var lightF = state.photo.light / 100;
+  var co2F = state.photo.co2 / 100;
+  var tempF = clamp(1 - Math.abs(state.photo.temp - 30) / 30, 0, 1);
+  return { light:lightF, co2:co2F, temp:tempF };
+}
+function limitingKey(factors){
+  var keys = ["light","co2","temp"];
+  keys.sort(function(a,b){ return factors[a] - factors[b]; });
+  return keys[0];
+}
+function tiedKeys(factors){
+  var min = Math.min(factors.light, factors.co2, factors.temp);
+  return ["light","co2","temp"].filter(function(k){ return Math.abs(factors[k]-min) < 0.001; });
+}
+function currentRate(){
+  var f = photoFactors();
+  return Math.round(40 * Math.min(f.light, f.co2, f.temp));
+}
+
+var sparkHistory = [];
+function pushSpark(v){
+  sparkHistory.push(v);
+  if (sparkHistory.length > 72) sparkHistory.shift();
+}
+function drawSparkline(){
+  var canvas = $("sparkCanvas"); if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  var W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  var padL = 44, padR = 16, padT = 18, padB = 34;
+  var plotW = W - padL - padR, plotH = H - padT - padB;
+  function yFor(v){ return padT + plotH - (clamp(v,0,40)/40) * plotH; }
+  ctx.strokeStyle = "rgba(18,59,42,.14)"; ctx.lineWidth = 1;
+  ctx.fillStyle = "#4C6555"; ctx.font = "600 19px Outfit, sans-serif"; ctx.textAlign = "right";
+  [0,10,20,30,40].forEach(function(v){
+    var y = yFor(v);
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.fillText(String(v), padL-8, y+6);
+  });
+  ctx.textAlign = "left";
+  ctx.fillText("bubbles/min", padL, H-10);
+  /* target line at 28 */
+  ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 3; ctx.setLineDash([10,7]);
+  ctx.beginPath(); ctx.moveTo(padL, yFor(28)); ctx.lineTo(W-padR, yFor(28)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#9A6200";
+  ctx.textAlign = "right";
+  ctx.fillText("target 28", W-padR-6, yFor(28)-10);
+  ctx.textAlign = "left";
+  if (sparkHistory.length < 2) return;
+  ctx.beginPath();
+  sparkHistory.forEach(function(v,i){
+    var x = padL + (i/(Math.max(sparkHistory.length-1,1))) * plotW;
+    var y = yFor(v);
+    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle = "#147A4A"; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.stroke();
+  var lastX = padL + plotW, lastY = yFor(sparkHistory[sparkHistory.length-1]);
+  ctx.beginPath(); ctx.arc(lastX, lastY, 8, 0, Math.PI*2);
+  ctx.fillStyle = "#F59E0B"; ctx.fill();
+  ctx.strokeStyle = "#123B2A"; ctx.lineWidth = 3; ctx.stroke();
+}
+
+var sessionBubbles = 0;
+var bubbleTimer = null;
+function scheduleBubble(){
+  if (bubbleTimer) window.clearTimeout(bubbleTimer);
+  var rate = currentRate();
+  var delay = rate <= 0 ? 3000 : clamp(6000 / rate, 160, 2600);
+  bubbleTimer = window.setTimeout(function(){
+    spawnBubble();
+    scheduleBubble();
+  }, delay);
+}
+function spawnBubble(){
+  if (reducedMotion() || document.hidden) return;
+  var layer = $("bubbleLayer"); if (!layer) return;
+  var rate = currentRate(); if (rate <= 0) return;
+  var b = document.createElement("span");
+  b.className = "bubble";
+  var size = 6 + Math.random()*9;
+  b.style.width = size + "px"; b.style.height = size + "px";
+  b.style.left = (44 + Math.random()*14) + "%";
+  b.style.bottom = (58 + Math.random()*30) + "px";
+  b.style.animationDuration = (1.3 + Math.random()*1.0) + "s";
+  layer.appendChild(b);
+  sessionBubbles++;
+  var sc = $("sessionBubbles"); if (sc) sc.textContent = sessionBubbles;
+  window.setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 2600);
+  while (layer.children.length > 26) { layer.removeChild(layer.firstChild); }
+}
+function renderStaticBubbles(rate){
+  var layer = $("bubbleLayer"); if (!layer) return;
+  if (!reducedMotion()) { return; }
+  layer.innerHTML = "";
+  var n = Math.round(rate / 4);
+  for (var i=0;i<n;i++){
+    var s = document.createElement("span");
+    s.className = "static-bubble";
+    var size = 6 + ((i*7) % 9);
+    s.style.width = size+"px"; s.style.height = size+"px";
+    s.style.left = (40 + ((i*13) % 22)) + "%";
+    s.style.bottom = (70 + ((i*29) % 150)) + "px";
+    layer.appendChild(s);
+  }
+}
+
+function renderPhoto(fromInput){
+  var f = photoFactors();
+  var rate = Math.round(40 * Math.min(f.light, f.co2, f.temp));
+  var limKey = limitingKey(f);
+  var tied = tiedKeys(f);
+
+  if (!state.photo.initialLimit) state.photo.initialLimit = limKey;
+  if (rate > state.photo.bestRate) state.photo.bestRate = rate;
+
+  $("lightRange").value = state.photo.light;
+  $("co2Range").value = state.photo.co2;
+  $("tempRange").value = state.photo.temp;
+  $("lightOut").textContent = state.photo.light + "%";
+  $("co2Out").textContent = state.photo.co2 + "%";
+  $("tempOut").textContent = state.photo.temp + "\u00B0C";
+
+  ["light","co2","temp"].forEach(function(k){
+    $("fbFill-"+k).style.width = Math.round(f[k]*100) + "%";
+    $("fbVal-"+k).textContent = Math.round(f[k]*100) + "%";
+    $("fb-"+k).classList.toggle("limiting", tied.indexOf(k) !== -1 && tied.length > 0);
+  });
+
+  if (tied.length > 1) {
+    $("limitingText").textContent = tied.map(function(k){ return FACTOR_META[k].label; }).join(" and ") + " are tied as limiting";
+  } else {
+    $("limitingText").textContent = FACTOR_META[limKey].phrase;
+  }
+  $("limitingSub").textContent = FACTOR_META[limKey].raise + (tied.length>1 ? " Both are equally short." : " That is the smallest factor right now.");
+
+  $("rateValue").textContent = rate;
+  $("rateSub").innerHTML = "Best so far: <strong>" + state.photo.bestRate + "</strong> \u00B7 target <strong>28+</strong>";
+
+  /* quests */
+  syncQuestCard("quest-photo-fast", state.quests.photoFast);
+  var pctFast = clamp(state.photo.bestRate/28*100, 0, 100);
+  $("progFastFill").style.width = pctFast + "%";
+  $("prog-fast").setAttribute("aria-valuenow", Math.min(state.photo.bestRate, 28));
+  $("progFastText").textContent = state.quests.photoFast
+    ? "Done \u2014 best rate " + state.photo.bestRate + " bubbles per minute (28+ reached)."
+    : "Best: " + state.photo.bestRate + " / 28 bubbles per minute";
+  if (state.photo.bestRate >= 28 && !state.quests.photoFast) {
+    if (completeQuest("photoFast", "quest-photo-fast", "Find the fastest bubble rate", 40)) {
+      setFeedback("photoFeedback","photoFeedbackText","Fastest rate found \u2014 " + rate + " bubbles per minute! Every factor was at 70% or better, so nothing held the plant back.","good");
+    }
+  }
+
+  syncQuestCard("quest-photo-switch", state.quests.photoSwitch);
+  var initName = FACTOR_META[state.photo.initialLimit] ? FACTOR_META[state.photo.initialLimit].label : state.photo.initialLimit;
+  $("progSwitchText").textContent = state.quests.photoSwitch
+    ? "Done \u2014 you switched the limiting factor away from " + initName + "."
+    : "Limiting factor right now: " + FACTOR_META[limKey].label + " (started on " + initName + ")";
+  $("switchDesc").innerHTML = state.quests.photoSwitch
+    ? "You moved the bottleneck. Liebig\u2019s law in action: fix the scarcest factor and the next-scarcest takes over."
+    : "Move the sliders so a <strong>different</strong> factor becomes the limiting one. You started with " + initName + " limiting you.";
+  if (!state.quests.photoSwitch && state.photo.initialLimit && limKey !== state.photo.initialLimit) {
+    if (completeQuest("photoSwitch", "quest-photo-switch", "Spot the limiting factor", 30)) {
+      setFeedback("photoFeedback","photoFeedbackText","You switched the bottleneck! " + FACTOR_META[limKey].label + " is limiting you now. Fix the scarcest factor, and the next-scarcest takes its place \u2014 that is Liebig\u2019s law.","good");
+    }
+  }
+
+  renderStaticBubbles(rate);
+  drawSparkline();
+  if (fromInput) { pushSpark(rate); drawSparkline(); }
+  save();
+}
+
+function onSlider(){
+  state.photo.light = +$("lightRange").value;
+  state.photo.co2 = +$("co2Range").value;
+  state.photo.temp = +$("tempRange").value;
+  renderPhoto(true);
+  /* gentle live feedback, only on change of limiting factor feel */
+  var f = photoFactors(); var limKey = limitingKey(f); var rate = currentRate();
+  if (!state.quests.photoFast && rate >= 24 && rate < 28) {
+    setFeedback("photoFeedback","photoFeedbackText","Close \u2014 " + rate + " bubbles/min. Nudge " + FACTOR_META[limKey].label.toLowerCase() + " higher (toward 30\u00B0C for temperature) to clear 28.", null);
+  } else if (rate === 0) {
+    setFeedback("photoFeedback","photoFeedbackText","No bubbles! One factor is at zero, so photosynthesis has stopped completely. Raise every factor above zero.", "warn");
+  }
+}
+["lightRange","co2Range","tempRange"].forEach(function(id){
+  $(id).addEventListener("input", onSlider);
+});
+
+/* ================================================================
+   STATION 2 — ECOSYSTEM TANK
+   One day, deterministically:
+   1. Grass regrows logistically toward a capacity of 90 (if any left).
+   2. Hoppers eat up to 0.7 grass units each; fed hoppers breed,
+      hungry hoppers die back.
+   3. Frogs catch a share of hoppers (attack grows with frog numbers);
+      well-fed frogs breed, hungry frogs decline.
+================================================================ */
+var ECO_MAX = { producers:90, herbivores:60, predators:30 };
+var ECO_CAP = { producers:120, herbivores:80, predators:40 };
+var ECO_STEP = { producers:5, herbivores:2, predators:1 };
+var ECO_NAME = { producers:"grass", herbivores:"grasshoppers", predators:"frogs" };
+
+function ecoStepDay(){
+  var p = state.eco.producers, h = state.eco.herbivores, f = state.eco.predators;
+  var pBefore = p;
+  if (p > 0.01) { p = p + p * 0.55 * (1 - p/90); }
+  var regrown = Math.max(0, p - pBefore);
+
+  var needH = h * 0.7;
+  var ateGrass = Math.min(p, needH);
+  var foodRatio = needH > 0 ? ateGrass/needH : 0;
+  p -= ateGrass;
+
+  var hMid = Math.max(0, h + ateGrass*0.45 - h*(0.08 + 0.25*(1-foodRatio)));
+  var predFrac = f > 0 ? 1 - Math.exp(-0.055 * f) : 0;
+  var eatenH = hMid * predFrac;
+  var h2 = hMid - eatenH;
+
+  var intake = f > 0 ? eatenH/f : 0;
+  var intakeRatio = Math.min(1, intake/0.6);
+  var f2 = f + f*0.20*intakeRatio - f*(0.08 + 0.25*(1-intakeRatio));
+
+  if (p < 0.5) p = 0;
+  if (h2 < 0.5) h2 = 0;
+  if (f2 < 0.5) f2 = 0;
+  return {
+    producers: clamp(p,0,ECO_CAP.producers),
+    herbivores: clamp(h2,0,ECO_CAP.herbivores),
+    predators: clamp(f2,0,ECO_CAP.predators),
+    regrown: regrown, ateGrass: ateGrass, eatenH: eatenH
+  };
+}
+
+var ICONS = {
+  producers: '<svg viewBox="0 0 24 30" aria-hidden="true"><path d="M5 29 C4 18 6 9 3 3 C8 7 9 16 8 29 Z" fill="#2E9E5B"/><path d="M12 29 C11 16 13 7 12 1 C16 6 16 17 15 29 Z" fill="#147A4A"/><path d="M19 29 C18 19 21 11 20 5 C24 10 23 20 22 29 Z" fill="#57B47E"/></svg>',
+  herbivores: '<svg viewBox="0 0 30 24" aria-hidden="true"><ellipse cx="14" cy="13" rx="9" ry="5" fill="#7BAF2E" transform="rotate(-18 14 13)"/><circle cx="22" cy="9" r="3.4" fill="#5E8A1F"/><path d="M24 7 C27 4 28 3 29 1 M21 6 C24 3 26 2 28 1" stroke="#5E8A1F" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M9 16 C6 19 4 20 2 21 M14 17 C12 20 10 22 8 23 M19 16 C18 19 17 21 16 23" stroke="#5E8A1F" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M8 10 C11 8 17 8 20 10" stroke="#DCE9B8" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+  predators: '<svg viewBox="0 0 30 24" aria-hidden="true"><ellipse cx="15" cy="15" rx="10" ry="7" fill="#0E7C6B"/><circle cx="9" cy="9" r="3.6" fill="#0E7C6B"/><circle cx="21" cy="9" r="3.6" fill="#0E7C6B"/><circle cx="9" cy="9" r="2" fill="#fff"/><circle cx="21" cy="9" r="2" fill="#fff"/><circle cx="9" cy="9" r="1" fill="#123B2A"/><circle cx="21" cy="9" r="1" fill="#123B2A"/><path d="M9 17 C12 19 18 19 21 17" stroke="#BFE8DC" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M5 20 C3 22 2 23 1 24 M25 20 C27 22 28 23 29 24" stroke="#0E7C6B" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>'
+};
+
+function renderEco(){
+  ["producers","herbivores","predators"].forEach(function(sp){
+    var v = state.eco[sp];
+    var disp = round1(v);
+    $("count-"+sp).textContent = disp;
+    $("ctl-"+sp).textContent = disp;
+    $("bar-"+sp).style.width = clamp(v/ECO_MAX[sp]*100, 0, 100) + "%";
+    var extinct = v <= 0;
+    $("row-"+sp).classList.toggle("extinct", extinct);
+    $("extinct-"+sp).hidden = !extinct;
+    var cluster = $("icons-"+sp);
+    var n = sp === "producers" ? clamp(Math.round(v/8),0,12)
+          : sp === "herbivores" ? clamp(Math.round(v/3),0,10)
+          : clamp(disp,0,12);
+    if (extinct || n === 0) {
+      cluster.innerHTML = '<span class="icon-none">none left</span>';
+    } else {
+      var html = "";
+      for (var i=0;i<n;i++) html += '<span class="mini-icon ' + sp + '">' + ICONS[sp] + '</span>';
+      cluster.innerHTML = html;
+    }
+  });
+  $("dayValue").textContent = state.eco.day;
+
+  syncQuestCard("quest-eco-survive", state.quests.ecoSurvive);
+  var survPct = clamp(state.eco.bestSurvive/7*100,0,100);
+  $("progSurviveFill").style.width = survPct + "%";
+  $("prog-survive").setAttribute("aria-valuenow", Math.min(state.eco.bestSurvive,7));
+  $("progSurviveText").textContent = state.quests.ecoSurvive
+    ? "Done \u2014 your tank kept all three species alive for 7+ days (best run " + state.eco.bestSurvive + ")."
+    : "Longest all-alive run: " + state.eco.bestSurvive + " / 7 days (current run: " + state.eco.runAlive + ")";
+
+  syncQuestCard("quest-eco-frogs", state.quests.ecoFrogs);
+  var frogPct = clamp(state.eco.bestFrogs/10*100,0,100);
+  $("progFrogsFill").style.width = frogPct + "%";
+  $("prog-frogs").setAttribute("aria-valuenow", Math.min(state.eco.bestFrogs,10));
+  $("progFrogsText").textContent = state.quests.ecoFrogs
+    ? "Done \u2014 best frog count with healthy grass: " + round1(state.eco.bestFrogs) + "."
+    : "Best frog count (grass \u2265 15): " + round1(state.eco.bestFrogs) + " / 10 frogs";
+  save();
+}
+
+document.querySelectorAll("[data-eco]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var sp = btn.getAttribute("data-eco");
+    var dir = +btn.getAttribute("data-dir");
+    var wasExtinct = state.eco[sp] <= 0;
+    state.eco[sp] = clamp(state.eco[sp] + dir * ECO_STEP[sp], 0, ECO_CAP[sp]);
+    renderEco();
+    var disp = round1(state.eco[sp]);
+    if (wasExtinct && dir > 0) {
+      setFeedback("ecoFeedback","ecoFeedbackText","You reintroduced the " + ECO_NAME[sp] + " \u2014 now at " + disp + " units. They still have to survive the next day.","good");
+      announce(ECO_NAME[sp] + " reintroduced at " + disp + " units.");
+    } else if (state.eco[sp] <= 0) {
+      setFeedback("ecoFeedback","ecoFeedbackText","You removed the last " + ECO_NAME[sp] + ". The tank is unbalanced \u2014 press + to bring them back before ending the day.","warn");
+    } else {
+      setFeedback("ecoFeedback","ecoFeedbackText",ECO_NAME[sp].charAt(0).toUpperCase()+ECO_NAME[sp].slice(1) + " now at " + disp + " units. Press End day when you are ready.", null);
+    }
+  });
+});
+
+$("endDayBtn").addEventListener("click", function(){
+  var before = { producers: state.eco.producers, herbivores: state.eco.herbivores, predators: state.eco.predators };
+  var r = ecoStepDay();
+  state.eco.producers = r.producers;
+  state.eco.herbivores = r.herbivores;
+  state.eco.predators = r.predators;
+  state.eco.day += 1;
+
+  var allAlive = state.eco.producers > 0 && state.eco.herbivores > 0 && state.eco.predators > 0;
+  if (allAlive) {
+    state.eco.runAlive += 1;
+    if (state.eco.runAlive > state.eco.bestSurvive) state.eco.bestSurvive = state.eco.runAlive;
+  } else {
+    state.eco.runAlive = 0;
+  }
+  if (round1(state.eco.producers) >= 15) {
+    if (state.eco.predators > state.eco.bestFrogs) state.eco.bestFrogs = state.eco.predators;
+  }
+
+  var newlyExtinct = [];
+  ["producers","herbivores","predators"].forEach(function(sp){
+    if (before[sp] > 0 && state.eco[sp] <= 0) newlyExtinct.push(ECO_NAME[sp]);
+  });
+
+  var summary = "Day " + state.eco.day + ": grass regrew by about " + round1(r.regrown) + " to " + round1(state.eco.producers)
+    + ", hoppers ate about " + round1(r.ateGrass) + " grass and now number " + round1(state.eco.herbivores)
+    + ", frogs caught about " + round1(r.eatenH) + " hoppers and now number " + round1(state.eco.predators) + ".";
+
+  var questMsg = "";
+  if (allAlive && state.eco.runAlive >= 7 && !state.quests.ecoSurvive) {
+    completeQuest("ecoSurvive", "quest-eco-survive", "Survive 7 days with all three species alive", 40);
+    questMsg = " Seven-day survival streak \u2014 quest complete!";
+  }
+  if (round1(state.eco.predators) >= 10 && round1(state.eco.producers) >= 15 && !state.quests.ecoFrogs) {
+    completeQuest("ecoFrogs", "quest-eco-frogs", "Grow the biggest frog population without wiping out the grass", 40);
+    questMsg += " Big frog population with healthy grass \u2014 quest complete!";
+  }
+
+  renderEco();
+
+  if (newlyExtinct.length) {
+    setFeedback("ecoFeedback","ecoFeedbackText", summary + " WARNING: " + newlyExtinct.join(" and ") + " went EXTINCT today (red flags in the tank). Reintroduce " + (newlyExtinct.length>1 ? "them" : "it") + " with the + buttons, then balance the next day better." + questMsg, "warn");
+    announce("Day " + state.eco.day + ". Warning: " + newlyExtinct.join(" and ") + " extinct.");
+  } else if (state.eco.producers <= 0) {
+    setFeedback("ecoFeedback","ecoFeedbackText", summary + " The grass is gone, so nothing can regrow. Replant grass (+5) before the hoppers starve." + questMsg, "warn");
+  } else if (state.eco.herbivores < 4 && state.eco.predators > 0) {
+    setFeedback("ecoFeedback","ecoFeedbackText", summary + " Hoppers are very low \u2014 the frogs will go hungry soon. Add a few hoppers (+2) today." + questMsg, null);
+  } else if (round1(state.eco.predators) >= 10 && round1(state.eco.producers) >= 15) {
+    setFeedback("ecoFeedback","ecoFeedbackText", summary + " Energy check: frogs sit at the top, but only ~10% of the grass energy reaches them \u2014 keeping hoppers fed is how frogs thrive." + questMsg, "good");
+  } else {
+    setFeedback("ecoFeedback","ecoFeedbackText", summary + " Remember the 10% rule: each step up the food chain keeps only about a tenth of the energy, so prey must always outnumber predators." + questMsg, null);
+  }
+});
+
+$("restartTankBtn").addEventListener("click", function(){
+  state.eco.producers = 40; state.eco.herbivores = 12; state.eco.predators = 4;
+  state.eco.day = 0; state.eco.runAlive = 0;
+  renderEco();
+  setFeedback("ecoFeedback","ecoFeedbackText","Tank restarted at 40 grass / 12 hoppers / 4 frogs on day 0. Your quest progress and score are kept.", null);
+  announce("Tank restarted.");
+});
+
+/* ================================================================
+   STATION 3 — DNA EXTRACTION
+================================================================ */
+var DNA_STEPS = [
+  { id:"mash", title:"Mash the banana", text:"Mash banana pieces in a bowl until soft and pulpy.",
+    why:"Mashing crushes and breaks open banana cells, starting to free the DNA inside.",
+    hint:"Start by breaking cells open \u2014 mash first.",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16c0 5-3.5 8-8 8s-8-3-8-8z"/><path d="M9 11V6M14 11V5M17 11L19 5"/><path d="M6 21h12"/></svg>' },
+  { id:"detergent", title:"Add detergent & stir gently", text:"Add a squirt of washing-up liquid. Swirl gently \u2014 do not beat it.",
+    why:"Detergent breaks membranes: it dissolves the fatty cell membrane and the nuclear membrane, releasing the DNA.",
+    hint:"Next, membranes need breaking down \u2014 think soap and fats.",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4M11 3v4l-3 3v8a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-8l-3-3V3"/><path d="M8 14h8"/><circle cx="6" cy="7" r="1.3"/><circle cx="18" cy="9" r="1.6"/></svg>' },
+  { id:"salt", title:"Add salt", text:"Stir in a pinch of table salt and let it dissolve.",
+    why:"Salt clumps DNA: it neutralises DNA\u2019s negative charges so the strands stick together instead of repelling each other.",
+    hint:"Membranes are down. Now salt helps the DNA clump together.",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 6H9z"/><path d="M9.5 9v2M14.5 9v2M12 11v3"/><path d="M6 21l1.5-6h9L18 21z"/><path d="M5 8l.01 0M19 7l.01 0M12 5l.01 0"/></svg>' },
+  { id:"filter", title:"Filter the mixture", text:"Pour it through a coffee filter or muslin into a clean beaker.",
+    why:"Filtering removes big debris \u2014 cell walls and fruit lumps \u2014 leaving the DNA dissolved in the liquid.",
+    hint:"Now sieve out the big bits before the liquid stage.",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v5l-4 2v-7z"/><path d="M8 8.5h.01M12 9.5h.01M16 8.5h.01"/></svg>' },
+  { id:"ethanol", title:"Add ice-cold ethanol", text:"Tilt an ice-cold ethanol bottle and pour it slowly down the beaker\u2019s side.",
+    why:"Alcohol precipitates DNA: DNA does not dissolve in ice-cold ethanol, so it floats up as white, stringy threads.",
+    hint:"Cold alcohol is added to the filtered liquid so DNA appears.",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4M11 3v5l-4 6v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-5l-4-6V3"/><path d="M8 15h8"/><path d="M12 17v.01M10.5 18.5v.01M13.5 18.5v.01"/></svg>' },
+  { id:"spool", title:"Spool the white threads", text:"Dip a stick into the white layer and wind the threads around it.",
+    why:"That white, stringy material is DNA \u2014 long molecules from millions of cells, clumped together and wound onto your stick.",
+    hint:"Finish by collecting the white threads onto a stick.",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18" stroke="#9A6200"/><path d="M7 7c4-2 8 1 10 0M7 11c4-2 8 1 10 0M7 15c4-2 8 1 10 0M7 19c4-2 8 1 10 0"/></svg>' }
+];
+var DNA_BY_ID = {};
+DNA_STEPS.forEach(function(s,i){ s.orderIndex = i; DNA_BY_ID[s.id] = s; });
+var DNA_CORRECT_ORDER = DNA_STEPS.map(function(s){ return s.id; });
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(ids, seed){
+  var rand = mulberry32(seed >>> 0);
+  var arr = ids.slice();
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(rand() * (i + 1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  /* never deal an already-solved or fully reversed hand */
+  var same = arr.every(function(v,i){ return v === ids[i]; });
+  var reversed = arr.every(function(v,i){ return v === ids[ids.length-1-i]; });
+  if (same || reversed) { arr.push(arr.shift()); }
+  return arr;
+}
+function validOrder(order){
+  if (!Array.isArray(order) || order.length !== 6) return false;
+  var seen = {};
+  for (var i=0;i<order.length;i++){ if (!DNA_BY_ID[order[i]] || seen[order[i]]) return false; seen[order[i]] = true; }
+  return true;
+}
+function buildDNACards(){
+  var grid = $("stepsGrid");
+  grid.innerHTML = "";
+  state.dna.order.forEach(function(id){
+    var s = DNA_BY_ID[id];
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "step-card";
+    btn.setAttribute("data-step-id", id);
+    btn.setAttribute("aria-label", s.title + ". " + s.text);
+    btn.innerHTML =
+      '<span class="step-badge" data-badge>Step ?</span>' +
+      '<span class="step-icon" aria-hidden="true">' + s.icon + '</span>' +
+      '<h3>' + s.title + '</h3>' +
+      '<p>' + s.text + '</p>';
+    btn.addEventListener("click", function(){ clickDNAStep(id, btn); });
+    grid.appendChild(btn);
+  });
+  updateDNACards();
+}
+function updateDNACards(){
+  var lockedCount = state.dna.next;
+  document.querySelectorAll(".step-card").forEach(function(btn){
+    var s = DNA_BY_ID[btn.getAttribute("data-step-id")];
+    var locked = s.orderIndex < lockedCount;
+    btn.classList.toggle("locked", locked);
+    btn.disabled = locked;
+    var badge = btn.querySelector("[data-badge]");
+    if (locked) {
+      badge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg> Step ' + (s.orderIndex+1);
+      btn.setAttribute("aria-label", "Step " + (s.orderIndex+1) + ", done: " + s.title);
+    } else {
+      badge.textContent = "Step ?";
+      btn.setAttribute("aria-label", s.title + ". " + s.text);
+    }
+  });
+  $("dnaStepNum").textContent = Math.min(state.dna.next + 1, 6);
+  $("dnaMistakes").textContent = state.dna.mistakes;
+  $("dnaStreak").textContent = state.dna.streak;
+  var pct = clamp(lockedCount/6*100,0,100);
+  $("progDnaFill").style.width = pct + "%";
+  $("prog-dna").setAttribute("aria-valuenow", lockedCount);
+  $("progDnaText").textContent = "Recipe progress: " + lockedCount + " / 6 steps";
+  syncQuestCard("quest-dna-done", state.quests.dnaDone);
+  syncQuestCard("quest-dna-bonus", state.quests.dnaBonus);
+  $("progDnaBonusText").textContent = state.quests.dnaBonus
+    ? "Bonus earned \u2014 a clean run with 2 or fewer mistakes."
+    : "Mistakes this run: " + state.dna.mistakes + " \u2014 budget: 2";
+  var finalEl = $("dnaFinal");
+  if (state.dna.done) {
+    finalEl.removeAttribute("hidden");
+    $("dnaBonusLine").textContent = state.quests.dnaBonus
+      ? "Clean-recipe bonus earned: +20 points (finished with " + state.dna.mistakes + (state.dna.mistakes===1 ? " mistake" : " mistakes") + ")."
+      : "Finished with " + state.dna.mistakes + (state.dna.mistakes===1 ? " mistake" : " mistakes") + " \u2014 over the 2-mistake budget, so no bonus this run. Play again for a cleaner run.";
+  } else {
+    finalEl.setAttribute("hidden","");
+  }
+  save();
+}
+function clickDNAStep(id, btn){
+  if (state.dna.done) return;
+  var step = DNA_BY_ID[id];
+  var expected = DNA_STEPS[state.dna.next];
+  if (!expected) return;
+  if (step.orderIndex === state.dna.next) {
+    /* correct */
+    state.dna.streak += 1;
+    if (state.dna.streak > state.dna.bestStreak) state.dna.bestStreak = state.dna.streak;
+    var gained = 0;
+    if (!state.dna.stepScored[step.orderIndex]) {
+      state.dna.stepScored[step.orderIndex] = true;
+      gained = addScore(5);
+    }
+    state.dna.next += 1;
+    var isLast = state.dna.next >= 6;
+    if (isLast) {
+      state.dna.done = true;
+      if (!state.quests.dnaDone) {
+        state.quests.dnaDone = true;
+        syncQuestCard("quest-dna-done", true);
+      }
+      renderScore();
+      if (state.dna.mistakes <= 2 && !state.quests.dnaBonus) {
+        state.quests.dnaBonus = true;
+        addScore(20);
+        syncQuestCard("quest-dna-bonus", true);
+        setFeedback("dnaFeedback","dnaFeedbackText","Perfect \u2014 DNA extracted with " + state.dna.mistakes + (state.dna.mistakes===1 ? " mistake" : " mistakes") + ". Clean-recipe bonus: +20 points! " + step.why, "good");
+        announce("DNA extracted. Clean recipe bonus plus 20 points. Score is now " + state.score + ".");
+      } else {
+        setFeedback("dnaFeedback","dnaFeedbackText","DNA extracted! " + step.why, "good");
+        announce("DNA extracted. Recipe complete.");
+      }
+      updateDNACards();
+      window.setTimeout(function(){ var h = $("dnaFinalHeading"); if (h) h.focus(); }, 60);
+    } else {
+      setFeedback("dnaFeedback","dnaFeedbackText", (gained > 0 ? "Correct (+5 pts). " : "Correct. ") + step.why, "good");
+      updateDNACards();
+      var nextStep = DNA_STEPS[state.dna.next];
+      if (nextStep) {
+        var nextBtn = document.querySelector('.step-card[data-step-id="' + nextStep.id + '"]');
+        if (nextBtn) nextBtn.focus();
+      }
+    }
+  } else {
+    /* wrong */
+    state.dna.mistakes += 1;
+    state.dna.streak = 0;
+    addScore(-2);
+    if (!reducedMotion()) {
+      btn.classList.add("shake");
+      window.setTimeout(function(){ btn.classList.remove("shake"); }, 450);
+    }
+    setFeedback("dnaFeedback","dnaFeedbackText","Not yet \u2014 \u2018" + step.title + "\u2019 does not come next. Streak lost, \u22122 points. Hint: " + expected.hint, "warn");
+    announce("Wrong step. Hint: " + expected.hint);
+    updateDNACards();
+  }
+  save();
+}
+function replayDNA(){
+  state.dna.seed = (state.dna.seed + 7919) % 2147483647;
+  if (state.dna.seed <= 0) state.dna.seed += 104729;
+  state.dna.order = seededShuffle(DNA_CORRECT_ORDER, state.dna.seed);
+  state.dna.next = 0; state.dna.mistakes = 0; state.dna.streak = 0; state.dna.done = false;
+  buildDNACards();
+  setFeedback("dnaFeedback","dnaFeedbackText","Fresh shuffle. Which step comes first? Break the banana cells open somehow\u2026", null);
+  var first = document.querySelector(".step-card:not(:disabled)");
+  if (first) first.focus();
+  announce("DNA cards reshuffled. Six steps to order.");
+  save();
+}
+$("dnaReplayBtn").addEventListener("click", replayDNA);
+
+
+/* ================================================================
+   STATION 4 — GENETICS PUNNETT LAB (monohybrid, T tall / t short)
+   ================================================================ */
+function gcd2(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a || 1; }
+function normGenotype(a,b){
+  if (a === b) return a + a;
+  return (a === "T" || b === "T") ? "Tt" : "tt";
+}
+function gameteList(g){ return g.split(""); }
+function uniqueLetters(arr){ var seen=[], out=[]; arr.forEach(function(x){ if (seen.indexOf(x)===-1){seen.push(x); out.push(x);} }); return out; }
+function punnettCells(mother, father){
+  var m = gameteList(mother), f = gameteList(father), cells = [];
+  f.forEach(function(fa){ m.forEach(function(ma){ cells.push(normGenotype(ma, fa)); }); });
+  return cells;
+}
+var punnettTimers = [];
+function renderGenetics(animateCells){
+  var mother = state.genetics.mother, father = state.genetics.father;
+  var mGam = gameteList(mother), fGam = gameteList(father);
+  $("motherSel").value = mother; $("fatherSel").value = father;
+  $("motherGametes").textContent = "Gametes: " + uniqueLetters(mGam).join(", ") + (uniqueLetters(mGam).length===1 ? " (only one kind — parent is homozygous)" : "");
+  $("fatherGametes").textContent = "Gametes: " + uniqueLetters(fGam).join(", ") + (uniqueLetters(fGam).length===1 ? " (only one kind — parent is homozygous)" : "");
+  var cells = punnettCells(mother, father);
+  var counts = { TT:0, Tt:0, tt:0 };
+  cells.forEach(function(c){ counts[c]++; });
+  var tall = counts.TT + counts.Tt, short = counts.tt;
+  var tallPct = tall/4*100, shortPct = short/4*100;
+  state.genetics.expectedTallPct = tallPct;
+  var gPhen = gcd2(tall, short);
+  var phenRatio = (tall/gPhen) + " : " + (short/gPhen);
+  var present = ["TT","Tt","tt"].filter(function(k){ return counts[k] > 0; });
+  var gGen = present.reduce(function(acc,k){ return gcd2(acc, counts[k]); }, 0);
+  var genRatio = present.map(function(k){ return counts[k]/gGen; }).join(" : ");
+  var genRatioLabel = present.map(function(k){ return k; }).join(" : ") + "  =  " + genRatio;
+  $("genCountsText").textContent = "Genotype counts in the 4 cells: TT × " + counts.TT + " · Tt × " + counts.Tt + " · tt × " + counts.tt + ".";
+  $("genRatioText").textContent = "Genotype ratio " + genRatioLabel + " · Phenotype ratio " + phenRatio + (short===0 ? " (all tall)" : tall===0 ? " (all short)" : "") + ". Tall shows whenever at least one T is present.";
+  $("genTallFill").style.width = tallPct + "%"; $("genTallPct").textContent = Math.round(tallPct) + "%";
+  $("genShortFill").style.width = shortPct + "%"; $("genShortPct").textContent = Math.round(shortPct) + "%";
+  /* grid */
+  punnettTimers.forEach(function(t){ window.clearTimeout(t); }); punnettTimers = [];
+  var grid = $("punnettGrid"); grid.innerHTML = "";
+  var corner = document.createElement("div"); corner.className = "punnett-corner"; corner.textContent = mother + " × " + father; grid.appendChild(corner);
+  mGam.forEach(function(ma){ var h=document.createElement("div"); h.className="punnett-head"; h.textContent=ma; grid.appendChild(h); });
+  cells.forEach(function(cell, idx){
+    if (idx % mGam.length === 0) { var rh=document.createElement("div"); rh.className="punnett-head row"; rh.textContent=fGam[Math.floor(idx/mGam.length)]; grid.appendChild(rh); }
+    var d = document.createElement("div");
+    d.className = "punnett-cell " + (cell === "tt" ? "short" : "tall");
+    d.textContent = cell;
+    d.setAttribute("aria-label", "Offspring genotype " + cell + ", " + (cell==="tt" ? "short" : "tall"));
+    grid.appendChild(d);
+    if (animateCells && !reducedMotion()) {
+      d.classList.remove("revealed");
+      punnettTimers.push(window.setTimeout(function(){ d.classList.add("revealed"); announce("Cell filled: " + cell); }, 300 + idx*380));
+    } else { d.classList.add("revealed"); }
+  });
+  $("punnettCaption").textContent = mother + " (top gametes) × " + father + " (side gametes): tall " + tall + " of 4, short " + short + " of 4.";
+  /* trial text refresh against current expectation */
+  if (state.genetics.trialTall !== null && state.genetics.trialTall !== undefined) {
+    var actPct = state.genetics.trialTall; /* stored actual tall % */
+    var diffNow = Math.abs(actPct - tallPct);
+    $("genTrialText").textContent = "Last run: actual tall " + actPct + "% (" + Math.round(actPct) + " of 100) vs expected " + tallPct + "% — difference " + diffNow.toFixed(1) + " percentage points.";
+  } else {
+    $("genTrialText").textContent = "No trials yet. Expected tall: " + tallPct + "%.";
+  }
+  /* quests */
+  syncQuestCard("quest-gen-ratio", state.quests.genRatio);
+  $("progGenRatioText").textContent = state.quests.genRatio ? "Done — you produced a 3:1 phenotype ratio." : "Current phenotype ratio: " + phenRatio + " (tall : short).";
+  if (!state.quests.genRatio && tall/gPhen === 3 && short/gPhen === 1) {
+    completeQuest("genRatio", "quest-gen-ratio", "Get a 3:1 ratio", 30);
+    setFeedback("genFeedback","genFeedbackText","3:1 ratio! Tt × Tt hides one short (tt) in four cells — Mendel saw exactly this in his pea plants.","good");
+  }
+  syncQuestCard("quest-gen-alltall", state.quests.genAllTall);
+  $("progGenAllText").textContent = state.quests.genAllTall ? "Done — a cross with no short offspring." : "Tall % right now: " + tallPct + "% (" + tall + " of 4 cells tall).";
+  if (!state.quests.genAllTall && short === 0) {
+    completeQuest("genAllTall", "quest-gen-alltall", "Get all tall", 30);
+    setFeedback("genFeedback","genFeedbackText","All tall! With no tt offspring possible, every seedling shows the dominant tall phenotype.","good");
+  }
+  syncQuestCard("quest-gen-trial", state.quests.genTrial);
+  $("progGenTrialText").textContent = state.quests.genTrial ? "Done — a 100-trial run landed within 5 points of expected." :
+    (state.genetics.trialTall === null ? "No trial run yet." : "Last difference: " + Math.abs(state.genetics.trialTall - tallPct).toFixed(1) + " points (need ≤ 5).");
+  save();
+}
+$("motherSel").addEventListener("change", function(){ state.genetics.mother = this.value; state.genetics.trialTall = null; state.genetics.trialShort = null; renderGenetics(true); setFeedback("genFeedback","genFeedbackText","Parent 1 is now " + state.genetics.mother + ". Watch the phenotype ratio change.","good"); });
+$("fatherSel").addEventListener("change", function(){ state.genetics.father = this.value; state.genetics.trialTall = null; state.genetics.trialShort = null; renderGenetics(true); setFeedback("genFeedback","genFeedbackText","Parent 2 is now " + state.genetics.father + ". Count the tall and short cells.","good"); });
+$("genTrialBtn").addEventListener("click", function(){
+  var m = gameteList(state.genetics.mother), f = gameteList(state.genetics.father);
+  var tall = 0;
+  for (var i=0;i<100;i++){
+    var g1 = m[Math.floor(Math.random()*m.length)];
+    var g2 = f[Math.floor(Math.random()*f.length)];
+    if (g1 === "T" || g2 === "T") tall++;
+  }
+  var cells = punnettCells(state.genetics.mother, state.genetics.father);
+  var expTall = cells.filter(function(c){ return c !== "tt"; }).length / 4 * 100;
+  var diff = Math.abs(tall - expTall);
+  state.genetics.trialTall = tall; state.genetics.trialShort = 100 - tall; state.genetics.trialDiff = diff; state.genetics.expectedTallPct = expTall;
+  renderGenetics(false);
+  if (diff <= 5 && !state.quests.genTrial) {
+    completeQuest("genTrial", "quest-gen-trial", "Actual trial within 5% of expected", 30);
+    setFeedback("genFeedback","genFeedbackText","Trial landed: " + tall + "% tall vs " + expTall + "% expected (difference " + diff.toFixed(1) + " points). With 100 offspring, chance wobble shrinks — that is why Mendel grew thousands of peas.","good");
+    announce("Trial within 5 percent of expected. Quest complete.");
+  } else {
+    setFeedback("genFeedback","genFeedbackText","100 trials: " + tall + " tall, " + (100-tall) + " short. Expected " + expTall + "% tall; actual " + tall + "% (difference " + diff.toFixed(1) + " points). " + (diff <= 5 ? "Within 5!" : "Run again — random gametes wobble around the expectation."), diff <= 5 ? "good" : null);
+  }
+  save();
+});
+
+/* ================================================================
+   STATION 5 — BREATHING & CIRCULATION
+   Minute ventilation = RR x VT (mL/min). Rest 12x500=6000.
+   ================================================================ */
+function fmtInt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function currentVent(){ return state.breath.rr * state.breath.vt; }
+var PRESETS = {
+  rest: { rr:12, vt:500, label:"Rest" },
+  walk: { rr:20, vt:1000, label:"Walking" },
+  run: { rr:30, vt:2000, label:"Running" }
+};
+function setPreset(key, btn){
+  var pr = PRESETS[key]; if (!pr) return;
+  state.breath.rr = pr.rr; state.breath.vt = pr.vt;
+  [["presetRest", key==="rest"],["presetWalk", key==="walk"],["presetRun", key==="run"]].forEach(function(pair){
+    var b = $(pair[0]); if (b) b.setAttribute("aria-pressed", pair[1] ? "true" : "false");
+  });
+  renderBreath();
+  setFeedback("breathFeedback","breathFeedbackText", pr.label + " preset: " + pr.rr + " breaths/min × " + fmtInt(pr.vt) + " mL = " + fmtInt(currentVent()) + " mL/min (" + (currentVent()/1000).toFixed(1) + " L/min).", currentVent() >= 55000 ? "good" : null);
+}
+$("presetRest").addEventListener("click", function(){ setPreset("rest"); });
+$("presetWalk").addEventListener("click", function(){ setPreset("walk"); });
+$("presetRun").addEventListener("click", function(){ setPreset("run"); });
+function renderBreath(){
+  $("rrRange").value = state.breath.rr; $("vtRange").value = state.breath.vt;
+  $("rrOut").textContent = state.breath.rr + " /min";
+  $("vtOut").textContent = fmtInt(state.breath.vt) + " mL";
+  var vent = currentVent();
+  if (vent > state.breath.bestVent) state.breath.bestVent = vent;
+  $("ventValue").textContent = fmtInt(vent);
+  $("ventSub").innerHTML = state.breath.rr + " breaths/min × " + fmtInt(state.breath.vt) + " mL = <strong>" + fmtInt(vent) + " mL/min</strong> (" + (vent/1000).toFixed(1) + " L/min). Running needs roughly <strong>55,000+</strong>.";
+  /* lung scale: vt 200..3000 -> scale 0.72..1.28 about centre (120,98) */
+  var sc = 0.72 + (state.breath.vt/3000) * 0.56;
+  var lg = $("lungGroup");
+  if (lg) lg.setAttribute("transform", "translate(120 98) scale(" + sc.toFixed(3) + ") translate(-120 -98)");
+  var ll = $("lungLabel"); if (ll) ll.textContent = "Tidal volume " + fmtInt(state.breath.vt) + " mL";
+  /* preset pressed state follows sliders */
+  var isPreset = null;
+  if (state.breath.rr === 12 && state.breath.vt === 500) isPreset = "presetRest";
+  else if (state.breath.rr === 20 && state.breath.vt === 1000) isPreset = "presetWalk";
+  else if (state.breath.rr === 30 && state.breath.vt === 2000) isPreset = "presetRun";
+  ["presetRest","presetWalk","presetRun"].forEach(function(id){ var b=$(id); if (b) b.setAttribute("aria-pressed", id===isPreset ? "true" : "false"); });
+  syncQuestCard("quest-breath-vent", state.quests.breathVent);
+  var pct = clamp(state.breath.bestVent/55000*100, 0, 100);
+  $("progVentText").textContent = state.quests.breathVent ? "Done — best ventilation " + fmtInt(state.breath.bestVent) + " mL/min." : "Best so far: " + fmtInt(state.breath.bestVent) + " / 55,000 mL/min";
+  $("traceMistakeText").textContent = "Mistakes this trace: " + state.breath.traceMistakes;
+  syncQuestCard("quest-breath-trace", state.quests.breathTrace);
+  $("progTraceText").textContent = state.quests.breathTrace ? "Done — a clean full trace with no mistakes." : "No clean trace yet (last trace mistakes: " + state.breath.traceMistakes + ").";
+  if (!state.quests.breathVent && state.breath.bestVent >= 55000) {
+    completeQuest("breathVent", "quest-breath-vent", "Match running ventilation", 30);
+    setFeedback("breathFeedback","breathFeedbackText","Running ventilation matched: " + fmtInt(vent) + " mL/min. Both rate and depth rose — that is how exercise ventilation jumps tenfold from rest.","good");
+  }
+  save();
+}
+$("rrRange").addEventListener("input", function(){ state.breath.rr = +this.value; renderBreath(); });
+$("vtRange").addEventListener("input", function(){ state.breath.vt = +this.value; renderBreath(); });
+
+/* ----- circulation tracer ----- */
+var TRACE_STOPS = [
+  { name:"Right atrium", x:150, y:118, note:"Deoxygenated blood arrives via the vena cava." },
+  { name:"Right ventricle", x:150, y:178, note:"Right ventricle pumps it out." },
+  { name:"Pulmonary artery", x:282, y:140, note:"Pulmonary artery carries blood TO the lungs (the only artery with deoxygenated blood)." },
+  { name:"Lungs", x:356, y:84, note:"In the lungs CO2 leaves and O2 enters — gas exchange. Blood turns red (oxygenated)." },
+  { name:"Pulmonary vein", x:388, y:122, note:"Pulmonary vein returns oxygenated blood to the heart (the only vein with oxygenated blood)." },
+  { name:"Left atrium", x:305, y:118, note:"Left atrium receives it." },
+  { name:"Left ventricle", x:305, y:178, note:"Left ventricle — thickest wall, pumps hardest." },
+  { name:"Aorta", x:452, y:104, note:"Aorta launches oxygenated blood to the body." },
+  { name:"Body capillaries", x:492, y:140, note:"Body tissues take O2 and food, give CO2. Blood turns blue again." },
+  { name:"Vena cava", x:158, y:186, note:"Vena cava brings deoxygenated blood back to the right atrium — full loop!" }
+];
+var TRACE_CHECKPOINTS = { 1:true, 3:true, 6:true }; /* after arriving at index 1,3,6 ask where next */
+var traceIdx = 0, traceRunning = false, traceTimer = null, traceAwaiting = false;
+function traceBeadTo(stop){
+  var bead = $("traceBead"); if (!bead) return;
+  bead.setAttribute("cx", stop.x); bead.setAttribute("cy", stop.y);
+}
+function renderTraceChips(upto){
+  var wrap = $("traceStops"); if (!wrap) return;
+  wrap.innerHTML = "";
+  TRACE_STOPS.forEach(function(s,i){
+    var chip = document.createElement("span");
+    chip.className = "trace-chip" + (i <= upto ? " on" : "") + (TRACE_CHECKPOINTS[i] ? " checkpoint" : "");
+    chip.textContent = (i+1) + ". " + s.name;
+    wrap.appendChild(chip);
+  });
+}
+function traceChoicesHTML(correctIdx){
+  var distract = [];
+  for (var i=0;i<TRACE_STOPS.length && distract.length<2;i++){
+    if (i !== correctIdx && i !== traceIdx) distract.push(i);
+  }
+  var opts = [correctIdx, distract[0], distract[1]];
+  /* deterministic shuffle */
+  opts = [opts[1], opts[2], opts[0]];
+  return opts;
+}
+function askWhereNext(){
+  traceAwaiting = true;
+  var correctIdx = traceIdx + 1;
+  var correct = TRACE_STOPS[correctIdx];
+  $("traceStatus").textContent = "Checkpoint! You are at the " + TRACE_STOPS[traceIdx].name + ". Where next?";
+  announce("Where next? You are at " + TRACE_STOPS[traceIdx].name + ".");
+  var box = $("traceChoices"); box.innerHTML = ""; box.removeAttribute("hidden");
+  traceChoicesHTML(correctIdx).forEach(function(optIdx){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choice-btn";
+    b.textContent = TRACE_STOPS[optIdx].name;
+    b.addEventListener("click", function(){
+      if (optIdx === correctIdx) {
+        b.classList.add("right");
+        box.setAttribute("hidden","");
+        traceAwaiting = false;
+        setFeedback("breathFeedback","breathFeedbackText","Correct — next is the " + correct.name + ". " + correct.note, "good");
+        window.setTimeout(function(){ advanceTrace(); }, reducedMotion() ? 60 : 500);
+      } else {
+        state.breath.traceMistakes += 1;
+        b.classList.add("wrong"); b.disabled = true;
+        $("traceMistakeText").textContent = "Mistakes this trace: " + state.breath.traceMistakes;
+        setFeedback("breathFeedback","breathFeedbackText","Not there — from the " + TRACE_STOPS[traceIdx].name + " the blood goes to the " + correct.name + ". Try again (mistakes this trace: " + state.breath.traceMistakes + ").", "warn");
+        announce("Wrong. From " + TRACE_STOPS[traceIdx].name + ", next is " + correct.name + ".");
+        save();
+      }
+    });
+    box.appendChild(b);
+  });
+  var first = box.querySelector("button"); if (first) first.focus();
+}
+function advanceTrace(){
+  if (traceIdx >= TRACE_STOPS.length - 1) { finishTrace(); return; }
+  traceIdx += 1;
+  var stop = TRACE_STOPS[traceIdx];
+  traceBeadTo(stop);
+  renderTraceChips(traceIdx);
+  $("traceStatus").textContent = stop.name + " — " + stop.note;
+  announce(stop.name + ". " + stop.note);
+  if (TRACE_CHECKPOINTS[traceIdx] && traceIdx < TRACE_STOPS.length - 1) {
+    window.setTimeout(askWhereNext, reducedMotion() ? 60 : 750);
+    return;
+  }
+  if (traceIdx >= TRACE_STOPS.length - 1) { window.setTimeout(finishTrace, reducedMotion() ? 60 : 750); return; }
+  traceTimer = window.setTimeout(advanceTrace, reducedMotion() ? 60 : 900);
+}
+function finishTrace(){
+  traceRunning = false; traceAwaiting = false;
+  $("traceBtn").disabled = false;
+  var clean = state.breath.traceMistakes === 0;
+  if (clean) {
+    state.breath.traceBestClean = true;
+    $("traceStatus").textContent = "Loop complete — RIGHT ATRAIUM → lungs (pulmonary circulation) → LEFT heart → body (systemic circulation) → back. Double circulation traced cleanly!";
+    if (!state.quests.breathTrace) {
+      completeQuest("breathTrace", "quest-breath-trace", "Trace the double circulation without a mistake", 40);
+      setFeedback("breathFeedback","breathFeedbackText","Perfect trace — no mistakes! Pulmonary circuit oxygenates the blood; systemic circuit delivers it. Two loops, one heart.","good");
+    } else {
+      setFeedback("breathFeedback","breathFeedbackText","Another clean trace. Right side → lungs → left side → body → vena cava → right side again.","good");
+    }
+  } else {
+    $("traceStatus").textContent = "Loop complete with " + state.breath.traceMistakes + " mistake(s). Aim for a clean run — press Trace again.";
+    setFeedback("breathFeedback","breathFeedbackText","You finished the loop but made " + state.breath.traceMistakes + " checkpoint mistake(s), so the no-mistake quest is not awarded yet. Trace again for a clean run.","warn");
+  }
+  syncQuestCard("quest-breath-trace", state.quests.breathTrace);
+  $("progTraceText").textContent = state.quests.breathTrace ? "Done — a clean full trace with no mistakes." : "No clean trace yet (last trace mistakes: " + state.breath.traceMistakes + ").";
+  save();
+}
+function resetTrace(silent){
+  if (traceTimer) window.clearTimeout(traceTimer);
+  traceRunning = false; traceAwaiting = false; traceIdx = 0;
+  state.breath.traceMistakes = 0;
+  var bead = $("traceBead"); if (bead) { bead.setAttribute("cx", TRACE_STOPS[0].x); bead.setAttribute("cy", TRACE_STOPS[0].y); }
+  var box = $("traceChoices"); if (box) { box.innerHTML=""; box.setAttribute("hidden",""); }
+  var btn = $("traceBtn"); if (btn) btn.disabled = false;
+  renderTraceChips(-1);
+  var st = $("traceStatus"); if (st) st.textContent = silent ? "Ready. Press “Trace the blood” to start at the right atrium." : "Press “Trace the blood” to start the bead at the right atrium.";
+  var mt = $("traceMistakeText"); if (mt) mt.textContent = "Mistakes this trace: 0";
+  var pt = $("progTraceText"); if (pt) pt.textContent = state.quests.breathTrace ? "Done — a clean full trace with no mistakes." : "No clean trace yet.";
+}
+$("traceBtn").addEventListener("click", function(){
+  if (traceRunning) return;
+  resetTrace(false);
+  traceRunning = true;
+  this.disabled = true;
+  traceBeadTo(TRACE_STOPS[0]);
+  renderTraceChips(0);
+  $("traceStatus").textContent = "Right atrium — " + TRACE_STOPS[0].note;
+  announce("Trace started at the right atrium.");
+  traceTimer = window.setTimeout(advanceTrace, reducedMotion() ? 60 : 800);
+});
+
+/* ================================================================
+   STATION 6 — MICROBES GROWTH
+   N0=1000, doubling time at 37C = 20 min; optimum model below.
+   Log duration computed from lag end to stationary start.
+   ================================================================ */
+var MICRO_N0 = 1000, MICRO_KGEN = 18;
+function microDoublingMin(temp){
+  if (temp <= 37) return 20 * Math.pow(2, (37 - temp) / 10);
+  return 20 * Math.pow(2, (temp - 37) / 5);
+}
+function microParams(temp){
+  var dblMin = microDoublingMin(temp);
+  var genPerH = 60 / dblMin;
+  var lagH = Math.max(0.25, dblMin / 60 * 1.5);
+  var logEndH = lagH + MICRO_KGEN / genPerH;
+  var deathStartH = logEndH + 2;
+  /* hot cultures die much sooner */
+  if (temp > 42) deathStartH = Math.min(deathStartH, lagH + 2);
+  return { dblMin:dblMin, genPerH:genPerH, lagH:lagH, logEndH:logEndH, deathStartH:deathStartH };
+}
+function microCountAt(t, temp){
+  var pr = microParams(temp);
+  if (t <= pr.lagH) return MICRO_N0 * (1 + 0.02 * t);
+  var g = (t - pr.lagH) * pr.genPerH;
+  if (g <= MICRO_KGEN) return MICRO_N0 * Math.pow(2, g);
+  var nMax = MICRO_N0 * Math.pow(2, MICRO_KGEN);
+  if (t <= pr.deathStartH) return nMax;
+  return Math.max(10, nMax * Math.exp(-0.55 * (t - pr.deathStartH)));
+}
+function microPhaseAt(t, temp){
+  var pr = microParams(temp);
+  if (t < pr.lagH) return "Lag phase";
+  if (t < pr.logEndH) return "Log phase";
+  if (t < pr.deathStartH) return "Stationary phase";
+  return "Death phase";
+}
+function microLogDuration(temp){
+  var pr = microParams(temp);
+  var end = Math.min(pr.logEndH, 12);
+  var dur = Math.max(0, end - pr.lagH);
+  var reached = microCountAt(12, temp) >= 1000000 || microCountAt(Math.min(pr.logEndH,12), temp) >= 1000000;
+  /* count reaches 1e6 at generation 10 */
+  var t10 = pr.lagH + 10 / pr.genPerH;
+  var reached10 = t10 <= 12;
+  return { hours:dur, reached:reached10, params:pr };
+}
+function fmtCount(n){
+  if (n >= 1000000) return (n/1000000).toFixed(n >= 10000000 ? 0 : 1).replace(/\.0$/,"") + " million";
+  if (n >= 1000) return fmtInt(Math.round(n)) + "";
+  return Math.round(n) + "";
+}
+function drawMicrobes(){
+  var canvas = $("microCanvas"); if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  var W = canvas.width, H = canvas.height;
+  var temp = state.microbes.temp, tNow = state.microbes.timeH;
+  var pr = microParams(temp);
+  ctx.clearRect(0,0,W,H);
+  var padL=64, padR=18, padT=34, padB=42;
+  var plotW = W-padL-padR, plotH = H-padT-padB;
+  function xFor(t){ return padL + (t/12)*plotW; }
+  function yForLog(logv){ return padT + plotH - ((logv-2)/(9.5-2))*plotH; }
+  /* phase bands */
+  var bands = [
+    { from:0, to:pr.lagH, label:"A lag", fill:"rgba(245,158,11,.10)" },
+    { from:pr.lagH, to:Math.min(pr.logEndH,12), label:"B log", fill:"rgba(20,122,74,.13)" },
+    { from:Math.min(pr.logEndH,12), to:Math.min(pr.deathStartH,12), label:"C stationary", fill:"rgba(91,127,184,.12)" },
+    { from:Math.min(pr.deathStartH,12), to:12, label:"D death", fill:"rgba(179,38,30,.10)" }
+  ];
+  bands.forEach(function(b){
+    if (b.to <= b.from) return;
+    ctx.fillStyle = b.fill;
+    ctx.fillRect(xFor(b.from), padT, xFor(b.to)-xFor(b.from), plotH);
+    ctx.fillStyle = "#123B2A"; ctx.font = "700 17px Outfit, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(b.label, (xFor(b.from)+xFor(b.to))/2, padT+20);
+  });
+  ctx.strokeStyle = "rgba(18,59,42,.18)"; ctx.lineWidth = 1;
+  ctx.fillStyle = "#4C6555"; ctx.font = "600 17px Outfit, sans-serif"; ctx.textAlign = "right";
+  [3,5,7,9].forEach(function(logv){
+    var y = yForLog(logv);
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.fillText("1e" + logv, padL-8, y+6);
+  });
+  ctx.textAlign = "center";
+  ctx.fillText("time (hours)", padL + plotW/2, H-10);
+  ctx.textAlign = "left";
+  ctx.fillText("cells/mL (log)", padL, padT-10);
+  /* curve */
+  ctx.beginPath();
+  for (var t=0; t<=12.001; t+=0.2){
+    var n = microCountAt(t, temp);
+    var x = xFor(t), y = yForLog(Math.log10(Math.max(n,1)));
+    if (t===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle = "#147A4A"; ctx.lineWidth = 4; ctx.lineJoin="round"; ctx.lineCap="round"; ctx.stroke();
+  /* cursor */
+  var nNow = microCountAt(tNow, temp);
+  var cx = xFor(tNow), cy = yForLog(Math.log10(Math.max(nNow,1)));
+  ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 3; ctx.setLineDash([8,6]);
+  ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT+plotH); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI*2);
+  ctx.fillStyle = "#F59E0B"; ctx.fill(); ctx.strokeStyle="#123B2A"; ctx.lineWidth=3; ctx.stroke();
+}
+function renderMicrobes(){
+  var temp = state.microbes.temp, tNow = state.microbes.timeH;
+  $("microTempRange").value = temp; $("microTimeRange").value = tNow;
+  $("microTempOut").textContent = temp + "°C";
+  $("microTimeOut").textContent = (tNow % 1 === 0 ? tNow : tNow.toFixed(1)) + " h";
+  var pr = microParams(temp);
+  var nNow = microCountAt(tNow, temp);
+  var phase = microPhaseAt(tNow, temp);
+  var gens = nNow > MICRO_N0 ? Math.log2(nNow/MICRO_N0) : 0;
+  $("microPhaseChip").textContent = phase;
+  $("microStatsText").textContent = "At " + temp + "°C (doubling every " + Math.round(pr.dblMin) + " min) after " + tNow + " h: " + fmtCount(nNow) + " cells/mL · " + phase + " · ~" + gens.toFixed(1) + " generations done. Log phase runs " + pr.lagH.toFixed(1) + "–" + Math.min(pr.logEndH,12).toFixed(1) + " h in this window.";
+  var logInfo = microLogDuration(temp);
+  if (logInfo.hours > state.microbes.bestLogH) state.microbes.bestLogH = logInfo.hours;
+  drawMicrobes();
+  syncQuestCard("quest-micro-log", state.quests.microLog);
+  $("progMicroLogText").textContent = state.quests.microLog ? "Done — log phase stretched to " + state.microbes.bestLogH.toFixed(1) + " h with count ≥ 1 million." :
+    "Best log-phase stretch so far: " + state.microbes.bestLogH.toFixed(1) + " h (need ≥ 8 h with count ≥ 1,000,000; 37°C gives ~6 h). Current temp gives " + logInfo.hours.toFixed(1) + " h" + (logInfo.reached ? ", count reaches 1M ✓" : ", count does not reach 1M ✗") + ".";
+  if (!state.quests.microLog && logInfo.hours >= 8 && logInfo.reached) {
+    completeQuest("microLog", "quest-micro-log", "Keep the culture in log phase longest", 30);
+    setFeedback("microFeedback","microFeedbackText","Log phase stretched to " + logInfo.hours.toFixed(1) + " hours at " + temp + "°C while still passing 1 million cells/mL. Cooler = slower doubling = longer log phase before food runs out.","good");
+  }
+  syncQuestCard("quest-micro-predict", state.quests.microPredict);
+  $("progMicroPredictText").textContent = state.quests.microPredict ? "Done — you predicted the 5-generation count." : "Not predicted yet — use the Predict panel.";
+  syncQuestCard("quest-micro-aseptic", state.quests.microAseptic);
+  $("progMicroAsepticText").textContent = state.quests.microAseptic ? "Done — aseptic steps in order." : "Aseptic progress: " + state.microbes.asepticNext + " / 4 steps";
+  save();
+}
+$("microTempRange").addEventListener("input", function(){ state.microbes.temp = +this.value; renderMicrobes(); });
+$("microTimeRange").addEventListener("input", function(){ state.microbes.timeH = +this.value; renderMicrobes(); });
+/* predict 5 generations — options computed live from N0 */
+function buildPredict(){
+  var box = $("predictChoices"); if (!box) return;
+  box.innerHTML = "";
+  if (state.quests.microPredict) {
+    $("predictText").textContent = "You predicted it: 2,000 × 2^5 = " + fmtInt(2000*Math.pow(2,5)) + " cells/mL. ✓";
+    return;
+  }
+  var N0 = 2000;
+  var correct = N0 * Math.pow(2,5);
+  var opts = [
+    { v: correct, ok:true },
+    { v: N0 * 10, ok:false },
+    { v: N0 * Math.pow(2,4), ok:false }
+  ];
+  /* fixed display order computed from values: mid, correct, small-ish shuffled deterministically */
+  var order = [opts[1], opts[0], opts[2]];
+  order.forEach(function(o){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choice-btn";
+    b.textContent = fmtInt(o.v) + " cells/mL";
+    b.addEventListener("click", function(){
+      if (o.ok) {
+        b.classList.add("right");
+        state.microbes.predictDone = true;
+        completeQuest("microPredict", "quest-micro-predict", "Predict the count after 5 generations", 30);
+        setFeedback("microFeedback","microFeedbackText","Correct: 2,000 × 2^5 = 2,000 × 32 = " + fmtInt(correct) + " cells/mL. Each generation doubles — five doublings is ×32, not ×10.","good");
+        buildPredict(); renderMicrobes();
+      } else {
+        b.classList.add("wrong"); b.disabled = true;
+        setFeedback("microFeedback","microFeedbackText","Not quite — each generation multiplies by 2, so 5 generations multiply by 2^5 = 32. Question will stay until you pick " + fmtInt(correct) + ".", "warn");
+      }
+    });
+    box.appendChild(b);
+  });
+}
+/* aseptic technique sequence */
+var ASEPTIC_STEPS = [
+  { id:"hands", title:"Wash hands & disinfect the bench", sub:"Soap, water, then disinfectant — start clean." },
+  { id:"loop", title:"Sterilise the loop in a flame, then cool it", sub:"Red-hot loop kills microbes; a hot loop would kill the culture too." },
+  { id:"inoc", title:"Flame the bottle neck and inoculate quickly", sub:"Open, flame the neck, transfer — minimise exposure." },
+  { id:"cap", title:"Flame again, cap, and incubate at 37°C", sub:"Close it up and incubate — only your bacteria should grow." }
+];
+var ASEPTIC_DISPLAY = ["cap","inoc","hands","loop"];
+function buildAseptic(){
+  var grid = $("asepticGrid"); if (!grid) return;
+  grid.innerHTML = "";
+  ASEPTIC_DISPLAY.forEach(function(id){
+    var stp = ASEPTIC_STEPS.filter(function(x){ return x.id===id; })[0];
+    var idx = ASEPTIC_STEPS.indexOf(stp);
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "aseptic-btn";
+    b.setAttribute("data-aseptic", id);
+    b.innerHTML = "<span>" + stp.title + "</span><small>" + stp.sub + "</small>";
+    b.addEventListener("click", function(){ clickAseptic(id, b); });
+    grid.appendChild(b);
+  });
+  updateAseptic();
+}
+function updateAseptic(){
+  document.querySelectorAll("[data-aseptic]").forEach(function(btn){
+    var id = btn.getAttribute("data-aseptic");
+    var idx = ASEPTIC_STEPS.findIndex(function(x){ return x.id===id; });
+    var locked = idx < state.microbes.asepticNext;
+    btn.classList.toggle("locked", locked);
+    btn.disabled = locked;
+    if (locked) btn.setAttribute("aria-label", "Step " + (idx+1) + ", done: " + btn.textContent);
+  });
+  $("asepticStatus").textContent = state.microbes.asepticDone ? "Aseptic sequence complete — clean hands, sterile kit, clean culture. ✓" : "Step " + Math.min(state.microbes.asepticNext+1,4) + " of 4 — mistakes this run: " + state.microbes.asepticMistakes;
+  syncQuestCard("quest-micro-aseptic", state.quests.microAseptic);
+  $("progMicroAsepticText").textContent = state.quests.microAseptic ? "Done — aseptic steps in order." : "Aseptic progress: " + state.microbes.asepticNext + " / 4 steps";
+}
+function clickAseptic(id, btn){
+  if (state.microbes.asepticDone) return;
+  var expected = ASEPTIC_STEPS[state.microbes.asepticNext];
+  var clicked = ASEPTIC_STEPS.filter(function(x){ return x.id===id; })[0];
+  if (clicked.id === expected.id) {
+    state.microbes.asepticNext += 1;
+    if (state.microbes.asepticNext >= 4) {
+      state.microbes.asepticDone = true;
+      if (!state.quests.microAseptic) completeQuest("microAseptic", "quest-micro-aseptic", "Clean hands, clean culture — aseptic order", 20);
+      setFeedback("microFeedback","microFeedbackText","Aseptic sequence complete: clean bench/hands → sterile loop → flame neck & inoculate → cap & incubate. That discipline keeps WAEC practical cultures uncontaminated.","good");
+    } else {
+      setFeedback("microFeedback","microFeedbackText","Correct step. Next: think about what must be sterile before it touches the culture.","good");
+    }
+  } else {
+    state.microbes.asepticMistakes += 1;
+    if (!reducedMotion()) { btn.classList.add("shake"); window.setTimeout(function(){ btn.classList.remove("shake"); }, 450); }
+    setFeedback("microFeedback","microFeedbackText","Not yet — “" + clicked.title + "” does not come next. Clean first, then sterilise the tool. (" + state.microbes.asepticMistakes + " mistake(s) this run — no points lost, just practice.)","warn");
+  }
+  updateAseptic();
+  renderMicrobes();
+  save();
+}
+
+/* ================================================================
+   STATION 7 — PLANT TRANSPORT / POTOMETER
+   rate = 100 x lightF x humF x windF  (relative units)
+   lightF .2-.??, humF 1-.75H, windF .3+.7W
+   ================================================================ */
+function plantFactors(){
+  var L = state.plant.light/100, H = state.plant.humidity/100, W = state.plant.wind/100;
+  return {
+    light: 0.2 + 0.8*L,
+    humidity: 1 - 0.75*H,
+    wind: 0.3 + 0.7*W
+  };
+}
+function plantRate(){
+  var f = plantFactors();
+  return Math.round(100 * f.light * f.humidity * f.wind);
+}
+function plantLimiting(){
+  var f = plantFactors();
+  var keys = ["light","humidity","wind"];
+  keys.sort(function(a,b){ return f[a]-f[b]; });
+  return keys[0];
+}
+var PLANT_LIMIT_NAME = { light:"Light", humidity:"Humidity", wind:"Wind" };
+var PLANT_LIMIT_SUB = {
+  light:"Stomata barely open in low light, so vapour cannot escape however dry the air.",
+  humidity:"Humid air kills the diffusion gradient — vapour has nowhere to diffuse to.",
+  wind:"Still air lets humid vapour hug the leaf (boundary layer), choking the gradient."
+};
+var potPos = 104, potTimer = null;
+function renderPlant(){
+  var f = plantFactors();
+  var rate = plantRate();
+  if (rate > state.plant.bestRate) state.plant.bestRate = rate;
+  $("plantLightRange").value = state.plant.light;
+  $("plantHumRange").value = state.plant.humidity;
+  $("plantWindRange").value = state.plant.wind;
+  $("plantLightOut").textContent = state.plant.light + "%";
+  $("plantHumOut").textContent = state.plant.humidity + "%";
+  $("plantWindRangeOut").textContent = state.plant.wind + "%";
+  var lim = plantLimiting();
+  $("plantLimitText").textContent = PLANT_LIMIT_NAME[lim] + " is limiting you most";
+  $("plantLimitSub").textContent = PLANT_LIMIT_SUB[lim] + " Multiplier now ×" + f[lim].toFixed(2) + ".";
+  $("plantRateValue").textContent = rate;
+  $("plantRateSub").innerHTML = "Best so far: <strong>" + state.plant.bestRate + "</strong> · maximum target <strong>90+</strong>";
+  /* bubble: static position if reduced motion; droplet opacity scales with rate */
+  var drops = $("plantDroplets");
+  if (drops) drops.setAttribute("opacity", (0.15 + rate/100*0.85).toFixed(2));
+  var bl = $("potBubbleLabel");
+  if (bl) bl.textContent = rate >= 90 ? "Bubble racing — maximum transpiration!" : rate >= 50 ? "Bubble moving steadily…" : rate >= 15 ? "Bubble creeping along…" : "Bubble almost stopped — transpiration choked.";
+  if (reducedMotion()) {
+    var b = $("potBubble"); if (b) b.setAttribute("cx", 104 + rate*1.7);
+  }
+  syncQuestCard("quest-plant-max", state.quests.plantMax);
+  var pct = clamp(state.plant.bestRate/90*100,0,100);
+  $("progPlantFill").style.width = pct + "%";
+  $("prog-plant").setAttribute("aria-valuenow", Math.min(state.plant.bestRate,90));
+  $("progPlantText").textContent = state.quests.plantMax ? "Done — best rate " + state.plant.bestRate + " relative units." : "Best: " + state.plant.bestRate + " / 90 relative units";
+  if (!state.quests.plantMax && state.plant.bestRate >= 90) {
+    completeQuest("plantMax", "quest-plant-max", "Maximise transpiration", 30);
+    setFeedback("plantFeedback","plantFeedbackText","Maximum transpiration: bright light (stomata open), dry air (steep gradient), wind (boundary layer stripped). All three multipliers near 1.","good");
+  }
+  syncQuestCard("quest-plant-limit", state.quests.plantLimit);
+  $("progPlantLimitText").textContent = state.quests.plantLimit ? "Done — you found the humid, windless bottleneck." : "Limiting factor right now: " + PLANT_LIMIT_NAME[lim] + " (" + state.plant.humidity + "% humidity, " + state.plant.wind + "% wind).";
+  if (!state.quests.plantLimit && state.plant.humidity >= 80 && state.plant.wind <= 20 && (lim === "humidity" || lim === "wind")) {
+    completeQuest("plantLimit", "quest-plant-limit", "Find what limits it on a humid windless day", 30);
+    setFeedback("plantFeedback","plantFeedbackText","Found it: on a humid (80%+), windless (≤20%) day, " + PLANT_LIMIT_NAME[lim].toLowerCase() + " limits transpiration. Saturated still air destroys the diffusion gradient, however bright the light.","good");
+  }
+  save();
+}
+["plantLightRange","plantHumRange","plantWindRange"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    state.plant.light = +$("plantLightRange").value;
+    state.plant.humidity = +$("plantHumRange").value;
+    state.plant.wind = +$("plantWindRange").value;
+    renderPlant();
+  });
+});
+/* bubble creep animation (paused in reduced motion) */
+window.setInterval(function(){
+  if (reducedMotion()) return;
+  var b = $("potBubble"); if (!b) return;
+  var rate = plantRate();
+  potPos += Math.max(0.4, rate * 0.06);
+  if (potPos > 272) potPos = 104;
+  b.setAttribute("cx", potPos.toFixed(1));
+}, 120);
+
+
+/* ---------------- reset ---------------- */
+$("resetBtn").addEventListener("click", function(){
+  var ok = true;
+  try { ok = window.confirm("Reset the whole Biology Lab? Score, quests and all seven stations will go back to the start."); } catch(e){ ok = true; }
+  if (!ok) return;
+  try { localStorage.removeItem(LS_KEY); } catch(e){}
+  state = defaultState();
+  sparkHistory = [];
+  sessionBubbles = 0;
+  var sc = $("sessionBubbles"); if (sc) sc.textContent = "0";
+  var layer = $("bubbleLayer"); if (layer) layer.innerHTML = "";
+  initDNAOrder();
+  buildDNACards();
+  renderPhoto(false);
+  pushSpark(currentRate());
+  renderEco();
+  renderScore();
+  setFeedback("photoFeedback","photoFeedbackText","Lab reset. CO\u2082 is limiting you at the start \u2014 raise it and watch the bottleneck move.", null);
+  setFeedback("ecoFeedback","ecoFeedbackText","Tank restarted at 40 grass / 12 hoppers / 4 frogs. Press End day and see what happens.", null);
+  setFeedback("dnaFeedback","dnaFeedbackText","Fresh shuffle. Which step comes first? Break the banana cells open somehow\u2026", null);
+  questAwardsEnabled = false;
+  renderGenetics(false);
+  renderBreath();
+  renderMicrobes();
+  buildAseptic();
+  buildPredict();
+  renderPlant();
+  resetTrace(true);
+  questAwardsEnabled = true;
+  selectTab("photo", false);
+  scheduleBubble();
+  announce("Biology Lab reset. Score back to zero.");
+  save();
+});
+
+/* ---------------- init ---------------- */
+function initDNAOrder(){
+  if (!validOrder(state.dna.order)) {
+    state.dna.order = seededShuffle(DNA_CORRECT_ORDER, state.dna.seed);
+  }
+  if (state.dna.next >= 6) { state.dna.next = 6; state.dna.done = true; }
+}
+initDNAOrder();
+buildDNACards();
+renderPhoto(false);
+if (!sparkHistory.length) pushSpark(currentRate());
+renderEco();
+renderScore();
+if (state.eco.day > 0) {
+  setFeedback("ecoFeedback","ecoFeedbackText","Tank restored at day " + state.eco.day + ": " + round1(state.eco.producers) + " grass / " + round1(state.eco.herbivores) + " hoppers / " + round1(state.eco.predators) + " frogs. Press End day to continue.", null);
+}
+if (state.dna.done) {
+  setFeedback("dnaFeedback","dnaFeedbackText","DNA extracted! That white, stringy material is DNA \u2014 long molecules clumped together.", "good");
+}
+renderGenetics(false);
+renderBreath();
+renderMicrobes();
+buildAseptic();
+buildPredict();
+renderPlant();
+resetTrace(true);
+questAwardsEnabled = true;
+selectTab(state.activeTab || "photo", false);
+scheduleBubble();
+window.setInterval(function(){
+  pushSpark(currentRate());
+  drawSparkline();
+}, 1500);
+})();
+</script>
+<script>/*SP-LAB-READY*/(function(){var l=document.getElementById("sp-lab-loading");if(l)l.remove();})();</script>
+</body>
+</html>

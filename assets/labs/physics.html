@@ -1,0 +1,2840 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics Lab — SciencePrep</title>
+<meta name="description" content="Gamified virtual physics lab with six benches: circuits (Ohm&rsquo;s law), motion (F = ma), waves (v = f&lambda;), forces &amp; friction, fluid pressure (p = &rho;gh), and light reflection &amp; refraction.">
+<style>
+/* Hallmark: SciencePrep custom brand direction (paper, deep green, amber). Waiver: dense lab controls are the explicit user spec, so the 80-words-per-screen guideline does not apply here. */
+@font-face { font-family: "Outfit"; src: url("../fonts/Outfit-Regular.woff2") format("woff2"), url("../fonts/Outfit-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("../fonts/Outfit-Bold.woff2") format("woff2"), url("../fonts/Outfit-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../fonts/BricolageGrotesque-Bold.woff2") format("woff2"), url("../fonts/BricolageGrotesque-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../fonts/BricolageGrotesque-Regular.woff2") format("woff2"), url("../fonts/BricolageGrotesque-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+
+:root {
+  --paper: #F7F3EC;
+  --card: #FFFDF8;
+  --ink: #1C2B23;
+  --muted: #55655C;
+  --green-deep: #123B2A;
+  --green: #147A4A;
+  --green-soft: #D9EBDE;
+  --green-mist: #EDF4EE;
+  --amber: #F59E0B;
+  --amber-deep: #9A6100;
+  --amber-soft: #FCEFD2;
+  --red: #B3261E;
+  --red-soft: #FBE9E7;
+  --line: #D8D0BE;
+  --road: #26362E;
+  --font-head: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+html, body { overflow-x: clip; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+:focus-visible { outline: 3px solid var(--green-deep); outline-offset: 2px; border-radius: 6px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.page { max-width: 1100px; margin: 0 auto; padding: 18px 18px 40px; }
+
+/* Header */
+.lab-head { padding-bottom: 6px; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--green-deep); font-weight: 700; text-decoration: none;
+  padding: 6px 10px 6px 4px;
+}
+.back-link:hover { text-decoration: underline; }
+.back-link svg { width: 18px; height: 18px; flex: none; }
+.head-row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-start; justify-content: space-between; }
+h1 {
+  font-family: var(--font-head); font-weight: 700; color: var(--green-deep);
+  font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.08; margin: 2px 0 6px;
+  overflow-wrap: break-word; min-width: 0;
+}
+.instructions { margin: 0; max-width: 62ch; color: var(--muted); font-size: 1.02rem; }
+.score-box {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.score-box .stat { display: flex; flex-direction: column; line-height: 1.15; }
+.score-label { font-size: 0.82rem; color: var(--muted); }
+.score-box strong { font-family: var(--font-head); font-size: 1.35rem; color: var(--green-deep); }
+
+/* Buttons */
+.btn {
+  font-family: var(--font-body); font-weight: 700; cursor: pointer;
+  border-radius: 999px; border: 2px solid var(--green-deep);
+  padding: 9px 18px; font-size: 0.98rem; line-height: 1.2;
+  background: var(--card); color: var(--green-deep);
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+.btn:hover { background: var(--green-mist); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--green-deep); color: var(--paper); }
+.btn-primary:hover { background: var(--green); }
+.btn-amber { background: var(--amber); border-color: var(--amber-deep); color: var(--green-deep); }
+.btn-amber:hover { background: var(--amber-soft); }
+.btn-amber[aria-pressed="true"] { background: var(--green-deep); border-color: var(--green-deep); color: var(--paper); }
+.btn-ghost { border-color: var(--line); font-weight: 600; }
+.btn-sm { padding: 6px 12px; font-size: 0.88rem; }
+
+/* Tabs */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 16px; }
+.tab-btn {
+  font-family: var(--font-body); font-weight: 700; font-size: 1rem; cursor: pointer;
+  border: 2px solid var(--green-deep); border-radius: 999px;
+  background: var(--card); color: var(--green-deep); padding: 10px 20px;
+  transition: background-color .18s ease, color .18s ease;
+}
+.tab-btn:hover { background: var(--green-mist); }
+.tab-btn[aria-selected="true"] { background: var(--green-deep); color: var(--paper); }
+
+/* Layout cards */
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px;
+}
+.card + .card { margin-top: 14px; }
+.card h2, .card h3 { font-family: var(--font-head); color: var(--green-deep); margin: 0 0 8px; line-height: 1.2; }
+.card h2 { font-size: 1.25rem; }
+.card h3 { font-size: 1.08rem; }
+.bench-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.bench-side { display: grid; gap: 14px; }
+.bench-side .card + .card { margin-top: 0; }
+.card-sub { color: var(--muted); margin: 0 0 10px; font-size: 0.94rem; }
+
+/* Segmented controls */
+.control-row { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: flex-end; }
+.control-group { border: 0; padding: 0; margin: 0; }
+.control-group legend { font-weight: 700; color: var(--green-deep); font-size: 0.95rem; padding: 0; margin-bottom: 6px; }
+.segmented { display: inline-flex; flex-wrap: wrap; gap: 6px; background: var(--green-mist); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.seg-btn {
+  font-family: var(--font-body); font-weight: 700; cursor: pointer; font-size: 0.95rem;
+  border: 2px solid transparent; border-radius: 999px; background: transparent; color: var(--green-deep);
+  padding: 7px 16px; transition: background-color .18s ease, color .18s ease;
+}
+.seg-btn:hover { background: var(--green-soft); }
+.seg-btn[aria-pressed="true"] { background: var(--green-deep); color: var(--paper); }
+
+/* Circuit board */
+.mode-note { color: var(--muted); margin: 0 0 12px; }
+.board {
+  background: var(--green-mist); border: 2px solid var(--green-soft);
+  border-radius: var(--radius); padding: 16px; position: relative;
+  transition: border-color .2s ease;
+}
+.board.is-short { border-color: var(--red); }
+.board-top { display: flex; gap: 16px; align-items: center; }
+.battery-unit {
+  flex: none; width: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: var(--card); border: 2px solid var(--green-deep); border-radius: var(--radius-sm); padding: 10px 6px; text-align: center;
+}
+.battery-unit svg { width: 56px; height: 44px; }
+.battery-unit .batt-volts { font-family: var(--font-head); font-weight: 700; font-size: 1.15rem; color: var(--green-deep); }
+.battery-unit .batt-name { font-size: 0.8rem; color: var(--muted); }
+.branches { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.branch { border-radius: var(--radius-sm); padding: 8px 10px 10px; transition: opacity .2s ease; }
+.branch.is-idle { opacity: 0.5; }
+.branch-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 8px; }
+.branch-head h3 { margin: 0; font-size: 1rem; }
+.branch-head .branch-note { font-size: 0.82rem; color: var(--muted); }
+.branch-slots { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.branch-slots::before {
+  content: ""; position: absolute; left: 6%; right: 6%; top: 34px; height: 3px;
+  background: var(--green); border-radius: 2px; z-index: 0;
+}
+.slot-wrap { position: relative; z-index: 1; display: grid; gap: 6px; }
+.slot-btn {
+  font-family: var(--font-body); cursor: pointer; position: relative;
+  min-height: 104px; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+  padding: 8px 6px 10px; color: var(--ink); text-align: center;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+.slot-btn:hover { border-color: var(--green); }
+.slot-btn.is-selected { border-color: var(--amber-deep); box-shadow: 0 0 0 3px var(--amber-soft); }
+.slot-btn.is-lit { background: var(--amber-soft); border-color: var(--amber); }
+.slot-btn .glow {
+  position: absolute; width: 74px; height: 74px; border-radius: 50%; top: 2px; left: 50%;
+  transform: translateX(-50%); pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, var(--amber) 0%, rgba(245,158,11,0) 68%);
+}
+.slot-icon { display: block; height: 38px; }
+.slot-icon svg { width: 62px; height: 38px; display: block; }
+.slot-name { font-weight: 700; color: var(--green-deep); font-size: 0.92rem; line-height: 1.2; }
+.slot-sub { font-size: 0.78rem; color: var(--muted); line-height: 1.25; }
+.slot-mini-row { display: flex; gap: 6px; justify-content: center; min-height: 26px; }
+.mini-btn {
+  font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  border-radius: 999px; border: 1.5px solid var(--green); background: var(--card); color: var(--green-deep);
+  padding: 3px 10px; transition: background-color .18s ease, color .18s ease;
+}
+.mini-btn:hover { background: var(--green-mist); }
+.mini-btn[aria-pressed="true"] { background: var(--green); color: var(--paper); }
+.series-link { display: flex; align-items: center; gap: 10px; color: var(--green-deep); font-size: 0.85rem; font-weight: 700; padding: 0 6px; }
+.series-link .link-line { width: 3px; height: 18px; background: var(--green); border-radius: 2px; margin-left: 30px; flex: none; }
+.return-wire { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 0.88rem; }
+.return-wire .rw-line { flex: 1; height: 3px; background: var(--green); border-radius: 2px; }
+.board.is-short .return-wire .rw-line, .board.is-short .branch-slots::before { background: var(--red); }
+
+/* Component icons (stroke colours via classes so all colour lives in tokens) */
+.ic-wire, .ic-zig, .ic-base, .ic-filament, .ic-switch-arm, .ic-gap-x { fill: none; stroke: var(--green-deep); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ic-zig { stroke: var(--green); }
+.ic-filament { stroke: var(--muted); }
+.is-lit .ic-filament { stroke: var(--amber-deep); stroke-width: 3; }
+.ic-bulb-glass { fill: var(--green-mist); stroke: var(--green-deep); stroke-width: 2.2; }
+.is-lit .ic-bulb-glass { fill: var(--amber-soft); }
+.ic-dot { fill: var(--green-deep); }
+.ic-gap { fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-dasharray: 5 4; }
+.ic-gap-x { stroke: var(--muted); stroke-width: 2; }
+
+/* Short circuit alert */
+.short-alert {
+  display: flex; gap: 12px; align-items: flex-start; margin-top: 14px;
+  background: var(--red-soft); border: 2px solid var(--red); border-radius: var(--radius-sm); padding: 12px 14px;
+}
+.short-alert[hidden] { display: none; }
+.short-alert strong { color: var(--red); display: block; margin-bottom: 2px; }
+.short-alert p { margin: 0; }
+.spark-icon { flex: none; width: 44px; height: 44px; }
+.spark-icon .spark-bolt { fill: var(--amber); stroke: var(--red); stroke-width: 1.4; stroke-linejoin: round; }
+.board.is-short .spark-icon .spark-bolt { animation: spark-flicker .45s ease-in-out infinite alternate; }
+@keyframes spark-flicker {
+  from { opacity: 0.45; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1.08); }
+}
+.spark-icon .spark-bolt { transform-box: fill-box; transform-origin: center; }
+
+/* Palette and circuit actions */
+.palette { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pal-btn {
+  font-family: var(--font-body); cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px;
+  color: var(--ink); transition: border-color .18s ease, background-color .18s ease;
+}
+.pal-btn:hover { border-color: var(--green); background: var(--green-mist); }
+.pal-btn svg { width: 52px; height: 34px; flex: none; }
+.pal-btn .pal-name { font-weight: 700; color: var(--green-deep); display: block; line-height: 1.2; }
+.pal-btn .pal-sub { display: block; font-size: 0.82rem; color: var(--muted); }
+.selected-slot { margin: 12px 0 0; font-weight: 700; color: var(--green-deep); }
+.selected-slot .sel-name { background: var(--amber-soft); border: 1px solid var(--amber); border-radius: 8px; padding: 1px 8px; }
+.action-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.hint { color: var(--muted); font-size: 0.92rem; margin: 10px 0 0; }
+.hint strong { color: var(--ink); }
+
+/* Meters */
+.meters-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.meter { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px; background: var(--green-mist); text-align: center; }
+.meter .meter-name { font-weight: 700; color: var(--green-deep); margin: 0 0 4px; }
+.meter-value { font-family: var(--font-head); font-size: 1.45rem; font-weight: 700; color: var(--green-deep); line-height: 1.15; }
+.meter-sub { font-size: 0.82rem; color: var(--muted); margin: 2px 0 0; min-height: 2.4em; }
+.meter.is-short .meter-value { color: var(--red); }
+.gauge-svg { width: 100%; max-width: 190px; height: auto; display: block; margin: 0 auto; }
+.gauge-face { fill: var(--card); stroke: var(--green-deep); stroke-width: 2.5; }
+.gauge-tick { stroke: var(--green-deep); stroke-width: 2; }
+.gauge-num { font-family: var(--font-head); font-size: 10px; font-weight: 700; fill: var(--green-deep); }
+#ammeterNeedle { transform-box: view-box; transform-origin: 60px 54px; transition: transform .35s ease; }
+.needle-line { stroke: var(--red); stroke-width: 2.6; stroke-linecap: round; }
+.needle-hub { fill: var(--green-deep); }
+
+/* Readout working */
+.readout-status { font-weight: 700; color: var(--green-deep); margin: 0 0 8px; }
+.working-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.working-list li { padding-left: 2px; }
+.working-list .eq { font-weight: 700; color: var(--green-deep); }
+.comp-list { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 3px; font-size: 0.93rem; }
+.comp-list li::marker { color: var(--green); }
+
+/* Quests */
+.quest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.quest-item { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--card); }
+.quest-item.is-done { border-color: var(--green); background: var(--green-mist); }
+.quest-check { flex: none; width: 26px; height: 26px; margin-top: 1px; }
+.quest-check .check-ring { fill: none; stroke: var(--muted); stroke-width: 2; }
+.quest-check .check-tick { fill: none; stroke: var(--paper); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.quest-item.is-done .check-ring { fill: var(--green); stroke: var(--green); }
+.quest-item.is-done .check-tick { opacity: 1; }
+.quest-body { flex: 1; min-width: 0; }
+.quest-title { font-weight: 700; color: var(--green-deep); display: block; }
+.quest-desc { font-size: 0.9rem; color: var(--muted); display: block; margin-top: 1px; }
+.quest-state { flex: none; font-size: 0.8rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.quest-item.is-done .quest-state { color: var(--paper); background: var(--green); border-color: var(--green); }
+.quest-progress { font-size: 0.9rem; color: var(--muted); margin: 0 0 10px; }
+
+/* Motion bench */
+.slider-block { margin-bottom: 14px; }
+.slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.slider-head label { font-weight: 700; color: var(--green-deep); }
+.slider-out { font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; color: var(--green-deep); background: var(--green-mist); border: 1px solid var(--green-soft); border-radius: 8px; padding: 1px 10px; }
+input[type="range"] { width: 100%; accent-color: var(--green); height: 32px; cursor: pointer; }
+.slider-scale { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-top: -4px; }
+.accel-line { background: var(--green-mist); border: 1px solid var(--green-soft); border-radius: var(--radius-sm); padding: 10px 12px; margin: 0 0 14px; }
+.accel-line strong { color: var(--green-deep); }
+.motion-readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+.motion-readouts .meter { background: var(--card); }
+.motion-status { font-weight: 700; color: var(--green-deep); margin: 0 0 6px; min-height: 1.4em; }
+
+.road-wrap { margin-top: 6px; }
+.road-track {
+  position: relative; height: 118px; border-radius: var(--radius-sm); overflow: hidden;
+  background: var(--road); border: 2px solid var(--green-deep);
+}
+.road-progress {
+  position: absolute; inset: 0; background: rgba(245,158,11,0.22);
+  transform-origin: left center; transform: scaleX(0);
+}
+.road-surface { position: absolute; left: 0; right: 0; top: 50%; height: 6px; transform: translateY(-50%); background: repeating-linear-gradient(90deg, var(--paper) 0 30px, rgba(247,243,236,0) 30px 60px); }
+.finish-marker { position: absolute; top: 0; bottom: 0; width: 4px; background: var(--amber); }
+.finish-marker.m50 { left: 50%; }
+.finish-marker.m100 { left: calc(100% - 4px); background: var(--paper); }
+.car { position: absolute; left: 0; bottom: 12px; width: 88px; height: 42px; z-index: 2; will-change: transform; }
+.car svg { width: 88px; height: 42px; display: block; }
+.car-body { fill: var(--green); stroke: var(--green-deep); stroke-width: 1.6; stroke-linejoin: round; }
+.car-window { fill: var(--paper); }
+.car-wheel { fill: var(--ink); stroke: var(--paper); stroke-width: 1.6; }
+.car-hub { fill: var(--paper); }
+.road-labels { position: relative; height: 26px; font-size: 0.82rem; color: var(--muted); }
+.road-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; top: 4px; }
+.road-labels .rl0 { left: 0; transform: none; }
+.road-labels .rl50 { left: 50%; color: var(--amber-deep); font-weight: 700; }
+.road-labels .rl100 { left: 100%; transform: translateX(-100%); }
+
+.graph-canvas { width: 100%; height: auto; display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.graph-note { font-size: 0.88rem; color: var(--muted); margin: 8px 0 0; }
+.formula-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.formula-list .eq { font-weight: 700; color: var(--green-deep); }
+
+.footer-note { color: var(--muted); font-size: 0.9rem; margin-top: 20px; }
+
+/* New benches (Waves / Forces / Pressure / Optics) */
+.new-canvas { width: 100%; height: auto; display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.new-canvas.clickable { cursor: crosshair; touch-action: none; }
+.sub-head { font-family: var(--font-head); color: var(--green-deep); font-size: 1.05rem; margin: 18px 0 4px; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.88rem; color: var(--muted); margin: 8px 0 0; }
+.legend-row .sw { display: inline-block; width: 22px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.legend-row .sw.amber { background: var(--amber); }
+.legend-row .sw.green { background: var(--green); }
+.legend-row .sw.red { background: var(--red); }
+.legend-row .sw.deep { background: var(--green-deep); }
+.alert-box { border: 2px solid var(--red); background: var(--red-soft); border-radius: var(--radius-sm); padding: 10px 12px; margin: 12px 0 0; }
+.alert-box strong { color: var(--red); display: block; margin-bottom: 2px; }
+.alert-box p { margin: 0; font-size: 0.94rem; }
+.ok-box { border: 2px solid var(--green); background: var(--green-mist); border-radius: var(--radius-sm); padding: 10px 12px; margin: 12px 0 0; }
+.ok-box strong { color: var(--green-deep); display: block; margin-bottom: 2px; }
+.ok-box p { margin: 0; font-size: 0.94rem; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: 6px; }
+.compare-table th, .compare-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+.compare-table th { background: var(--green-mist); color: var(--green-deep); }
+.compare-table td:last-child, .compare-table th:last-child { text-align: right; font-weight: 700; color: var(--green-deep); }
+.kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 0 0 12px; }
+
+@media (max-width: 880px) {
+  .bench-grid { grid-template-columns: minmax(0, 1fr); }
+  .palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .page { padding: 12px 10px 32px; }
+  .board-top { flex-direction: column; }
+  .battery-unit { width: 100%; flex-direction: row; justify-content: center; gap: 12px; }
+  .palette { grid-template-columns: minmax(0, 1fr); }
+  .meters-grid, .motion-readouts { grid-template-columns: minmax(0, 1fr); }
+  .slot-btn { min-height: 96px; }
+  .branch-slots { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .board.is-short .spark-icon .spark-bolt { animation: none; }
+}
+</style>
+<script>/* SP-THEME-BRIDGE:START */
+(function(){var THEMES={"paper-lab": {"--paper": "#F7F3EC", "--surface": "#FFFFFF", "--text": "#17201B", "--muted": "#5E6B63", "--faint": "#636C66", "--green": "#147A4A", "--amber": "#F59E0B", "--line": "#E4DDD0", "--line-strong": "#C9BBA0", "--mint": "#EAF6EF", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "midnight-phonk": {"--paper": "#101014", "--surface": "#1C1C24", "--text": "#ECECF1", "--muted": "#A7A7B5", "--faint": "#878795", "--green": "#A3E635", "--amber": "#FACC15", "--line": "#2C2C38", "--line-strong": "#454556", "--mint": "#232B26", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}, "ocean-depth": {"--paper": "#EDF4F7", "--surface": "#FFFFFF", "--text": "#12262E", "--muted": "#52707C", "--faint": "#586C74", "--green": "#0E7490", "--amber": "#F59E0B", "--line": "#D3E3E8", "--line-strong": "#A8C4CF", "--mint": "#D9EEF3", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "sunset-ember": {"--paper": "#FBF1E8", "--surface": "#FFF9F2", "--text": "#2B1A12", "--muted": "#836554", "--faint": "#81685A", "--green": "#C2410C", "--amber": "#F59E0B", "--line": "#EED9C4", "--line-strong": "#DBB894", "--mint": "#FDEBD7", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "cream-scholar": {"--paper": "#FAF6EE", "--surface": "#FFFDF8", "--text": "#2E2118", "--muted": "#7C6A57", "--faint": "#7B6E5D", "--green": "#B45309", "--amber": "#EAB308", "--line": "#E7DCC8", "--line-strong": "#CBB694", "--mint": "#F1EAD8", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "forest-mono": {"--paper": "#FFFFFF", "--surface": "#FFFFFF", "--text": "#171717", "--muted": "#6B7280", "--faint": "#6D727A", "--green": "#111111", "--amber": "#F59E0B", "--line": "#E5E7EB", "--line-strong": "#C9CDD3", "--mint": "#EDEDED", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "royal-gold": {"--paper": "#12141B", "--surface": "#1C1F2A", "--text": "#EDEDF2", "--muted": "#A9ADC0", "--faint": "#83879E", "--green": "#C9A227", "--amber": "#D4A95F", "--line": "#2A2E42", "--line-strong": "#454A66", "--mint": "#262A3C", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}, "rose-studio": {"--paper": "#FBF3F3", "--surface": "#FFFFFF", "--text": "#33202A", "--muted": "#83666E", "--faint": "#78636A", "--green": "#B02A4A", "--amber": "#F59E0B", "--line": "#EFD9DE", "--line-strong": "#DBAEB9", "--mint": "#F9E1E4", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "arctic-ice": {"--paper": "#F2F6FA", "--surface": "#FFFFFF", "--text": "#1B2A3A", "--muted": "#596D7E", "--faint": "#62717F", "--green": "#1D4ED8", "--amber": "#F59E0B", "--line": "#D9E4EE", "--line-strong": "#B3CBDF", "--mint": "#E1EEF7", "--danger": "#BB3B3B", "--danger-soft": "#FDECEC", "--amber-soft": "#FDF0D5", "--success": "#1A771E", "--warn": "#AB4F09"}, "neon-circuit": {"--paper": "#0A0F0D", "--surface": "#121916", "--text": "#E6F2EC", "--muted": "#8FA89B", "--faint": "#748D7D", "--green": "#00E676", "--amber": "#FFEA00", "--line": "#22352C", "--line-strong": "#38503F", "--mint": "#1B2A24", "--danger": "#DA9393", "--danger-soft": "#383434", "--amber-soft": "#605B51", "--success": "#6AA76D", "--warn": "#ECD4C2"}};
+function hx(c){c=c.replace('#','');if(c.length===3)c=c.split('').map(function(x){return x+x;}).join('');var n=parseInt(c,16);return [n>>16&255,n>>8&255,n&255];}
+function toHex(r){return '#'+r.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return ('0'+v.toString(16)).slice(-2);}).join('');}
+function blend(a,b,f){var A=hx(a),B=hx(b);return toHex([A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f]);}
+function lum(c){var x=hx(c).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*x[0]+0.7152*x[1]+0.0722*x[2];}
+function contrast(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
+function shadeForWhite(hex){var c=hex;for(var i=0;i<24;i++){if(contrast(c,'#FFFFFF')>=4.5)return c;c=blend(c,'#000000',0.08);}return c;}
+function applyTheme(id){var t=THEMES[id]||THEMES['paper-lab'];if(!t)return;var r=document.documentElement.style;
+function set(k,v){if(v)r.setProperty(k,v);}
+var green=shadeForWhite(t['--green']||'#147A4A');
+set('--paper',t['--paper']);set('--card',t['--surface']);set('--surface',t['--surface']);
+set('--ink',t['--text']);set('--ink-soft',t['--muted']);set('--muted',t['--muted']);set('--faint',t['--faint']);
+set('--green',green);set('--green-deep',shadeForWhite(blend(t['--green']||'#147A4A','#000000',0.22)));set('--green-mid',green);set('--green-mist',t['--mint']);set('--green-soft',t['--mint']);set('--mint',t['--mint']);
+set('--amber',t['--amber']);set('--amber-dark',blend(t['--amber']||'#F59E0B','#000000',0.25));set('--amber-deep',blend(t['--amber']||'#F59E0B','#000000',0.25));set('--amber-soft',t['--amber-soft']);
+set('--line',t['--line']);set('--line-strong',t['--line-strong']);
+set('--red',t['--danger']);set('--red-bg',t['--danger-soft']);set('--red-soft',t['--danger-soft']);set('--red-line',t['--danger']);
+document.documentElement.dataset.spTheme=id;}
+var q=null;try{q=new URLSearchParams(location.search).get('theme');}catch(e){}
+var ls=null;try{ls=localStorage.getItem('scienceprep_theme_v1');}catch(e){}
+applyTheme(q||ls||'paper-lab');
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='sp-theme')applyTheme(e.data.theme);});
+})();
+/* SP-THEME-BRIDGE:END */</script>
+</head>
+<body><div id="sp-lab-loading" style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--paper,#F7F3EC);color:var(--ink,#26302B);font:600 16px system-ui,sans-serif">Loading lab…</div><!-- /SP-LAB-LOADER -->
+<div class="page">
+
+  <header class="lab-head">
+    <a class="back-link" href="/#/labs">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to labs
+    </a>
+    <div class="head-row">
+      <div>
+        <h1>Physics Lab</h1>
+        <p class="instructions">Six benches in one lab: build a circuit, launch a car, tune a wave, fight friction, dive under pressure, and aim a ray of light. Every number is worked out live.</p>
+      </div>
+      <div class="score-box" aria-label="Your lab score">
+        <div class="stat"><span class="score-label">Score</span><strong id="scoreVal">0</strong></div>
+        <div class="stat"><span class="score-label">Attempts</span><strong id="attemptsVal">0</strong></div>
+        <button class="btn btn-ghost btn-sm" id="resetBtn" type="button">Reset progress</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Lab benches">
+    <button class="tab-btn" type="button" role="tab" id="tab-circuit" aria-controls="panel-circuit" aria-selected="true">Circuit Builder</button>
+    <button class="tab-btn" type="button" role="tab" id="tab-motion" aria-controls="panel-motion" aria-selected="false" tabindex="-1">Motion Sandbox</button>
+    <button class="tab-btn" type="button" role="tab" id="tab-waves" aria-controls="panel-waves" aria-selected="false" tabindex="-1">Waves Lab</button>
+    <button class="tab-btn" type="button" role="tab" id="tab-forces" aria-controls="panel-forces" aria-selected="false" tabindex="-1">Forces Lab</button>
+    <button class="tab-btn" type="button" role="tab" id="tab-pressure" aria-controls="panel-pressure" aria-selected="false" tabindex="-1">Pressure Lab</button>
+    <button class="tab-btn" type="button" role="tab" id="tab-optics" aria-controls="panel-optics" aria-selected="false" tabindex="-1">Light &amp; Optics</button>
+  </div>
+
+  <!-- ================= Bench 1: Circuit Builder ================= -->
+  <section id="panel-circuit" role="tabpanel" aria-labelledby="tab-circuit" tabindex="0">
+    <div class="bench-grid">
+      <div class="bench-main">
+
+        <div class="card">
+          <div class="control-row">
+            <fieldset class="control-group">
+              <legend>Battery voltage</legend>
+              <div class="segmented" role="group" aria-label="Battery voltage">
+                <button class="seg-btn volt-btn" type="button" data-voltage="6" aria-pressed="false">6 V</button>
+                <button class="seg-btn volt-btn" type="button" data-voltage="12" aria-pressed="true">12 V</button>
+              </div>
+            </fieldset>
+            <fieldset class="control-group">
+              <legend>Circuit mode</legend>
+              <div class="segmented" role="group" aria-label="Circuit mode">
+                <button class="seg-btn mode-btn" type="button" data-mode="single" aria-pressed="false">Single loop</button>
+                <button class="seg-btn mode-btn" type="button" data-mode="series" aria-pressed="false">Series</button>
+                <button class="seg-btn mode-btn" type="button" data-mode="parallel" aria-pressed="true">Parallel</button>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="mode-note" id="modeNote">Parallel: each branch connects directly across the battery, so both branches get the full battery voltage.</p>
+
+          <div class="board" id="board">
+            <div class="board-top">
+              <div class="battery-unit" aria-label="Battery">
+                <svg viewBox="0 0 56 44" aria-hidden="true" focusable="false">
+                  <path d="M4 22h13" stroke="#123B2A" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M18 8v28" stroke="#123B2A" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M27 15v14" stroke="#123B2A" stroke-width="7" stroke-linecap="round"/>
+                  <path d="M31 22h21" stroke="#123B2A" stroke-width="3" stroke-linecap="round"/>
+                  <text x="11" y="10" font-size="12" font-weight="700" fill="#123B2A">+</text>
+                  <text x="23" y="43" font-size="12" font-weight="700" fill="#123B2A">-</text>
+                </svg>
+                <span class="batt-volts" id="batteryVal">12 V</span>
+                <span class="batt-name">Battery</span>
+              </div>
+
+              <div class="branches">
+                <div class="branch" id="branchASection">
+                  <div class="branch-head">
+                    <h3>Branch A (top)</h3>
+                    <span class="branch-note" data-branch-note="A"></span>
+                  </div>
+                  <div class="branch-slots">
+                    <div class="slot-wrap">
+                      <button class="slot-btn" type="button" data-branch="A" data-index="0" aria-label="Branch A slot 1: empty gap. Activate to select this slot.">
+                        <span class="glow" aria-hidden="true"></span>
+                        <span class="slot-icon" aria-hidden="true"></span>
+                        <span class="slot-name">Empty</span>
+                        <span class="slot-sub">Branch A, slot 1</span>
+                      </button>
+                      <div class="slot-mini-row">
+                        <button class="mini-btn probe-btn" type="button" data-branch="A" data-index="0" aria-pressed="false" hidden>Probe V</button>
+                        <button class="mini-btn switch-toggle-btn" type="button" data-branch="A" data-index="0" hidden>Open switch</button>
+                      </div>
+                    </div>
+                    <div class="slot-wrap">
+                      <button class="slot-btn" type="button" data-branch="A" data-index="1" aria-label="Branch A slot 2: empty gap. Activate to select this slot.">
+                        <span class="glow" aria-hidden="true"></span>
+                        <span class="slot-icon" aria-hidden="true"></span>
+                        <span class="slot-name">Empty</span>
+                        <span class="slot-sub">Branch A, slot 2</span>
+                      </button>
+                      <div class="slot-mini-row">
+                        <button class="mini-btn probe-btn" type="button" data-branch="A" data-index="1" aria-pressed="false" hidden>Probe V</button>
+                        <button class="mini-btn switch-toggle-btn" type="button" data-branch="A" data-index="1" hidden>Open switch</button>
+                      </div>
+                    </div>
+                    <div class="slot-wrap">
+                      <button class="slot-btn" type="button" data-branch="A" data-index="2" aria-label="Branch A slot 3: empty gap. Activate to select this slot.">
+                        <span class="glow" aria-hidden="true"></span>
+                        <span class="slot-icon" aria-hidden="true"></span>
+                        <span class="slot-name">Empty</span>
+                        <span class="slot-sub">Branch A, slot 3</span>
+                      </button>
+                      <div class="slot-mini-row">
+                        <button class="mini-btn probe-btn" type="button" data-branch="A" data-index="2" aria-pressed="false" hidden>Probe V</button>
+                        <button class="mini-btn switch-toggle-btn" type="button" data-branch="A" data-index="2" hidden>Open switch</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="series-link" id="seriesLink" aria-hidden="true" hidden>
+                  <span class="link-line"></span><span>Series link: one loop continues from A into B</span>
+                </div>
+
+                <div class="branch" id="branchBSection">
+                  <div class="branch-head">
+                    <h3>Branch B (bottom)</h3>
+                    <span class="branch-note" data-branch-note="B"></span>
+                  </div>
+                  <div class="branch-slots">
+                    <div class="slot-wrap">
+                      <button class="slot-btn" type="button" data-branch="B" data-index="0" aria-label="Branch B slot 1: empty gap. Activate to select this slot.">
+                        <span class="glow" aria-hidden="true"></span>
+                        <span class="slot-icon" aria-hidden="true"></span>
+                        <span class="slot-name">Empty</span>
+                        <span class="slot-sub">Branch B, slot 1</span>
+                      </button>
+                      <div class="slot-mini-row">
+                        <button class="mini-btn probe-btn" type="button" data-branch="B" data-index="0" aria-pressed="false" hidden>Probe V</button>
+                        <button class="mini-btn switch-toggle-btn" type="button" data-branch="B" data-index="0" hidden>Open switch</button>
+                      </div>
+                    </div>
+                    <div class="slot-wrap">
+                      <button class="slot-btn" type="button" data-branch="B" data-index="1" aria-label="Branch B slot 2: empty gap. Activate to select this slot.">
+                        <span class="glow" aria-hidden="true"></span>
+                        <span class="slot-icon" aria-hidden="true"></span>
+                        <span class="slot-name">Empty</span>
+                        <span class="slot-sub">Branch B, slot 2</span>
+                      </button>
+                      <div class="slot-mini-row">
+                        <button class="mini-btn probe-btn" type="button" data-branch="B" data-index="1" aria-pressed="false" hidden>Probe V</button>
+                        <button class="mini-btn switch-toggle-btn" type="button" data-branch="B" data-index="1" hidden>Open switch</button>
+                      </div>
+                    </div>
+                    <div class="slot-wrap">
+                      <button class="slot-btn" type="button" data-branch="B" data-index="2" aria-label="Branch B slot 3: empty gap. Activate to select this slot.">
+                        <span class="glow" aria-hidden="true"></span>
+                        <span class="slot-icon" aria-hidden="true"></span>
+                        <span class="slot-name">Empty</span>
+                        <span class="slot-sub">Branch B, slot 3</span>
+                      </button>
+                      <div class="slot-mini-row">
+                        <button class="mini-btn probe-btn" type="button" data-branch="B" data-index="2" aria-pressed="false" hidden>Probe V</button>
+                        <button class="mini-btn switch-toggle-btn" type="button" data-branch="B" data-index="2" hidden>Open switch</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="return-wire" aria-hidden="true">
+              <span>Return wire</span><span class="rw-line"></span><span>Main current flows here</span>
+            </div>
+
+            <div class="short-alert" id="shortAlert" role="alert" hidden>
+              <svg class="spark-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <path class="spark-bolt" d="M26 3 10 27h10l-3 18L35 19H24l5-16z"/>
+              </svg>
+              <div>
+                <strong>Short circuit! Current would be enormous — real wires melt.</strong>
+                <p id="shortDetail">A branch with 0 &Omega; connects straight across the battery. Add a bulb or resistor, or open a switch, to fix it.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-amber" id="closeBtn" type="button" aria-pressed="false">Close circuit</button>
+            <button class="btn btn-ghost" id="clearBtn" type="button">Clear board</button>
+          </div>
+          <p class="hint"><strong>How to play:</strong> click a slot to select it, then pick a component below. Click a placed component to remove it. Use a switch&rsquo;s Open / Close button to work it. Use Probe V to put the voltmeter across a component. Then close the circuit.</p>
+        </div>
+
+        <div class="card">
+          <h3>Components</h3>
+          <p class="card-sub">Pick a component to place it into the selected slot.</p>
+          <div class="palette" role="group" aria-label="Components you can place">
+            <button class="pal-btn" type="button" data-place="bulb6" aria-label="Place a bulb, 6 ohms, into the selected slot">
+              <svg viewBox="0 0 48 36" aria-hidden="true" focusable="false"><circle cx="24" cy="14" r="9" fill="#EDF4EE" stroke="#123B2A" stroke-width="2.2"/><path d="M19 15l2.5-4 2.5 6 2.5-6 2.5 4" fill="none" stroke="#55655C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 23v4h8v-4M18 27h12" fill="none" stroke="#123B2A" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span><span class="pal-name">Bulb</span><span class="pal-sub">6 &Omega;</span></span>
+            </button>
+            <button class="pal-btn" type="button" data-place="bulb12" aria-label="Place a bulb, 12 ohms, into the selected slot">
+              <svg viewBox="0 0 48 36" aria-hidden="true" focusable="false"><circle cx="24" cy="14" r="9" fill="#EDF4EE" stroke="#123B2A" stroke-width="2.2"/><path d="M19 15l2.5-4 2.5 6 2.5-6 2.5 4" fill="none" stroke="#55655C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 23v4h8v-4M18 27h12" fill="none" stroke="#123B2A" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span><span class="pal-name">Bulb</span><span class="pal-sub">12 &Omega; (dimmer, slower)</span></span>
+            </button>
+            <button class="pal-btn" type="button" data-place="resistor" aria-label="Place a resistor, 4 ohms, into the selected slot">
+              <svg viewBox="0 0 48 36" aria-hidden="true" focusable="false"><path d="M2 18h6l3-8 6 16 6-16 6 16 6-16 3 8h8" fill="none" stroke="#147A4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><span class="pal-name">Resistor</span><span class="pal-sub">4 &Omega;</span></span>
+            </button>
+            <button class="pal-btn" type="button" data-place="switch" aria-label="Place a switch, closed at first, into the selected slot">
+              <svg viewBox="0 0 48 36" aria-hidden="true" focusable="false"><path d="M2 18h13" stroke="#123B2A" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="18" r="2.6" fill="#123B2A"/><path d="M16 18h17" stroke="#123B2A" stroke-width="2.4" stroke-linecap="round"/><circle cx="34" cy="18" r="2.6" fill="#123B2A"/><path d="M37 18h9" stroke="#123B2A" stroke-width="2.4" stroke-linecap="round"/></svg>
+              <span><span class="pal-name">Switch</span><span class="pal-sub">0 &Omega; closed, blocks when open</span></span>
+            </button>
+            <button class="pal-btn" type="button" data-place="wire" aria-label="Place a wire link, 0 ohms, into the selected slot">
+              <svg viewBox="0 0 48 36" aria-hidden="true" focusable="false"><path d="M2 18h44" stroke="#123B2A" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="18" r="2.4" fill="#123B2A"/><circle cx="34" cy="18" r="2.4" fill="#123B2A"/></svg>
+              <span><span class="pal-name">Wire link</span><span class="pal-sub">0 &Omega; straight wire</span></span>
+            </button>
+            <button class="pal-btn" type="button" data-place="empty" aria-label="Clear the selected slot, leaving an empty gap">
+              <svg viewBox="0 0 48 36" aria-hidden="true" focusable="false"><rect x="10" y="6" width="28" height="24" rx="4" fill="none" stroke="#55655C" stroke-width="2.2" stroke-dasharray="5 4"/><path d="M18 14l12 8M30 14l-12 8" stroke="#55655C" stroke-width="2" stroke-linecap="round"/></svg>
+              <span><span class="pal-name">Empty gap</span><span class="pal-sub">Open circuit, no current</span></span>
+            </button>
+          </div>
+          <p class="selected-slot" id="selectedSlotText">Selected slot: <span class="sel-name">Branch B, slot 1</span></p>
+        </div>
+      </div>
+
+      <aside class="bench-side">
+        <div class="card">
+          <h2>Meters</h2>
+          <div class="meters-grid">
+            <div class="meter" id="ammeterCard">
+              <p class="meter-name">Ammeter (main current)</p>
+              <svg class="gauge-svg" viewBox="0 0 120 74" role="img" aria-label="Ammeter gauge, 0 to 6 amps" focusable="false">
+                <path class="gauge-face" d="M12 54 A48 48 0 0 1 108 54 Z"/>
+                <path class="gauge-tick" d="M12 54 L20 54"/>
+                <path class="gauge-tick" d="M18 30 L25 34"/>
+                <path class="gauge-tick" d="M36 12 L40 19"/>
+                <path class="gauge-tick" d="M60 6 L60 14"/>
+                <path class="gauge-tick" d="M84 12 L80 19"/>
+                <path class="gauge-tick" d="M102 30 L95 34"/>
+                <path class="gauge-tick" d="M108 54 L100 54"/>
+                <text class="gauge-num" x="26" y="58" text-anchor="middle">0</text>
+                <text class="gauge-num" x="31" y="38" text-anchor="middle">2</text>
+                <text class="gauge-num" x="60" y="22" text-anchor="middle">3</text>
+                <text class="gauge-num" x="89" y="38" text-anchor="middle">4</text>
+                <text class="gauge-num" x="94" y="58" text-anchor="middle">6</text>
+                <g id="ammeterNeedle" style="transform: rotate(-90deg);">
+                  <line class="needle-line" x1="60" y1="54" x2="60" y2="18"/>
+                </g>
+                <circle class="needle-hub" cx="60" cy="54" r="4"/>
+              </svg>
+              <div class="meter-value" id="ammeterVal">0.00 A</div>
+              <p class="meter-sub" id="ammeterState">Circuit is open. Close it to measure current.</p>
+            </div>
+            <div class="meter">
+              <p class="meter-name">Voltmeter</p>
+              <div class="meter-value" id="voltmeterVal">12.0 V</div>
+              <p class="meter-sub" id="voltmeterFor">Across the battery. Press Probe V on a component to measure across it.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Working</h2>
+          <p class="card-sub">Ohm&rsquo;s law: V = I &times; R, so I = V &divide; R. Every number below is substituted for you.</p>
+          <div id="readout" aria-live="polite">
+            <p class="readout-status" id="circuitStatus">The circuit is not closed yet.</p>
+            <ol class="working-list" id="readoutList"></ol>
+            <ul class="comp-list" id="componentList" aria-label="Voltage across each placed component"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Circuit quests</h2>
+          <p class="quest-progress" id="circuitQuestProgress">0 of 5 quests done. Each quest is worth 100 points.</p>
+          <ul class="quest-list" id="circuitQuestList">
+            <li class="quest-item" data-quest="light-one">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Light one bulb</span><span class="quest-desc">Close the circuit with a glowing bulb (at least 0.5 W in it).</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="light-two-parallel">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Light two bulbs in parallel</span><span class="quest-desc">Parallel mode, with a lit bulb in Branch A and a lit bulb in Branch B.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="equal-bright">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Make the two bulbs equally bright</span><span class="quest-desc">Two lit bulbs with almost the same power (within about 10%).</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="double-bright">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Make one bulb twice as bright</span><span class="quest-desc">In parallel, one lit bulb uses about twice the power of the other. Hint: try 6 &Omega; against 12 &Omega;.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="two-amp">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Calculate it: exactly 2 A</span><span class="quest-desc">Set the battery, mode and components so the main current is exactly 2.00 A.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= Bench 2: Motion Sandbox ================= -->
+  <section id="panel-motion" role="tabpanel" aria-labelledby="tab-motion" tabindex="0" hidden>
+    <div class="bench-grid">
+      <div class="bench-main">
+        <div class="card">
+          <h2>Launch the car</h2>
+          <p class="card-sub">Newton&rsquo;s second law: a = F &divide; m. More force means faster acceleration. More mass means slower.</p>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label for="massRange">Mass of the car</label>
+              <output class="slider-out" id="massOut" for="massRange">2 kg</output>
+            </div>
+            <input type="range" id="massRange" min="1" max="6" step="1" value="2">
+            <div class="slider-scale" aria-hidden="true"><span>1 kg</span><span>6 kg</span></div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label for="forceRange">Pushing force</label>
+              <output class="slider-out" id="forceOut" for="forceRange">10 N</output>
+            </div>
+            <input type="range" id="forceRange" min="2" max="20" step="1" value="10">
+            <div class="slider-scale" aria-hidden="true"><span>2 N</span><span>20 N</span></div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label for="timeRange">Run time</label>
+              <output class="slider-out" id="timeOut" for="timeRange">8 s</output>
+            </div>
+            <input type="range" id="timeRange" min="2" max="12" step="1" value="8">
+            <div class="slider-scale" aria-hidden="true"><span>2 s</span><span>12 s</span></div>
+          </div>
+
+          <p class="accel-line" id="accelOut">a = F &divide; m = 10 &divide; 2 = <strong>5.00 m/s&sup2;</strong> (starting speed u = 0)</p>
+
+          <div class="action-row">
+            <button class="btn btn-primary" id="runBtn" type="button">Run</button>
+          </div>
+
+          <div class="motion-readouts" style="margin-top:16px;">
+            <div class="meter"><p class="meter-name">Time</p><div class="meter-value" id="tVal">0.0 s</div></div>
+            <div class="meter"><p class="meter-name">Speed v</p><div class="meter-value" id="vVal">0.0 m/s</div></div>
+            <div class="meter"><p class="meter-name">Distance s</p><div class="meter-value" id="sVal">0.0 m</div></div>
+          </div>
+          <p class="motion-status" id="motionStatus" role="status" aria-live="polite">Press Run to launch the car.</p>
+        </div>
+
+        <div class="card">
+          <h3>Road strip</h3>
+          <p class="card-sub">The car starts from rest (u = 0) and accelerates on a 100 m road. The amber line marks the 50 m quest finish.</p>
+          <div class="road-wrap">
+            <div class="road-track" id="roadTrack">
+              <div class="road-progress" id="roadProgress" aria-hidden="true"></div>
+              <div class="road-surface" aria-hidden="true"></div>
+              <div class="finish-marker m50" aria-hidden="true"></div>
+              <div class="finish-marker m100" aria-hidden="true"></div>
+              <div class="car" id="car" aria-hidden="true">
+                <svg viewBox="0 0 88 42" focusable="false">
+                  <path class="car-body" d="M4 32 L8 20 L24 17 L34 8 L56 8 L66 17 L80 21 L84 32 Z"/>
+                  <path class="car-window" d="M36 15 L42 10 L52 10 L52 15 Z"/>
+                  <path class="car-window" d="M55 10 L62 15 L55 15 Z"/>
+                  <circle class="car-wheel" cx="20" cy="33" r="7"/>
+                  <circle class="car-wheel" cx="66" cy="33" r="7"/>
+                  <circle class="car-hub" cx="20" cy="33" r="2.6"/>
+                  <circle class="car-hub" cx="66" cy="33" r="2.6"/>
+                </svg>
+              </div>
+            </div>
+            <div class="road-labels" aria-hidden="true">
+              <span class="rl0">0 m</span>
+              <span class="rl50">50 m quest finish</span>
+              <span class="rl100">100 m</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="bench-side">
+        <div class="card">
+          <h2>Speed&ndash;time graph</h2>
+          <canvas class="graph-canvas" id="vtGraph" width="640" height="300" role="img" aria-label="Speed against time graph. Speed grows in a straight line because acceleration is constant."></canvas>
+          <p class="graph-note">The dashed line shows the whole planned run. The amber line is drawn live as the car moves.</p>
+          <ul class="formula-list" id="motionWorking" aria-live="polite" style="margin-top:10px;">
+            <li class="eq" data-mw="a">a = F &divide; m = 10 &divide; 2 = 5.00 m/s&sup2;</li>
+            <li data-mw="v">v = a &times; t = 5.00 &times; 0.0 = 0.0 m/s</li>
+            <li data-mw="s">s = &frac12; a t&sup2; = 0.5 &times; 5.00 &times; 0.0&sup2; = 0.0 m</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Motion quests</h2>
+          <p class="quest-progress" id="motionQuestProgress">0 of 2 quests done. Each quest is worth 100 points.</p>
+          <ul class="quest-list">
+            <li class="quest-item" data-quest="reach-ten">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Reach 10 m/s</span><span class="quest-desc">Pick a force and mass, press Run, and get the speed readout to 10 m/s or more.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="travel-fifty">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Travel 50 m</span><span class="quest-desc">Keep accelerating until the car passes the 50 m marker.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= Bench 3: Waves Lab ================= -->
+  <section id="panel-waves" role="tabpanel" aria-labelledby="tab-waves" tabindex="0" hidden>
+    <div class="bench-grid">
+      <div class="bench-main">
+        <div class="card">
+          <h2>Waves Lab — the wave equation v = f&lambda;</h2>
+          <p class="card-sub">A signal generator sends a wave through a medium. Every wave obeys
+          <strong>v = f &times; &lambda;</strong> and <strong>T = 1 &divide; f</strong>. The screen shows a true-scale
+          <strong>2.0 m window</strong>: turning frequency up squeezes the wavelength down. (The moving picture is slowed down — it is not running at the real frequency.)</p>
+
+          <div class="slider-block">
+            <div class="slider-head"><label for="waveFreq">Frequency f</label><output class="slider-out" id="waveFreqOut" for="waveFreq">340 Hz</output></div>
+            <input type="range" id="waveFreq" min="20" max="2000" step="10" value="340">
+            <div class="slider-scale" aria-hidden="true"><span>20 Hz</span><span>2000 Hz</span></div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head"><label for="waveAmp">Amplitude</label><output class="slider-out" id="waveAmpOut" for="waveAmp">5 cm</output></div>
+            <input type="range" id="waveAmp" min="1" max="10" step="1" value="5">
+            <div class="slider-scale" aria-hidden="true"><span>small</span><span>large</span></div>
+          </div>
+
+          <div class="control-row">
+            <fieldset class="control-group">
+              <legend>Medium (wave speed v)</legend>
+              <div class="segmented" role="group" aria-label="Wave medium and speed">
+                <button class="seg-btn wave-medium-btn" type="button" data-medium="air" aria-pressed="true">Sound in air, 340 m/s</button>
+                <button class="seg-btn wave-medium-btn" type="button" data-medium="water" aria-pressed="false">Water, 1500 m/s</button>
+                <button class="seg-btn wave-medium-btn" type="button" data-medium="steel" aria-pressed="false">Steel, 5000 m/s</button>
+              </div>
+            </fieldset>
+            <fieldset class="control-group">
+              <legend>View</legend>
+              <div class="segmented" role="group" aria-label="Wave view">
+                <button class="seg-btn wave-view-btn" type="button" data-view="transverse" aria-pressed="true">Transverse wave</button>
+                <button class="seg-btn wave-view-btn" type="button" data-view="longitudinal" aria-pressed="false">Sound particles</button>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="slider-block" style="margin-top:14px;">
+            <div class="slider-head"><label for="marker1Range">Marker 1 position</label><output class="slider-out" id="marker1Out" for="marker1Range">0.16 m</output></div>
+            <input type="range" id="marker1Range" min="0" max="100" step="1" value="8">
+          </div>
+          <div class="slider-block">
+            <div class="slider-head"><label for="marker2Range">Marker 2 position</label><output class="slider-out" id="marker2Out" for="marker2Range">0.66 m</output></div>
+            <input type="range" id="marker2Range" min="0" max="100" step="1" value="33">
+            <div class="slider-scale" aria-hidden="true"><span>screen left (2.0 m window)</span><span>screen right</span></div>
+          </div>
+          <p class="hint">Drop the two markers one wavelength apart (crest to crest works well) — or click the picture to move the nearer marker. The separation is measured for you below.</p>
+
+          <div class="action-row">
+            <button class="btn btn-ghost" id="waveRecordBtn" type="button">Record this frequency as my start</button>
+          </div>
+          <p class="hint" id="waveStartNote">Start frequency recorded: <strong>340 Hz</strong>. Now double it and watch &lambda;.</p>
+        </div>
+
+        <div class="card">
+          <h3>Live wave picture</h3>
+          <canvas class="new-canvas clickable" id="waveCanvas" width="640" height="260" role="img" tabindex="0"
+            aria-label="Transverse sine wave in air at 340 hertz, wavelength 1 metre."></canvas>
+          <p class="legend-row" aria-hidden="true">
+            <span><span class="sw green"></span>The wave</span>
+            <span><span class="sw amber"></span>Markers 1 and 2</span>
+            <span><span class="sw deep"></span>Zero line</span>
+          </p>
+          <p class="graph-note" id="waveViewNote">Transverse wave: the medium moves up and down while the wave travels sideways. The amber markers measure along the top.</p>
+        </div>
+      </div>
+
+      <aside class="bench-side">
+        <div class="card">
+          <h2>Working</h2>
+          <div class="motion-readouts" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            <div class="meter"><p class="meter-name">Wavelength &lambda;</p><div class="meter-value" id="lambdaVal">1.00 m</div></div>
+            <div class="meter"><p class="meter-name">Period T</p><div class="meter-value" id="periodVal">0.00294 s</div></div>
+          </div>
+          <ul class="formula-list" id="waveWorking" aria-live="polite">
+            <li class="eq">&lambda; = v &divide; f = 340 &divide; 340 = 1.00 m</li>
+            <li>T = 1 &divide; f = 1 &divide; 340 = 0.00294 s</li>
+            <li>Check: f &times; &lambda; = 340 &times; 1.00 = 340 m/s = v</li>
+            <li>Markers: 0.66 &minus; 0.16 = 0.50 m apart</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Waves quests</h2>
+          <p class="quest-progress" id="wavesQuestProgress">0 of 3 quests done. Each quest is worth 100 points.</p>
+          <ul class="quest-list">
+            <li class="quest-item" data-quest="wave-half-metre">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Tune to a 0.5 m wavelength in air</span><span class="quest-desc">In air (340 m/s), set the frequency so &lambda; = v &divide; f is 0.50 m. Hint: f = 340 &divide; 0.5.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="wave-double-freq">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Double the frequency — what happens to lambda?</span><span class="quest-desc">Record a start frequency, then set exactly double it. The speed stays the same, so &lambda; must halve.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="wave-measure-lambda">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Measure one wavelength with the markers</span><span class="quest-desc">Place markers 1 and 2 exactly one wavelength apart (within 10% of &lambda;).</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= Bench 4: Forces Lab ================= -->
+  <section id="panel-forces" role="tabpanel" aria-labelledby="tab-forces" tabindex="0" hidden>
+    <div class="bench-grid">
+      <div class="bench-main">
+        <div class="card">
+          <h2>Forces Lab — friction on flat ground</h2>
+          <p class="card-sub">Push a block. Weight N = mg presses it to the ground (g = 10 m/s&sup2;). Friction fights back:
+          static friction can grow up to &mu;<sub>s</sub>N = 0.40N; once sliding, kinetic friction is &mu;<sub>k</sub>N = 0.25N.
+          Only the <strong>net force</strong> accelerates the block: a = F<sub>net</sub> &divide; m.</p>
+
+          <div class="slider-block">
+            <div class="slider-head"><label for="forcesMass">Mass of the block</label><output class="slider-out" id="forcesMassOut" for="forcesMass">4 kg</output></div>
+            <input type="range" id="forcesMass" min="1" max="10" step="1" value="4">
+            <div class="slider-scale" aria-hidden="true"><span>1 kg</span><span>10 kg</span></div>
+          </div>
+          <div class="slider-block">
+            <div class="slider-head"><label for="forcesApplied">Applied force</label><output class="slider-out" id="forcesAppliedOut" for="forcesApplied">10 N</output></div>
+            <input type="range" id="forcesApplied" min="0" max="60" step="1" value="10">
+            <div class="slider-scale" aria-hidden="true"><span>0 N</span><span>60 N</span></div>
+          </div>
+
+          <fieldset class="control-group">
+            <legend>Surface / friction type</legend>
+            <div class="segmented" role="group" aria-label="Friction type">
+              <button class="seg-btn friction-btn" type="button" data-friction="none" aria-pressed="false">No friction (ice)</button>
+              <button class="seg-btn friction-btn" type="button" data-friction="static" aria-pressed="true">Static (&mu;<sub>s</sub> = 0.40)</button>
+              <button class="seg-btn friction-btn" type="button" data-friction="kinetic" aria-pressed="false">Kinetic, sliding (&mu;<sub>k</sub> = 0.25)</button>
+            </div>
+          </fieldset>
+
+          <h3 class="sub-head">Free-body picture (flat)</h3>
+          <canvas class="new-canvas" id="forcesCanvas" width="640" height="240" role="img"
+            aria-label="Free body diagram of a block on the ground with applied force, friction, weight and normal force arrows."></canvas>
+          <p class="legend-row" aria-hidden="true">
+            <span><span class="sw amber"></span>Applied force</span>
+            <span><span class="sw red"></span>Friction</span>
+            <span><span class="sw deep"></span>Weight mg (down)</span>
+            <span><span class="sw green"></span>Normal N (up)</span>
+          </p>
+          <p class="motion-status" id="forcesStatus" role="status" aria-live="polite">Static friction is holding the block still.</p>
+        </div>
+
+        <div class="card">
+          <h3>Incline variant — resolving the weight</h3>
+          <p class="card-sub">On a slope, the weight splits into two parts along the slope&rsquo;s directions:
+          <strong>mg sin&theta;</strong> pulling the block down the slope, and <strong>mg cos&theta;</strong> pressing it into the slope.</p>
+
+          <div class="slider-block">
+            <div class="slider-head"><label for="inclineAngle">Incline angle &theta;</label><output class="slider-out" id="inclineAngleOut" for="inclineAngle">10&deg;</output></div>
+            <input type="range" id="inclineAngle" min="0" max="60" step="1" value="10">
+            <div class="slider-scale" aria-hidden="true"><span>0&deg; flat</span><span>60&deg; steep</span></div>
+          </div>
+
+          <fieldset class="control-group">
+            <legend>Incline surface</legend>
+            <div class="segmented" role="group" aria-label="Incline friction">
+              <button class="seg-btn incline-mu-btn" type="button" data-mu="0.4" aria-pressed="true">Rough (&mu;<sub>s</sub> = 0.40)</button>
+              <button class="seg-btn incline-mu-btn" type="button" data-mu="0" aria-pressed="false">No friction</button>
+            </div>
+          </fieldset>
+
+          <canvas class="new-canvas" id="inclineCanvas" width="640" height="270" role="img"
+            aria-label="Block on an incline with weight and its mg sin theta and mg cos theta component arrows."></canvas>
+          <p class="legend-row" aria-hidden="true">
+            <span><span class="sw deep"></span>Weight mg</span>
+            <span><span class="sw amber"></span>mg sin&theta; down the slope</span>
+            <span><span class="sw green"></span>mg cos&theta; into the slope</span>
+          </p>
+          <p class="motion-status" id="inclineStatus" role="status" aria-live="polite">The block is held by friction on the slope.</p>
+        </div>
+      </div>
+
+      <aside class="bench-side">
+        <div class="card">
+          <h2>Working</h2>
+          <ul class="formula-list" id="forcesWorking" aria-live="polite">
+            <li class="eq">N = mg = 4 &times; 10 = 40 N</li>
+            <li>Max static friction = &mu;<sub>s</sub>N = 0.40 &times; 40 = 16.0 N</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Incline working</h2>
+          <ul class="formula-list" id="inclineWorking" aria-live="polite">
+            <li class="eq">mg sin&theta; = 40 &times; sin 10&deg; = 6.9 N down the slope</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Forces quests</h2>
+          <p class="quest-progress" id="forcesQuestProgress">0 of 3 quests done. Each quest is worth 100 points.</p>
+          <ul class="quest-list">
+            <li class="quest-item" data-quest="overcome-friction">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Overcome friction and move the block</span><span class="quest-desc">Push harder than the friction grip so the net force is positive and the block accelerates.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="static-hold">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Hold still with static friction</span><span class="quest-desc">With a real push applied (not zero), keep the block perfectly still: static friction exactly matches your push.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="just-slides">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Find the angle where it just slides</span><span class="quest-desc">On the rough incline, creep &theta; up until mg sin&theta; just beats &mu;<sub>s</sub> mg cos&theta; — within about 2&deg; of the tipping point.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= Bench 5: Pressure Lab ================= -->
+  <section id="panel-pressure" role="tabpanel" aria-labelledby="tab-pressure" tabindex="0" hidden>
+    <div class="bench-grid">
+      <div class="bench-main">
+        <div class="card">
+          <h2>Pressure in Fluids Lab — p = &rho;gh</h2>
+          <p class="card-sub">Liquid pressure grows with depth: <strong>p = &rho; &times; g &times; h</strong> (g = 10 m/s&sup2;).
+          Drag the diver (or use the slider) to change h, the depth of liquid <em>above</em> the diver. Pressures shown are
+          gauge pressure (above the surface pressure).</p>
+
+          <fieldset class="control-group">
+            <legend>Liquid</legend>
+            <div class="segmented" role="group" aria-label="Liquid in the tank">
+              <button class="seg-btn liquid-btn" type="button" data-liquid="water" aria-pressed="true">Water, 1000 kg/m&sup3;</button>
+              <button class="seg-btn liquid-btn" type="button" data-liquid="oil" aria-pressed="false">Oil, 850 kg/m&sup3;</button>
+              <button class="seg-btn liquid-btn" type="button" data-liquid="mercury" aria-pressed="false">Mercury, 13600 kg/m&sup3;</button>
+            </div>
+          </fieldset>
+
+          <div class="slider-block" style="margin-top:14px;">
+            <div class="slider-head"><label for="tankDepth">Tank depth (liquid surface height)</label><output class="slider-out" id="tankDepthOut" for="tankDepth">20 m</output></div>
+            <input type="range" id="tankDepth" min="5" max="30" step="1" value="20">
+            <div class="slider-scale" aria-hidden="true"><span>5 m</span><span>30 m</span></div>
+          </div>
+          <div class="slider-block">
+            <div class="slider-head"><label for="diverDepth">Diver depth h</label><output class="slider-out" id="diverDepthOut" for="diverDepth">10 m</output></div>
+            <input type="range" id="diverDepth" min="0" max="30" step="0.5" value="10">
+            <div class="slider-scale" aria-hidden="true"><span>surface</span><span>tank bottom region</span></div>
+          </div>
+          <div class="slider-block">
+            <div class="slider-head"><label for="panelHeight">Dam panel height (panel is 10 m wide)</label><output class="slider-out" id="panelHeightOut" for="panelHeight">3 m</output></div>
+            <input type="range" id="panelHeight" min="1" max="6" step="0.5" value="3">
+            <div class="slider-scale" aria-hidden="true"><span>1 m</span><span>6 m</span></div>
+          </div>
+          <p class="hint">You can also drag the diver up and down directly in the picture.</p>
+        </div>
+
+        <div class="card">
+          <h3>Tank picture</h3>
+          <canvas class="new-canvas clickable" id="pressureCanvas" width="640" height="360" role="img" tabindex="0"
+            aria-label="Tank of liquid with a diver marker at depth and a dam panel at the bottom."></canvas>
+          <p class="legend-row" aria-hidden="true">
+            <span><span class="sw green"></span>Liquid column</span>
+            <span><span class="sw amber"></span>Diver (depth h)</span>
+            <span><span class="sw deep"></span>Dam panel</span>
+          </p>
+        </div>
+      </div>
+
+      <aside class="bench-side">
+        <div class="card">
+          <h2>Working</h2>
+          <div class="motion-readouts" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            <div class="meter"><p class="meter-name">Pressure at diver</p><div class="meter-value" id="pressureVal">100 kPa</div></div>
+            <div class="meter"><p class="meter-name">Force on dam panel</p><div class="meter-value" id="damForceVal">5.55 MN</div></div>
+          </div>
+          <ul class="formula-list" id="pressureWorking" aria-live="polite">
+            <li class="eq">p = &rho;gh = 1000 &times; 10 &times; 10 = 100 000 Pa = 100 kPa</li>
+            <li>F<sub>dam</sub> = p<sub>centre</sub> &times; A</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Same depth, three liquids</h2>
+          <p class="card-sub">Live comparison at the diver&rsquo;s current depth h:</p>
+          <table class="compare-table" aria-label="Pressure at the current depth in water, oil and mercury">
+            <thead><tr><th scope="col">Liquid</th><th scope="col">&rho; (kg/m&sup3;)</th><th scope="col">p at this depth</th></tr></thead>
+            <tbody>
+              <tr><td>Water</td><td>1000</td><td id="cmpWater">100 kPa</td></tr>
+              <tr><td>Oil</td><td>850</td><td id="cmpOil">85 kPa</td></tr>
+              <tr><td>Mercury</td><td>13600</td><td id="cmpMercury">1360 kPa</td></tr>
+            </tbody>
+          </table>
+          <p class="hint">Mercury is 13.6&times; as dense as water, so at the same depth it presses 13.6&times; harder.</p>
+        </div>
+
+        <div class="card">
+          <h2>Pressure quests</h2>
+          <p class="quest-progress" id="pressureQuestProgress">0 of 2 quests done. Each quest is worth 100 points.</p>
+          <ul class="quest-list">
+            <li class="quest-item" data-quest="pressure-200kpa">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Reach 200 kPa</span><span class="quest-desc">Get the gauge pressure at the diver to 200 kPa or more. Deep water — or a heavy liquid — will do it.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="pressure-compare">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Same depth: mercury vs water</span><span class="quest-desc">Put the diver at one depth in water, then switch to mercury <em>without</em> moving the diver, and compare the gauges.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= Bench 6: Light & Optics ================= -->
+  <section id="panel-optics" role="tabpanel" aria-labelledby="tab-optics" tabindex="0" hidden>
+    <div class="bench-grid">
+      <div class="bench-main">
+        <div class="card">
+          <h2>Light &amp; Optics Bench — reflection &amp; refraction</h2>
+          <p class="card-sub">Angles are measured from the <strong>normal</strong> (the dashed line at 90&deg; to the surface).
+          Mirror: &theta;<sub>r</sub> = &theta;<sub>i</sub>. Water surface: <strong>n<sub>1</sub> sin&theta;<sub>1</sub> = n<sub>2</sub> sin&theta;<sub>2</sub></strong>
+          (air n = 1.00, water n = 1.33). Leaving water for air, past the critical angle light cannot escape at all.</p>
+
+          <fieldset class="control-group">
+            <legend>Ray box mode</legend>
+            <div class="segmented" role="group" aria-label="Optics mode">
+              <button class="seg-btn optics-mode-btn" type="button" data-optics="mirror" aria-pressed="true">Plane mirror (reflection)</button>
+              <button class="seg-btn optics-mode-btn" type="button" data-optics="water" aria-pressed="false">Water surface (refraction)</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="control-group" id="opticsDirGroup" style="margin-top:12px;">
+            <legend>Direction at the water surface</legend>
+            <div class="segmented" role="group" aria-label="Refraction direction">
+              <button class="seg-btn optics-dir-btn" type="button" data-dir="air2water" aria-pressed="true">Air &rarr; water (bends to normal)</button>
+              <button class="seg-btn optics-dir-btn" type="button" data-dir="water2air" aria-pressed="false">Water &rarr; air (bends away / TIR)</button>
+            </div>
+          </fieldset>
+
+          <div class="slider-block" style="margin-top:14px;">
+            <div class="slider-head"><label for="opticsAngle">Angle of incidence &theta;<sub>1</sub> (from normal)</label><output class="slider-out" id="opticsAngleOut" for="opticsAngle">40&deg;</output></div>
+            <input type="range" id="opticsAngle" min="0" max="80" step="1" value="40">
+            <div class="slider-scale" aria-hidden="true"><span>0&deg; along normal</span><span>80&deg; grazing</span></div>
+          </div>
+          <p class="hint" id="opticsTargetHint">Target: the star sits where the reflected ray lands when &theta;<sub>i</sub> = 40&deg;. Aim the ray box at it.</p>
+          <p class="motion-status" id="opticsStatus" role="status" aria-live="polite">Reflection: &theta;r equals &theta;i.</p>
+        </div>
+
+        <div class="card">
+          <h3>Ray box picture</h3>
+          <canvas class="new-canvas" id="opticsCanvas" width="640" height="360" role="img"
+            aria-label="Ray box showing incidence angle, normal and outgoing ray."></canvas>
+          <div class="alert-box" id="tirAlert" role="alert" hidden>
+            <strong>Total internal reflection!</strong>
+            <p id="tirDetail">sin&theta;<sub>2</sub> would exceed 1 — no refracted ray can exist. The light is trapped and reflects inside the water. This is how optical fibres carry light.</p>
+          </div>
+          <div class="ok-box" id="targetHitBox" hidden>
+            <strong>Target hit!</strong>
+            <p>The reflected ray passes through the star. &theta;<sub>r</sub> = &theta;<sub>i</sub> = 40&deg;.</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="bench-side">
+        <div class="card">
+          <h2>Working</h2>
+          <ul class="formula-list" id="opticsWorking" aria-live="polite">
+            <li class="eq">&theta;<sub>r</sub> = &theta;<sub>i</sub> = 40&deg;</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Optics quests</h2>
+          <p class="quest-progress" id="opticsQuestProgress">0 of 3 quests done. Each quest is worth 100 points.</p>
+          <ul class="quest-list">
+            <li class="quest-item" data-quest="optics-hit-target">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Hit the target with the reflected ray</span><span class="quest-desc">In mirror mode, set &theta;<sub>i</sub> so the reflected ray passes through the star (within about 2&deg;).</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="optics-tir">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Cause total internal reflection</span><span class="quest-desc">Send light from water into air past the critical angle (about 49&deg;) until no ray escapes.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+            <li class="quest-item" data-quest="optics-bend-normal">
+              <svg class="quest-check" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="check-ring" cx="13" cy="13" r="10"/><path class="check-tick" d="M8 13.5l3.5 3.5L18 9.5"/></svg>
+              <span class="quest-body"><span class="quest-title">Bend towards the normal at 45&deg;</span><span class="quest-desc">Air &rarr; water at &theta;<sub>1</sub> &asymp; 45&deg;: show Snell&rsquo;s law bending the ray towards the normal.</span></span>
+              <span class="quest-state">+100 points</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <p class="footer-note">Ideal components are assumed: wires and closed switches have no resistance, and the battery holds its voltage. Progress is saved on this device only. Forces and Pressure benches use the school value g = 10 m/s&sup2;, stated on each bench.</p>
+  <p class="visually-hidden" id="announcer" aria-live="polite"></p>
+</div>
+
+<script>
+'use strict';
+
+/* ============ Pure model layer (no DOM) — also exercised by tests ============ */
+
+var STORE_KEY = 'scienceprep_lab_physics_v1';
+var POINTS_PER_QUEST = 100;
+var LIT_POWER_W = 0.5;      /* a bulb counts as lit for quests at or above this power */
+var GLOW_FULL_W = 24;       /* power at which bulb glow is full: 12 V across 6 ohms = 24 W */
+
+function compOhms(comp) {
+  if (!comp) return Infinity;
+  switch (comp.type) {
+    case 'bulb': return comp.ohms;
+    case 'resistor': return comp.ohms;
+    case 'wire': return 0;
+    case 'switch': return comp.closed ? 0 : Infinity;
+    default: return Infinity;
+  }
+}
+
+/* Branch resistance: any empty slot or open switch makes the branch open. */
+function branchResistance(slots) {
+  var total = 0;
+  for (var i = 0; i < slots.length; i++) {
+    var r = compOhms(slots[i]);
+    if (!isFinite(r)) return { ohms: Infinity, open: true };
+    total += r;
+  }
+  return { ohms: total, open: false };
+}
+
+function computeCircuitModel(model) {
+  var V = model.voltage;
+  var mode = model.mode;
+  var closed = !!model.mainClosed;
+  var branchA = branchResistance(model.branches.A);
+  var branchB = branchResistance(model.branches.B);
+
+  var result = {
+    voltage: V,
+    mode: mode,
+    mainClosed: closed,
+    short: false,
+    open: true,
+    rTotal: Infinity,
+    iMain: 0,
+    branchA: { ohms: branchA.ohms, open: branchA.open, current: 0, conducting: false, active: true },
+    branchB: { ohms: branchB.ohms, open: branchB.open, current: 0, conducting: false, active: mode !== 'single' },
+    components: []
+  };
+
+  function buildComponents(branchCurrentA, branchCurrentB) {
+    var comps = [];
+    var branches = { A: model.branches.A, B: model.branches.B };
+    var currents = { A: branchCurrentA, B: branchCurrentB };
+    ['A', 'B'].forEach(function (b) {
+      branches[b].forEach(function (comp, idx) {
+        var entry = {
+          branch: b, index: idx,
+          type: comp ? comp.type : 'empty',
+          ohms: comp ? compOhms(comp) : Infinity,
+          voltage: 0, power: 0, glow: 0
+        };
+        var current = currents[b];
+        if (comp && isFinite(current) && current > 0 && isFinite(entry.ohms)) {
+          entry.voltage = current * entry.ohms;
+          entry.power = current * current * entry.ohms;
+          if (comp.type === 'bulb') entry.glow = Math.min(1, entry.power / GLOW_FULL_W);
+        }
+        comps.push(entry);
+      });
+    });
+    return comps;
+  }
+
+  if (!closed) {
+    result.components = buildComponents(0, 0);
+    return result;
+  }
+
+  if (mode === 'single') {
+    if (branchA.open) {
+      result.components = buildComponents(0, 0);
+      return result;
+    }
+    if (branchA.ohms === 0) {
+      result.short = true; result.open = false; result.rTotal = 0; result.iMain = Infinity;
+      result.branchA.current = Infinity; result.branchA.conducting = true;
+      result.components = buildComponents(0, 0);
+      return result;
+    }
+    result.open = false;
+    result.rTotal = branchA.ohms;
+    result.iMain = V / result.rTotal;
+    result.branchA.current = result.iMain;
+    result.branchA.conducting = true;
+    result.components = buildComponents(result.iMain, 0);
+    return result;
+  }
+
+  if (mode === 'series') {
+    if (branchA.open || branchB.open) {
+      result.components = buildComponents(0, 0);
+      return result;
+    }
+    var rSeries = branchA.ohms + branchB.ohms;
+    if (rSeries === 0) {
+      result.short = true; result.open = false; result.rTotal = 0; result.iMain = Infinity;
+      result.branchA.current = Infinity; result.branchB.current = Infinity;
+      result.branchA.conducting = true; result.branchB.conducting = true;
+      result.components = buildComponents(0, 0);
+      return result;
+    }
+    result.open = false;
+    result.rTotal = rSeries;
+    result.iMain = V / rSeries;
+    result.branchA.current = result.iMain;
+    result.branchB.current = result.iMain;
+    result.branchA.conducting = true;
+    result.branchB.conducting = true;
+    result.components = buildComponents(result.iMain, result.iMain);
+    return result;
+  }
+
+  /* Parallel: each closed branch sits directly across the battery. */
+  var aCond = !branchA.open;
+  var bCond = !branchB.open;
+  var aShort = aCond && branchA.ohms === 0;
+  var bShort = bCond && branchB.ohms === 0;
+  if (aShort || bShort) {
+    result.short = true; result.open = false; result.rTotal = 0; result.iMain = Infinity;
+    result.branchA.current = aShort ? Infinity : 0;
+    result.branchB.current = bShort ? Infinity : 0;
+    result.branchA.conducting = aCond;
+    result.branchB.conducting = bCond;
+    result.components = buildComponents(0, 0);
+    return result;
+  }
+  var iA = aCond ? V / branchA.ohms : 0;
+  var iB = bCond ? V / branchB.ohms : 0;
+  if (!aCond && !bCond) {
+    result.components = buildComponents(0, 0);
+    return result;
+  }
+  result.open = false;
+  result.iMain = iA + iB;
+  result.rTotal = result.iMain > 0 ? V / result.iMain : Infinity;
+  result.branchA.current = iA;
+  result.branchB.current = iB;
+  result.branchA.conducting = aCond;
+  result.branchB.conducting = bCond;
+  result.components = buildComponents(iA, iB);
+  return result;
+}
+
+function litBulbs(result) {
+  return result.components.filter(function (c) { return c.type === 'bulb' && c.power >= LIT_POWER_W; });
+}
+
+function satisfiedCircuitQuests(result) {
+  var ids = [];
+  if (!result.mainClosed || result.short || result.open) return ids;
+  var lit = litBulbs(result);
+  if (lit.length >= 1) ids.push('light-one');
+  var litA = lit.filter(function (c) { return c.branch === 'A'; });
+  var litB = lit.filter(function (c) { return c.branch === 'B'; });
+  if (result.mode === 'parallel' && litA.length >= 1 && litB.length >= 1) ids.push('light-two-parallel');
+  if (lit.length >= 2) {
+    var sorted = lit.slice().sort(function (x, y) { return y.power - x.power; });
+    var ratio = sorted[0].power / sorted[1].power;
+    if (ratio <= 1.11) ids.push('equal-bright');
+    if (result.mode === 'parallel' && litA.length >= 1 && litB.length >= 1 &&
+        ratio >= 1.8 && ratio <= 2.2) ids.push('double-bright');
+  }
+  if (isFinite(result.iMain) && Math.abs(result.iMain - 2) < 0.005) ids.push('two-amp');
+  return ids;
+}
+
+function accelFrom(F, m) { return F / m; }
+function motionAt(a, t) { return { v: a * t, s: 0.5 * a * t * t }; }
+
+
+/* ===== New benches: pure model layer (no DOM) — also exercised by tests ===== */
+var G_SCHOOL = 10; /* WAEC-style school value, stated in the UI */
+var MU_STATIC = 0.40;
+var MU_KINETIC = 0.25;
+
+var WAVE_SPEEDS = { air: 340, water: 1500, steel: 5000 };
+var WAVE_WINDOW_M = 2.0; /* metres shown across the Waves canvas plot */
+
+function waveModel(f, medium) {
+  var v = WAVE_SPEEDS[medium] !== undefined ? WAVE_SPEEDS[medium] : 340;
+  return { f: f, v: v, medium: medium, lambda: v / f, period: 1 / f };
+}
+function markerSeparationM(m1Pct, m2Pct) {
+  return Math.abs(m2Pct - m1Pct) / 100 * WAVE_WINDOW_M;
+}
+
+function frictionModelFlat(applied, mass, type) {
+  var normal = mass * G_SCHOOL;
+  var fStaticMax = MU_STATIC * normal;
+  var fKinetic = MU_KINETIC * normal;
+  var friction = 0, net = applied, moving = applied > 0;
+  if (type === 'static') {
+    if (applied <= fStaticMax) { friction = applied; net = 0; moving = false; }
+    else { friction = fKinetic; net = applied - fKinetic; moving = true; }
+  } else if (type === 'kinetic') {
+    friction = fKinetic; net = applied - fKinetic; moving = applied !== fKinetic;
+  }
+  return {
+    applied: applied, mass: mass, type: type, normal: normal,
+    friction: friction, frictionStaticMax: fStaticMax, frictionKinetic: fKinetic,
+    net: net, accel: net / mass, moving: moving
+  };
+}
+
+function inclineModel(mass, thetaDeg, muS) {
+  var rad = thetaDeg * Math.PI / 180;
+  var weight = mass * G_SCHOOL;
+  var downSlope = weight * Math.sin(rad);
+  var intoSlope = weight * Math.cos(rad);
+  var critDeg = muS > 0 ? Math.atan(muS) * 180 / Math.PI : 0;
+  return {
+    mass: mass, thetaDeg: thetaDeg, muS: muS, weight: weight,
+    downSlope: downSlope, intoSlope: intoSlope,
+    frictionMax: muS * intoSlope, critDeg: critDeg,
+    slides: downSlope > muS * intoSlope
+  };
+}
+
+var FLUIDS = {
+  water: { rho: 1000, label: 'Water' },
+  oil: { rho: 850, label: 'Oil' },
+  mercury: { rho: 13600, label: 'Mercury' }
+};
+function pressurePa(rho, h) { return rho * G_SCHOOL * h; }
+function damForceN(rho, tankDepth, panelHeight, panelWidth) {
+  var hCentre = tankDepth - panelHeight / 2;
+  var area = panelWidth * panelHeight;
+  return { hCentre: hCentre, area: area, pCentrePa: pressurePa(rho, hCentre), forceN: pressurePa(rho, hCentre) * area };
+}
+
+function reflectAngle(thetaIDeg) { return thetaIDeg; }
+function criticalAngleDeg(n1, n2) {
+  if (n1 <= n2) return 90;
+  return Math.asin(n2 / n1) * 180 / Math.PI;
+}
+function refractModel(theta1Deg, n1, n2) {
+  var sin2 = n1 / n2 * Math.sin(theta1Deg * Math.PI / 180);
+  var crit = criticalAngleDeg(n1, n2);
+  if (sin2 > 1) {
+    return { tir: true, theta1: theta1Deg, theta2: null, sin2: sin2, n1: n1, n2: n2, criticalDeg: crit };
+  }
+  return { tir: false, theta1: theta1Deg, theta2: Math.asin(sin2) * 180 / Math.PI, sin2: sin2, n1: n1, n2: n2, criticalDeg: crit };
+}
+
+var QUEST_TITLES = {
+  'light-one': 'Light one bulb',
+  'light-two-parallel': 'Light two bulbs in parallel',
+  'equal-bright': 'Make the two bulbs equally bright',
+  'double-bright': 'Make one bulb twice as bright',
+  'two-amp': 'Calculate it: exactly 2 A',
+  'reach-ten': 'Reach 10 m/s',
+  'travel-fifty': 'Travel 50 m',
+  'wave-half-metre': 'Tune to a 0.5 m wavelength in air',
+  'wave-double-freq': 'Double the frequency \u2014 what happens to lambda?',
+  'wave-measure-lambda': 'Measure one wavelength with the markers',
+  'overcome-friction': 'Overcome friction and move the block',
+  'static-hold': 'Hold still with static friction',
+  'just-slides': 'Find the angle where it just slides',
+  'pressure-200kpa': 'Reach 200 kPa',
+  'pressure-compare': 'Same depth: mercury vs water',
+  'optics-hit-target': 'Hit the target with the reflected ray',
+  'optics-tir': 'Cause total internal reflection',
+  'optics-bend-normal': 'Bend towards the normal at 45\u00B0'
+};
+
+/* ============ DOM layer ============ */
+
+function initLab() {
+  var $ = function (id) { return document.getElementById(id); };
+  var REDUCED = false;
+  try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { REDUCED = false; }
+
+  /* Progress (localStorage with in-memory fallback) */
+  var memoryStore = {};
+  var store = {
+    get: function () {
+      try { return JSON.parse(window.localStorage.getItem(STORE_KEY)); }
+      catch (e) { return memoryStore.data || null; }
+    },
+    set: function (data) {
+      memoryStore.data = data;
+      try { window.localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { /* keep memory copy */ }
+    },
+    clear: function () {
+      memoryStore.data = null;
+      try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+    }
+  };
+  var progress = { score: 0, attempts: 0, completed: {} };
+  var saved = store.get();
+  if (saved && typeof saved === 'object') {
+    if (typeof saved.score === 'number') progress.score = saved.score;
+    if (typeof saved.attempts === 'number') progress.attempts = saved.attempts;
+    if (saved.completed && typeof saved.completed === 'object') progress.completed = saved.completed;
+  }
+  function saveProgress() { store.set(progress); }
+
+  /* Circuit state */
+  function bulbComp(ohms) { return { type: 'bulb', ohms: ohms }; }
+  var state = {
+    voltage: 12,
+    mode: 'parallel',
+    mainClosed: false,
+    branches: {
+      A: [bulbComp(6), { type: 'wire' }, { type: 'wire' }],
+      B: [null, null, null]
+    },
+    selected: { branch: 'B', index: 0 },
+    probe: null
+  };
+
+  var announcer = $('announcer');
+  function announce(msg) {
+    announcer.textContent = '';
+    window.setTimeout(function () { announcer.textContent = msg; }, 30);
+  }
+
+  /* --- Icons for slots --- */
+  function iconFor(comp) {
+    if (!comp) {
+      return '<svg viewBox="0 0 48 36" aria-hidden="true"><rect x="10" y="6" width="28" height="24" rx="4" class="ic-gap"/><path d="M18 14l12 8M30 14l-12 8" class="ic-gap-x"/></svg>';
+    }
+    if (comp.type === 'bulb') {
+      return '<svg viewBox="0 0 48 36" aria-hidden="true"><path d="M2 14h8M38 14h10" class="ic-wire"/><circle cx="24" cy="14" r="9" class="ic-bulb-glass"/><path d="M19 15l2.5-4 2.5 6 2.5-6 2.5 4" class="ic-filament"/><path d="M20 23v4h8v-4M18 27h12" class="ic-base"/></svg>';
+    }
+    if (comp.type === 'resistor') {
+      return '<svg viewBox="0 0 48 36" aria-hidden="true"><path d="M2 18h6l3-8 6 16 6-16 6 16 6-16 3 8h8" class="ic-zig"/></svg>';
+    }
+    if (comp.type === 'switch') {
+      var armEndY = comp.closed ? 18 : 9;
+      return '<svg viewBox="0 0 48 36" aria-hidden="true"><path d="M2 18h12" class="ic-wire"/><circle cx="16" cy="18" r="2.6" class="ic-dot"/><path d="M16 18 L34 ' + armEndY + '" class="ic-switch-arm"/><circle cx="34" cy="18" r="2.6" class="ic-dot"/><path d="M37 18h9" class="ic-wire"/></svg>';
+    }
+    return '<svg viewBox="0 0 48 36" aria-hidden="true"><path d="M2 18h44" class="ic-wire"/><circle cx="14" cy="18" r="2.4" class="ic-dot"/><circle cx="34" cy="18" r="2.4" class="ic-dot"/></svg>';
+  }
+
+  function compName(comp) {
+    if (!comp) return 'Empty gap';
+    if (comp.type === 'bulb') return 'Bulb ' + comp.ohms + ' \u03A9';
+    if (comp.type === 'resistor') return 'Resistor ' + comp.ohms + ' \u03A9';
+    if (comp.type === 'switch') return comp.closed ? 'Switch (closed)' : 'Switch (open)';
+    return 'Wire link';
+  }
+  function compToken(comp) {
+    if (!comp) return 'gap';
+    if (comp.type === 'bulb') return comp.ohms + '\u03A9';
+    if (comp.type === 'resistor') return comp.ohms + '\u03A9';
+    if (comp.type === 'switch') return comp.closed ? '0\u03A9 closed switch' : 'open switch';
+    return '0\u03A9';
+  }
+  function fmt(n, dp) { return n.toFixed(dp === undefined ? 2 : dp); }
+
+  var slotBtns = Array.prototype.slice.call(document.querySelectorAll('.slot-btn'));
+  var probeBtns = Array.prototype.slice.call(document.querySelectorAll('.probe-btn'));
+  var switchBtns = Array.prototype.slice.call(document.querySelectorAll('.switch-toggle-btn'));
+
+  function slotKey(branch, index) { return branch + index; }
+  function findCompResult(result, branch, index) {
+    for (var i = 0; i < result.components.length; i++) {
+      var c = result.components[i];
+      if (c.branch === branch && c.index === index) return c;
+    }
+    return null;
+  }
+
+  function renderSlots(result) {
+    slotBtns.forEach(function (btn) {
+      var branch = btn.getAttribute('data-branch');
+      var index = parseInt(btn.getAttribute('data-index'), 10);
+      var comp = state.branches[branch][index];
+      var cRes = findCompResult(result, branch, index);
+      btn.querySelector('.slot-icon').innerHTML = iconFor(comp);
+      btn.querySelector('.slot-name').textContent = compName(comp);
+      var isSel = state.selected.branch === branch && state.selected.index === index;
+      btn.classList.toggle('is-selected', isSel);
+      var glowing = !!(cRes && cRes.type === 'bulb' && cRes.glow > 0.02);
+      btn.classList.toggle('is-lit', glowing);
+      var glowEl = btn.querySelector('.glow');
+      if (glowEl) glowEl.style.opacity = cRes && cRes.type === 'bulb' ? String(cRes.glow) : '0';
+      var slotLabel = 'Branch ' + branch + ' slot ' + (index + 1);
+      btn.setAttribute('aria-label', comp
+        ? slotLabel + ': ' + compName(comp) + '. Activate to remove it.'
+        : slotLabel + ': empty gap. Activate to select this slot, then choose a component below.');
+    });
+    probeBtns.forEach(function (btn) {
+      var branch = btn.getAttribute('data-branch');
+      var index = parseInt(btn.getAttribute('data-index'), 10);
+      var comp = state.branches[branch][index];
+      btn.hidden = !comp;
+      var isProbe = state.probe && state.probe.branch === branch && state.probe.index === index;
+      btn.setAttribute('aria-pressed', isProbe ? 'true' : 'false');
+      if (comp) btn.setAttribute('aria-label', 'Put the voltmeter across ' + compName(comp) + ' in Branch ' + branch + ' slot ' + (index + 1));
+    });
+    switchBtns.forEach(function (btn) {
+      var branch = btn.getAttribute('data-branch');
+      var index = parseInt(btn.getAttribute('data-index'), 10);
+      var comp = state.branches[branch][index];
+      var isSwitch = !!(comp && comp.type === 'switch');
+      btn.hidden = !isSwitch;
+      if (isSwitch) {
+        btn.textContent = comp.closed ? 'Open switch' : 'Close switch';
+        btn.setAttribute('aria-label', (comp.closed ? 'Open' : 'Close') + ' the switch in Branch ' + branch + ' slot ' + (index + 1));
+      }
+    });
+    $('selectedSlotText').innerHTML = 'Selected slot: <span class="sel-name">Branch ' + state.selected.branch + ', slot ' + (state.selected.index + 1) + '</span>' +
+      (state.branches[state.selected.branch][state.selected.index] ? ' (click it again to remove what is there)' : '');
+  }
+
+  function renderMeters(result) {
+    var needleDeg = -90;
+    var ampsText = '0.00 A';
+    var stateText = 'Circuit is open. Close it to measure current.';
+    if (result.short) {
+      needleDeg = 90;
+      ampsText = 'Short!';
+      stateText = 'Short circuit. The needle slams to the stop.';
+    } else if (result.mainClosed && result.open) {
+      ampsText = '0.00 A';
+      stateText = 'No current: a gap or open switch blocks this loop.';
+    } else if (result.mainClosed) {
+      var clamped = Math.min(result.iMain, 6);
+      needleDeg = -90 + (clamped / 6) * 180;
+      ampsText = fmt(result.iMain) + ' A';
+      stateText = 'Main current through the battery leads.';
+    }
+    $('ammeterNeedle').style.transform = 'rotate(' + needleDeg + 'deg)';
+    $('ammeterVal').textContent = ampsText;
+    $('ammeterState').textContent = stateText;
+    $('ammeterCard').classList.toggle('is-short', result.short);
+    $('board').classList.toggle('is-short', result.short);
+    $('shortAlert').hidden = !result.short;
+
+    if (state.probe) {
+      var pBranch = state.probe.branch, pIndex = state.probe.index;
+      var pComp = state.branches[pBranch][pIndex];
+      var pRes = findCompResult(result, pBranch, pIndex);
+      if (pComp && pRes) {
+        $('voltmeterVal').textContent = fmt(pRes.voltage, 1) + ' V';
+        $('voltmeterFor').textContent = 'Across ' + compName(pComp) + ' in Branch ' + pBranch + ', slot ' + (pIndex + 1) +
+          (result.mainClosed && !result.short && !result.open ? '' : ' (no current flowing right now)');
+      } else {
+        $('voltmeterVal').textContent = fmt(state.voltage, 1) + ' V';
+        $('voltmeterFor').textContent = 'Across the battery.';
+      }
+    } else {
+      $('voltmeterVal').textContent = fmt(state.voltage, 1) + ' V';
+      $('voltmeterFor').textContent = 'Across the battery. Press Probe V on a component to measure across it.';
+    }
+  }
+
+  function branchTokens(branch) {
+    return state.branches[branch].map(function (c) { return compToken(c); }).join(' + ');
+  }
+  function branchIsOpen(branch) { return branchResistance(state.branches[branch]).open; }
+
+  function renderReadout(result) {
+    var lines = [];
+    var status = '';
+    var V = state.voltage;
+
+    if (result.short) {
+      status = 'Short circuit! Current would be enormous \u2014 real wires melt.';
+      if (state.mode === 'parallel') {
+        if (result.branchA.current === Infinity) lines.push('Branch A resistance: ' + branchTokens('A') + ' = 0\u03A9');
+        if (result.branchB.current === Infinity) lines.push('Branch B resistance: ' + branchTokens('B') + ' = 0\u03A9');
+        lines.push('A 0\u03A9 branch sits straight across the ' + V + ' V battery, so R_total = 0\u03A9.');
+      } else if (state.mode === 'series') {
+        lines.push('One loop: (' + branchTokens('A') + ') + (' + branchTokens('B') + ') = 0\u03A9.');
+      } else {
+        lines.push('Branch A resistance: ' + branchTokens('A') + ' = 0\u03A9.');
+      }
+      lines.push('<span class="eq">I = V &divide; R = ' + V + ' &divide; 0</span> \u2014 that is enormous. Real battery wires would heat up and melt.');
+      lines.push('Fix it: put a bulb or resistor in the short branch, or open a switch there.');
+    } else if (!state.mainClosed) {
+      status = 'The circuit is not closed yet. Press Close circuit to let current flow.';
+      lines.push('Branch A resistance: ' + branchTokens('A') + (branchIsOpen('A') ? ' \u2014 open (a gap or open switch blocks it)' : ' = ' + fmt(result.branchA.ohms, 1) + '\u03A9'));
+      if (state.mode !== 'single') lines.push('Branch B resistance: ' + branchTokens('B') + (branchIsOpen('B') ? ' \u2014 open (a gap or open switch blocks it)' : ' = ' + fmt(result.branchB.ohms, 1) + '\u03A9'));
+      if (state.mode === 'single') lines.push('Single loop uses Branch A only. Branch B is ignored.');
+      lines.push('When you close it, I = V &divide; R with V = ' + V + ' V.');
+    } else if (result.open) {
+      status = 'Closed, but nothing flows: a gap or an open switch blocks the loop.';
+      lines.push('Branch A: ' + branchTokens('A') + (branchIsOpen('A') ? ' \u2014 open' : ' = ' + fmt(result.branchA.ohms, 1) + '\u03A9'));
+      if (state.mode !== 'single') lines.push('Branch B: ' + branchTokens('B') + (branchIsOpen('B') ? ' \u2014 open' : ' = ' + fmt(result.branchB.ohms, 1) + '\u03A9'));
+      lines.push('<span class="eq">R_total = \u221E\u03A9, so I = ' + V + ' &divide; R = 0 A.</span> Fill the gaps with components (or close a switch) to complete the loop.');
+    } else if (state.mode === 'single') {
+      status = 'Single loop running: main current is ' + fmt(result.iMain) + ' A.';
+      lines.push('<span class="eq">R_total = Branch A = ' + branchTokens('A') + ' = ' + fmt(result.rTotal, 1) + '\u03A9</span>');
+      lines.push('<span class="eq">I = V &divide; R_total = ' + V + ' &divide; ' + fmt(result.rTotal, 1) + ' = ' + fmt(result.iMain) + ' A</span>');
+    } else if (state.mode === 'series') {
+      status = 'Series loop running: the same ' + fmt(result.iMain) + ' A flows through Branch A and Branch B.';
+      lines.push('<span class="eq">R_total = R_A + R_B = (' + branchTokens('A') + ') + (' + branchTokens('B') + ') = ' + fmt(result.rTotal, 1) + '\u03A9</span>');
+      lines.push('<span class="eq">I = V &divide; R_total = ' + V + ' &divide; ' + fmt(result.rTotal, 1) + ' = ' + fmt(result.iMain) + ' A</span>');
+      lines.push('Branch currents: I_A = ' + fmt(result.branchA.current) + ' A and I_B = ' + fmt(result.branchB.current) + ' A (the same current everywhere in a series loop).');
+    } else {
+      status = 'Parallel branches running: main current is ' + fmt(result.iMain) + ' A.';
+      lines.push('Branch A: ' + branchTokens('A') + (branchIsOpen('A') ? ' \u2014 open, so I_A = 0 A' : ' = ' + fmt(result.branchA.ohms, 1) + '\u03A9, so <span class="eq">I_A = V &divide; R_A = ' + V + ' &divide; ' + fmt(result.branchA.ohms, 1) + ' = ' + fmt(result.branchA.current) + ' A</span>'));
+      lines.push('Branch B: ' + branchTokens('B') + (branchIsOpen('B') ? ' \u2014 open, so I_B = 0 A' : ' = ' + fmt(result.branchB.ohms, 1) + '\u03A9, so <span class="eq">I_B = V &divide; R_B = ' + V + ' &divide; ' + fmt(result.branchB.ohms, 1) + ' = ' + fmt(result.branchB.current) + ' A</span>'));
+      if (result.branchA.conducting && result.branchB.conducting) {
+        lines.push('<span class="eq">1 &divide; R_total = 1 &divide; ' + fmt(result.branchA.ohms, 1) + ' + 1 &divide; ' + fmt(result.branchB.ohms, 1) + ', so R_total = ' + fmt(result.rTotal, 2) + '\u03A9</span>');
+      } else {
+        lines.push('<span class="eq">R_total = ' + fmt(result.rTotal, 2) + '\u03A9</span> (only one branch is flowing)');
+      }
+      lines.push('<span class="eq">I_main = I_A + I_B = ' + fmt(result.branchA.current) + ' + ' + fmt(result.branchB.current) + ' = ' + fmt(result.iMain) + ' A</span>');
+      lines.push('Check: I = V &divide; R_total = ' + V + ' &divide; ' + fmt(result.rTotal, 2) + ' = ' + fmt(result.iMain) + ' A.');
+    }
+
+    $('circuitStatus').textContent = status;
+    $('readoutList').innerHTML = lines.map(function (l) { return '<li>' + l + '</li>'; }).join('');
+
+    var compLines = [];
+    result.components.forEach(function (c) {
+      var comp = state.branches[c.branch][c.index];
+      if (!comp) return;
+      var extra = '';
+      if (comp.type === 'bulb') extra = ', power ' + fmt(c.power, 1) + ' W' + (c.power >= LIT_POWER_W ? ' (lit)' : '');
+      compLines.push('<li>Branch ' + c.branch + ', slot ' + (c.index + 1) + ' ' + compName(comp) + ': <strong>' + fmt(c.voltage) + ' V</strong> across it' + extra + '.</li>');
+    });
+    $('componentList').innerHTML = compLines.length ? compLines.join('') : '<li>No components placed yet.</li>';
+  }
+
+  function renderModeChrome() {
+    $('batteryVal').textContent = state.voltage + ' V';
+    var notes = {
+      single: 'Single loop: only Branch A is in the circuit. Branch B slots are ignored for now.',
+      series: 'Series: one loop goes through Branch A slots, then Branch B slots. The same current flows through everything.',
+      parallel: 'Parallel: each branch connects directly across the battery, so both branches get the full battery voltage.'
+    };
+    $('modeNote').textContent = notes[state.mode];
+    $('seriesLink').hidden = state.mode !== 'series';
+    $('branchBSection').classList.toggle('is-idle', state.mode === 'single');
+    var noteB = document.querySelector('[data-branch-note="B"]');
+    if (noteB) noteB.textContent = state.mode === 'single' ? 'Not used in Single loop' : '';
+    Array.prototype.forEach.call(document.querySelectorAll('.volt-btn'), function (b) {
+      b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-voltage'), 10) === state.voltage ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.mode-btn'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false');
+    });
+  }
+
+  function renderProgress() {
+    $('scoreVal').textContent = String(progress.score);
+    $('attemptsVal').textContent = String(progress.attempts);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-quest]'), function (li) {
+      var id = li.getAttribute('data-quest');
+      var done = !!progress.completed[id];
+      li.classList.toggle('is-done', done);
+      var st = li.querySelector('.quest-state');
+      if (st) st.textContent = done ? 'Done, +100' : '+100 points';
+    });
+    var circuitIds = ['light-one', 'light-two-parallel', 'equal-bright', 'double-bright', 'two-amp'];
+    var circuitDone = circuitIds.filter(function (id) { return progress.completed[id]; }).length;
+    $('circuitQuestProgress').textContent = circuitDone + ' of 5 quests done. Each quest is worth 100 points.';
+    var motionDone = ['reach-ten', 'travel-fifty'].filter(function (id) { return progress.completed[id]; }).length;
+    $('motionQuestProgress').textContent = motionDone + ' of 2 quests done. Each quest is worth 100 points.';
+    function benchProgress(elId, ids) {
+      var el = $(elId); if (!el) return;
+      var done = ids.filter(function (id) { return progress.completed[id]; }).length;
+      el.textContent = done + ' of ' + ids.length + ' quests done. Each quest is worth 100 points.';
+    }
+    benchProgress('wavesQuestProgress', ['wave-half-metre', 'wave-double-freq', 'wave-measure-lambda']);
+    benchProgress('forcesQuestProgress', ['overcome-friction', 'static-hold', 'just-slides']);
+    benchProgress('pressureQuestProgress', ['pressure-200kpa', 'pressure-compare']);
+    benchProgress('opticsQuestProgress', ['optics-hit-target', 'optics-tir', 'optics-bend-normal']);
+  }
+
+  function awardQuest(id) {
+    if (progress.completed[id]) return;
+    progress.completed[id] = true;
+    progress.score += POINTS_PER_QUEST;
+    saveProgress();
+    renderProgress();
+    announce('Quest complete: ' + (QUEST_TITLES[id] || id) + '. Plus 100 points. Your score is ' + progress.score + '.');
+  }
+
+  function getResult() {
+    return computeCircuitModel(state);
+  }
+
+  function renderCircuit(checkQuestsToo) {
+    var result = getResult();
+    renderModeChrome();
+    renderSlots(result);
+    renderMeters(result);
+    renderReadout(result);
+    if (checkQuestsToo && state.mainClosed && !result.short) {
+      satisfiedCircuitQuests(result).forEach(awardQuest);
+    }
+    return result;
+  }
+
+  /* --- Circuit interactions --- */
+  slotBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var branch = btn.getAttribute('data-branch');
+      var index = parseInt(btn.getAttribute('data-index'), 10);
+      var comp = state.branches[branch][index];
+      if (comp) {
+        state.branches[branch][index] = null;
+        if (state.probe && state.probe.branch === branch && state.probe.index === index) state.probe = null;
+        state.selected = { branch: branch, index: index };
+        renderCircuit(true);
+        announce('Removed ' + compName(comp) + ' from Branch ' + branch + ' slot ' + (index + 1) + '.');
+      } else {
+        state.selected = { branch: branch, index: index };
+        renderCircuit(false);
+        announce('Selected Branch ' + branch + ' slot ' + (index + 1) + '. Now pick a component below.');
+      }
+    });
+  });
+
+  probeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var branch = btn.getAttribute('data-branch');
+      var index = parseInt(btn.getAttribute('data-index'), 10);
+      if (state.probe && state.probe.branch === branch && state.probe.index === index) {
+        state.probe = null;
+        announce('Voltmeter moved back across the battery.');
+      } else {
+        state.probe = { branch: branch, index: index };
+        announce('Voltmeter probe on Branch ' + branch + ' slot ' + (index + 1) + '.');
+      }
+      renderCircuit(false);
+    });
+  });
+
+  switchBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var branch = btn.getAttribute('data-branch');
+      var index = parseInt(btn.getAttribute('data-index'), 10);
+      var comp = state.branches[branch][index];
+      if (comp && comp.type === 'switch') {
+        comp.closed = !comp.closed;
+        renderCircuit(true);
+        announce('Switch in Branch ' + branch + ' slot ' + (index + 1) + ' is now ' + (comp.closed ? 'closed' : 'open') + '.');
+      }
+    });
+  });
+
+  var PLACEMENTS = {
+    bulb6: function () { return bulbComp(6); },
+    bulb12: function () { return bulbComp(12); },
+    resistor: function () { return { type: 'resistor', ohms: 4 }; },
+    switch: function () { return { type: 'switch', closed: true }; },
+    wire: function () { return { type: 'wire' }; },
+    empty: function () { return null; }
+  };
+
+  function nextEmptySlot(fromBranch, fromIndex) {
+    var order = [];
+    ['A', 'B'].forEach(function (b) { for (var i = 0; i < 3; i++) order.push({ branch: b, index: i }); });
+    for (var k = 1; k <= order.length; k++) {
+      var cand = order[(order.indexOf(order.filter(function (o) { return o.branch === fromBranch && o.index === fromIndex; })[0]) + k) % order.length];
+      if (!state.branches[cand.branch][cand.index]) return cand;
+    }
+    return { branch: fromBranch, index: fromIndex };
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-place]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var kind = btn.getAttribute('data-place');
+      var make = PLACEMENTS[kind];
+      if (!make) return;
+      var branch = state.selected.branch, index = state.selected.index;
+      var comp = make();
+      state.branches[branch][index] = comp;
+      if (!comp && state.probe && state.probe.branch === branch && state.probe.index === index) state.probe = null;
+      if (comp) state.selected = nextEmptySlot(branch, index);
+      renderCircuit(true);
+      announce(comp
+        ? 'Placed ' + compName(comp) + ' in Branch ' + branch + ' slot ' + (index + 1) + '.'
+        : 'Cleared Branch ' + branch + ' slot ' + (index + 1) + '.');
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.volt-btn'), function (btn) {
+    btn.addEventListener('click', function () {
+      state.voltage = parseInt(btn.getAttribute('data-voltage'), 10);
+      renderCircuit(true);
+      announce('Battery set to ' + state.voltage + ' volts.');
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.mode-btn'), function (btn) {
+    btn.addEventListener('click', function () {
+      state.mode = btn.getAttribute('data-mode');
+      renderCircuit(true);
+      announce('Circuit mode: ' + state.mode + '.');
+    });
+  });
+
+  var closeBtn = $('closeBtn');
+  closeBtn.addEventListener('click', function () {
+    state.mainClosed = !state.mainClosed;
+    closeBtn.setAttribute('aria-pressed', state.mainClosed ? 'true' : 'false');
+    closeBtn.textContent = state.mainClosed ? 'Open circuit' : 'Close circuit';
+    if (state.mainClosed) {
+      progress.attempts += 1;
+      saveProgress();
+      renderProgress();
+    }
+    var result = renderCircuit(true);
+    if (state.mainClosed && result.short) {
+      announce('Short circuit. Current would be enormous. Real wires melt. Add resistance to fix it.');
+    } else if (state.mainClosed) {
+      announce(result.open ? 'Circuit closed, but a gap or open switch blocks the current.' : 'Circuit closed. Main current is ' + fmt(result.iMain) + ' amps.');
+    } else {
+      announce('Circuit opened.');
+    }
+  });
+
+  $('clearBtn').addEventListener('click', function () {
+    state.branches = { A: [null, null, null], B: [null, null, null] };
+    state.probe = null;
+    state.selected = { branch: 'A', index: 0 };
+    state.mainClosed = false;
+    closeBtn.setAttribute('aria-pressed', 'false');
+    closeBtn.textContent = 'Close circuit';
+    renderCircuit(false);
+    announce('Board cleared. All slots are empty gaps.');
+  });
+
+  $('resetBtn').addEventListener('click', function () {
+    progress = { score: 0, attempts: 0, completed: {} };
+    store.clear();
+    saveProgress();
+    state.mainClosed = false;
+    closeBtn.setAttribute('aria-pressed', 'false');
+    closeBtn.textContent = 'Close circuit';
+    renderProgress();
+    renderCircuit(false);
+    announce('Progress reset. Score and quests start again from zero.');
+  });
+
+  /* --- Tabs --- */
+  var tabs = [$('tab-circuit'), $('tab-motion'), $('tab-waves'), $('tab-forces'), $('tab-pressure'), $('tab-optics')];
+  var panels = [$('panel-circuit'), $('panel-motion'), $('panel-waves'), $('panel-forces'), $('panel-pressure'), $('panel-optics')];
+  function activateTab(i, focusIt) {
+    tabs.forEach(function (tab, j) {
+      var on = j === i;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+      panels[j].hidden = !on;
+    });
+    if (i !== 1) stopMotionRun();
+    if (i === 2) startWaveAnim(); else stopWaveAnim();
+    if (focusIt) tabs[i].focus();
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { activateTab(i, false); });
+    tab.addEventListener('keydown', function (ev) {
+      var next = null;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (i + 1) % tabs.length;
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (i + tabs.length - 1) % tabs.length;
+      if (ev.key === 'Home') next = 0;
+      if (ev.key === 'End') next = tabs.length - 1;
+      if (next !== null) { ev.preventDefault(); activateTab(next, true); }
+    });
+  });
+
+  /* ============ Motion bench ============ */
+  var massRange = $('massRange'), forceRange = $('forceRange'), timeRange = $('timeRange');
+  var motion = { t: 0, running: false, raf: null, lastTs: null, lastAnnounce: 0, finished: false };
+  var ROAD_MAX = 100;
+  var SIM_SPEED = 2.5; /* physics seconds per real second */
+
+  function motionParams() {
+    var m = parseInt(massRange.value, 10);
+    var F = parseInt(forceRange.value, 10);
+    var tLimit = parseInt(timeRange.value, 10);
+    return { m: m, F: F, tLimit: tLimit, a: accelFrom(F, m) };
+  }
+
+  function drawGraph(tNow) {
+    var canvas = $('vtGraph');
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height;
+    var p = motionParams();
+    var padL = 52, padR = 18, padT = 20, padB = 38;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var tMax = Math.max(p.tLimit, tNow, 2);
+    var vMax = Math.max(10, p.a * tMax * 1.08);
+    function X(t) { return padL + (t / tMax) * plotW; }
+    function Y(v) { return padT + plotH - (v / vMax) * plotH; }
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '600 14px Outfit, system-ui, sans-serif';
+    ctx.lineWidth = 1;
+
+    var i, frac, gx, gy;
+    for (i = 0; i <= 4; i++) {
+      frac = i / 4;
+      gy = padT + plotH - frac * plotH;
+      ctx.strokeStyle = '#D9EBDE';
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#55655C';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(Math.round(vMax * frac)), padL - 8, gy + 5);
+    }
+    for (i = 0; i <= 4; i++) {
+      frac = i / 4;
+      gx = padL + frac * plotW;
+      ctx.strokeStyle = '#EDF4EE';
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#55655C';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(Math.round(tMax * frac * 10) / 10), gx, padT + plotH + 22);
+    }
+
+    ctx.strokeStyle = '#123B2A';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    /* Planned full run (dashed) */
+    ctx.strokeStyle = '#147A4A';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(X(0), Y(0));
+    ctx.lineTo(X(tMax), Y(p.a * tMax));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* Live line */
+    var now = motionAt(p.a, tNow);
+    if (tNow > 0) {
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(X(0), Y(0));
+      ctx.lineTo(X(tNow), Y(now.v));
+      ctx.stroke();
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.arc(X(tNow), Y(now.v), 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#123B2A';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#147A4A';
+      ctx.beginPath();
+      ctx.arc(X(0), Y(0), 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#123B2A';
+    ctx.textAlign = 'left';
+    ctx.fillText('speed (m/s)', padL, 14);
+    ctx.textAlign = 'right';
+    ctx.fillText('time (s)', padL + plotW, padT + plotH + 34);
+  }
+
+  function positionCar(s) {
+    var track = $('roadTrack');
+    var car = $('car');
+    var frac = Math.max(0, Math.min(1, s / ROAD_MAX));
+    var travel = Math.max(0, track.clientWidth - car.offsetWidth);
+    car.style.transform = 'translateX(' + (frac * travel) + 'px)';
+    $('roadProgress').style.transform = 'scaleX(' + frac + ')';
+  }
+
+  function updateMotionReadouts(t) {
+    var p = motionParams();
+    var now = motionAt(p.a, t);
+    $('tVal').textContent = fmt(t, 1) + ' s';
+    $('vVal').textContent = fmt(now.v, 1) + ' m/s';
+    $('sVal').textContent = fmt(now.s, 1) + ' m';
+    $('accelOut').innerHTML = 'a = F &divide; m = ' + p.F + ' &divide; ' + p.m + ' = <strong>' + fmt(p.a) + ' m/s&sup2;</strong> (starting speed u = 0)';
+    var mw = document.querySelectorAll('[data-mw]');
+    Array.prototype.forEach.call(mw, function (li) {
+      var kind = li.getAttribute('data-mw');
+      if (kind === 'a') li.innerHTML = '<span class="eq">a = F &divide; m = ' + p.F + ' &divide; ' + p.m + ' = ' + fmt(p.a) + ' m/s&sup2;</span>';
+      if (kind === 'v') li.textContent = 'v = a \u00D7 t = ' + fmt(p.a) + ' \u00D7 ' + fmt(t, 1) + ' = ' + fmt(now.v, 1) + ' m/s';
+      if (kind === 's') li.textContent = 's = \u00BD a t\u00B2 = 0.5 \u00D7 ' + fmt(p.a) + ' \u00D7 ' + fmt(t, 1) + '\u00B2 = ' + fmt(now.s, 1) + ' m';
+    });
+    return now;
+  }
+
+  function checkMotionQuests(now) {
+    if (now.v >= 10) awardQuest('reach-ten');
+    if (now.s >= 50) awardQuest('travel-fifty');
+  }
+
+  function stopMotionRun() {
+    if (motion.raf !== null) window.cancelAnimationFrame(motion.raf);
+    motion.raf = null;
+    motion.running = false;
+    motion.lastTs = null;
+  }
+
+  function finishMotionRun(finalVals) {
+    stopMotionRun();
+    motion.finished = true;
+    $('runBtn').textContent = 'Run again';
+    $('motionStatus').textContent = 'Run finished: speed ' + fmt(finalVals.v, 1) + ' m/s after travelling ' + fmt(finalVals.s, 1) + ' m.';
+    announce('Run finished. Speed ' + fmt(finalVals.v, 1) + ' metres per second, distance ' + fmt(finalVals.s, 1) + ' metres.');
+  }
+
+  function motionTick(ts) {
+    if (!motion.running) return;
+    var p = motionParams();
+    if (motion.lastTs === null) motion.lastTs = ts;
+    var dt = (ts - motion.lastTs) / 1000;
+    motion.lastTs = ts;
+    motion.t += dt * SIM_SPEED;
+    var endReached = false;
+    if (motion.t >= p.tLimit) { motion.t = p.tLimit; endReached = true; }
+    var now = motionAt(p.a, motion.t);
+    if (now.s >= ROAD_MAX && p.a > 0) {
+      motion.t = Math.sqrt((2 * ROAD_MAX) / p.a);
+      now = motionAt(p.a, motion.t);
+      endReached = true;
+    }
+    updateMotionReadouts(motion.t);
+    positionCar(now.s);
+    drawGraph(motion.t);
+    checkMotionQuests(now);
+    if (ts - motion.lastAnnounce > 700) {
+      motion.lastAnnounce = ts;
+      $('motionStatus').textContent = fmt(motion.t, 1) + ' s: speed ' + fmt(now.v, 1) + ' m/s, distance ' + fmt(now.s, 1) + ' m.';
+    }
+    if (endReached) { finishMotionRun(now); return; }
+    motion.raf = window.requestAnimationFrame(motionTick);
+  }
+
+  function onMotionParamsChanged() {
+    stopMotionRun();
+    motion.t = 0;
+    motion.finished = false;
+    $('runBtn').textContent = 'Run';
+    $('massOut').textContent = massRange.value + ' kg';
+    $('forceOut').textContent = forceRange.value + ' N';
+    $('timeOut').textContent = timeRange.value + ' s';
+    updateMotionReadouts(0);
+    positionCar(0);
+    drawGraph(0);
+    $('motionStatus').textContent = 'Press Run to launch the car.';
+  }
+
+  [massRange, forceRange, timeRange].forEach(function (el) {
+    el.addEventListener('input', onMotionParamsChanged);
+    el.addEventListener('change', onMotionParamsChanged);
+  });
+
+  $('runBtn').addEventListener('click', function () {
+    progress.attempts += 1;
+    saveProgress();
+    renderProgress();
+    stopMotionRun();
+    motion.t = 0;
+    motion.finished = false;
+    motion.lastAnnounce = 0;
+    var p = motionParams();
+
+    if (REDUCED) {
+      motion.t = p.tLimit;
+      var nowR = motionAt(p.a, motion.t);
+      updateMotionReadouts(motion.t);
+      positionCar(nowR.s);
+      drawGraph(motion.t);
+      checkMotionQuests(nowR);
+      finishMotionRun(nowR);
+      return;
+    }
+    $('runBtn').textContent = 'Restart run';
+    $('motionStatus').textContent = 'Car launched with acceleration ' + fmt(p.a) + ' m/s\u00B2.';
+    motion.running = true;
+    motion.raf = window.requestAnimationFrame(motionTick);
+  });
+
+  window.addEventListener('resize', function () {
+    var p = motionParams();
+    positionCar(motionAt(p.a, motion.t).s);
+  });
+
+
+  /* ============ Shared helpers for the new benches ============ */
+  function segButtonLists(cls) { return Array.prototype.slice.call(document.querySelectorAll('.' + cls)); }
+  function wireSeg(cls, attr, onPick) {
+    var btns = segButtonLists(cls);
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        onPick(btn.getAttribute(attr), btn);
+      });
+    });
+  }
+  function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width || 3;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    var ang = Math.atan2(y2 - y1, x2 - x1);
+    var hl = 10;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+    ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+    ctx.closePath(); ctx.fill();
+  }
+  function canvasLabel(ctx, text, x, y, color, align) {
+    ctx.fillStyle = color; ctx.font = '700 13px Outfit, system-ui, sans-serif';
+    ctx.textAlign = align || 'left'; ctx.fillText(text, x, y);
+  }
+  function fmtK(n) { return n >= 1000 ? fmt(n / 1000, 2) + ' kN' : fmt(n, 0) + ' N'; }
+
+  /* ============ Waves Lab ============ */
+  var waveState = { medium: 'air', view: 'transverse', startF: 340, phase: 0 };
+  var waveAnim = { raf: null, last: null, running: false };
+  var waveGeom = { l: 38, r: 604, midY: 132 };
+  var waveFreqEl = $('waveFreq'), waveAmpEl = $('waveAmp');
+  var marker1El = $('marker1Range'), marker2El = $('marker2Range');
+
+  function waveParams() {
+    return {
+      f: parseFloat(waveFreqEl.value), ampCm: parseFloat(waveAmpEl.value),
+      model: waveModel(parseFloat(waveFreqEl.value), waveState.medium),
+      m1: parseFloat(marker1El.value), m2: parseFloat(marker2El.value)
+    };
+  }
+  function drawWaves() {
+    var p = waveParams();
+    var canvas = $('waveCanvas'); if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height;
+    var L = waveGeom.l, R = waveGeom.r, midY = waveGeom.midY;
+    var plotW = R - L;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FFFDF8'; ctx.fillRect(0, 0, W, H);
+    /* zero line + frame */
+    ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(L, 26); ctx.lineTo(L, H - 30); ctx.moveTo(L, H - 30); ctx.lineTo(R, H - 30); ctx.stroke();
+    ctx.strokeStyle = '#D8D0BE'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(L, midY); ctx.lineTo(R, midY); ctx.stroke();
+    canvasLabel(ctx, '0 m', L - 4, H - 12, '#55655C', 'left');
+    canvasLabel(ctx, '2.0 m window', R, H - 12, '#55655C', 'right');
+    var lamPx = p.model.lambda > 0 ? plotW / WAVE_WINDOW_M * p.model.lambda : plotW;
+    var ampPx = p.ampCm * 8;
+    if (waveState.view === 'longitudinal') {
+      var rows = [midY - 58, midY, midY + 58];
+      var nPart = 72;
+      ctx.fillStyle = '#147A4A';
+      rows.forEach(function (ry) {
+        for (var i = 0; i <= nPart; i++) {
+          var xm = (i / nPart) * WAVE_WINDOW_M;
+          var disp = ampPx * 0.55 * Math.sin(2 * Math.PI * xm / p.model.lambda - waveState.phase);
+          var px = L + (i / nPart) * plotW + disp;
+          ctx.beginPath(); ctx.arc(px, ry, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      canvasLabel(ctx, 'particles bunch (compression) and spread apart (rarefaction)', L + 6, H - 40, '#123B2A', 'left');
+    } else {
+      ctx.strokeStyle = '#147A4A'; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (var x = L; x <= R; x += 2) {
+        var xm2 = (x - L) / plotW * WAVE_WINDOW_M;
+        var y = midY - ampPx * Math.sin(2 * Math.PI * xm2 / p.model.lambda - waveState.phase);
+        if (x === L) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      canvasLabel(ctx, 'one wavelength = crest to crest', L + 6, H - 40, '#123B2A', 'left');
+    }
+    /* markers */
+    [p.m1, p.m2].forEach(function (mpct, idx) {
+      var mx = L + mpct / 100 * plotW;
+      ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(mx, 30); ctx.lineTo(mx, H - 30); ctx.stroke();
+      ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(mx, 22, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 1.5; ctx.stroke();
+      canvasLabel(ctx, 'M' + (idx + 1), mx, 46, '#9A6100', 'center');
+    });
+    var x1 = L + p.m1 / 100 * plotW, x2 = L + p.m2 / 100 * plotW;
+    ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(Math.min(x1, x2), 58); ctx.lineTo(Math.max(x1, x2), 58); ctx.stroke();
+    /* readouts */
+    var sep = markerSeparationM(p.m1, p.m2);
+    $('waveFreqOut').textContent = p.f + ' Hz';
+    $('waveAmpOut').textContent = p.ampCm + ' cm';
+    $('marker1Out').textContent = fmt(p.m1 / 100 * WAVE_WINDOW_M, 2) + ' m';
+    $('marker2Out').textContent = fmt(p.m2 / 100 * WAVE_WINDOW_M, 2) + ' m';
+    $('lambdaVal').textContent = p.model.lambda >= 10 ? fmt(p.model.lambda, 1) + ' m' : fmt(p.model.lambda, 2) + ' m';
+    $('periodVal').textContent = p.model.period < 0.01 ? fmt(p.model.period, 5) + ' s' : fmt(p.model.period, 3) + ' s';
+    $('waveWorking').innerHTML =
+      '<li class="eq">&lambda; = v &divide; f = ' + p.model.v + ' &divide; ' + p.f + ' = ' + fmt(p.model.lambda, 2) + ' m</li>' +
+      '<li>T = 1 &divide; f = 1 &divide; ' + p.f + ' = ' + fmt(p.model.period, p.model.period < 0.01 ? 5 : 3) + ' s</li>' +
+      '<li>Check: f &times; &lambda; = ' + p.f + ' &times; ' + fmt(p.model.lambda, 2) + ' = ' + fmt(p.f * p.model.lambda, 0) + ' m/s = v</li>' +
+      '<li>Markers: ' + fmt(Math.max(p.m1, p.m2) / 100 * WAVE_WINDOW_M, 2) + ' &minus; ' + fmt(Math.min(p.m1, p.m2) / 100 * WAVE_WINDOW_M, 2) + ' = ' + fmt(sep, 2) + ' m apart (one &lambda; is ' + fmt(p.model.lambda, 2) + ' m)</li>';
+    $('waveViewNote').textContent = waveState.view === 'longitudinal'
+      ? 'Longitudinal (sound): particles move back and forth along the travel direction. Bunches are compressions, gaps are rarefactions — one wavelength apart.'
+      : 'Transverse wave: the medium moves up and down while the wave travels sideways. The amber markers measure along the top.';
+    canvas.setAttribute('aria-label',
+      (waveState.view === 'longitudinal' ? 'Longitudinal sound particle view' : 'Transverse sine wave') +
+      ' in ' + waveState.medium + ' at ' + p.f + ' hertz, wavelength ' + fmt(p.model.lambda, 2) +
+      ' metres, period ' + fmt(p.model.period, 4) + ' seconds. Markers are ' + fmt(sep, 2) + ' metres apart.');
+    return p;
+  }
+  function checkWaveQuests(p) {
+    if (p.model.medium === 'air' && Math.abs(p.model.lambda - 0.5) <= 0.02) awardQuest('wave-half-metre');
+    var sep = markerSeparationM(p.m1, p.m2);
+    if (sep > 0.05 && Math.abs(sep - p.model.lambda) / p.model.lambda <= 0.10) awardQuest('wave-measure-lambda');
+    if (waveState.startF > 0 && Math.abs(p.f - 2 * waveState.startF) / (2 * waveState.startF) <= 0.035) awardQuest('wave-double-freq');
+  }
+  function renderWaves(check) {
+    var p = drawWaves();
+    if (check && p) checkWaveQuests(p);
+    return p;
+  }
+  function waveTick(ts) {
+    if (!waveAnim.running) return;
+    if (waveAnim.last === null) waveAnim.last = ts;
+    var dt = (ts - waveAnim.last) / 1000; waveAnim.last = ts;
+    waveState.phase += dt * 1.6;
+    drawWaves();
+    waveAnim.raf = window.requestAnimationFrame(waveTick);
+  }
+  function startWaveAnim() {
+    if (REDUCED) { drawWaves(); return; }
+    if (waveAnim.running) return;
+    waveAnim.running = true; waveAnim.last = null;
+    waveAnim.raf = window.requestAnimationFrame(waveTick);
+  }
+  function stopWaveAnim() {
+    if (waveAnim.raf !== null) window.cancelAnimationFrame(waveAnim.raf);
+    waveAnim.raf = null; waveAnim.running = false; waveAnim.last = null;
+  }
+  [waveFreqEl, waveAmpEl, marker1El, marker2El].forEach(function (el) {
+    el.addEventListener('input', function () { renderWaves(true); });
+  });
+  wireSeg('wave-medium-btn', 'data-medium', function (med) {
+    waveState.medium = med; renderWaves(true);
+    announce('Medium changed. Wave speed is now ' + WAVE_SPEEDS[med] + ' metres per second.');
+  });
+  wireSeg('wave-view-btn', 'data-view', function (view) {
+    waveState.view = view; renderWaves(true);
+    announce(view === 'longitudinal' ? 'Showing sound particles bunching and spreading.' : 'Showing a transverse sine wave.');
+  });
+  $('waveRecordBtn').addEventListener('click', function () {
+    waveState.startF = parseFloat(waveFreqEl.value);
+    $('waveStartNote').innerHTML = 'Start frequency recorded: <strong>' + waveState.startF + ' Hz</strong>. Now set ' + (2 * waveState.startF) + ' Hz and watch &lambda; halve.';
+    renderWaves(true);
+    announce('Start frequency recorded as ' + waveState.startF + ' hertz. Double it to ' + (2 * waveState.startF) + ' hertz.');
+  });
+  $('waveCanvas').addEventListener('pointerdown', function (ev) {
+    var canvas = $('waveCanvas'); var rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    var xFrac = (ev.clientX - rect.left) / rect.width * canvas.width;
+    var pct = Math.max(0, Math.min(100, (xFrac - waveGeom.l) / (waveGeom.r - waveGeom.l) * 100));
+    var p = waveParams();
+    if (Math.abs(pct - p.m1) <= Math.abs(pct - p.m2)) marker1El.value = String(Math.round(pct));
+    else marker2El.value = String(Math.round(pct));
+    renderWaves(true);
+    announce('Marker moved. Markers are now ' + fmt(markerSeparationM(parseFloat(marker1El.value), parseFloat(marker2El.value)), 2) + ' metres apart.');
+  });
+
+  /* ============ Forces Lab ============ */
+  var forcesState = { frictionType: 'static', inclineMu: MU_STATIC };
+  var forcesMassEl = $('forcesMass'), forcesAppliedEl = $('forcesApplied'), inclineAngleEl = $('inclineAngle');
+
+  function flatModel() {
+    return frictionModelFlat(parseFloat(forcesAppliedEl.value), parseFloat(forcesMassEl.value), forcesState.frictionType);
+  }
+  function inclineParams() {
+    return inclineModel(parseFloat(forcesMassEl.value), parseFloat(inclineAngleEl.value), forcesState.inclineMu);
+  }
+  function arrowLen(n) { return n <= 0 ? 0 : Math.max(14, Math.min(150, n * 2.4)); }
+
+  function drawForcesFlat() {
+    var m = flatModel();
+    var canvas = $('forcesCanvas'); if (!canvas) return m;
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#FFFDF8'; ctx.fillRect(0, 0, W, H);
+    var groundY = 185, cx = 320;
+    ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(30, groundY); ctx.lineTo(W - 30, groundY); ctx.stroke();
+    ctx.strokeStyle = '#55655C'; ctx.lineWidth = 1.5;
+    for (var gx = 44; gx < W - 30; gx += 22) { ctx.beginPath(); ctx.moveTo(gx, groundY); ctx.lineTo(gx - 10, groundY + 12); ctx.stroke(); }
+    /* block */
+    ctx.fillStyle = '#147A4A'; ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 2.5;
+    ctx.fillRect(cx - 58, groundY - 52, 116, 52);
+    ctx.strokeRect(cx - 58, groundY - 52, 116, 52);
+    canvasLabel(ctx, m.mass + ' kg block', cx, groundY - 22, '#FFFDF8', 'center');
+    /* applied (right, amber) */
+    var aLen = arrowLen(m.applied);
+    if (aLen > 0) {
+      drawArrow(ctx, cx + 58, groundY - 26, cx + 58 + aLen, groundY - 26, '#F59E0B', 4);
+      canvasLabel(ctx, 'Applied ' + fmt(m.applied, 0) + ' N', cx + 58 + aLen + 6, groundY - 30, '#9A6100', 'left');
+    }
+    /* friction (left, red) */
+    var fLen = arrowLen(m.friction);
+    if (fLen > 0) {
+      drawArrow(ctx, cx - 58, groundY - 26, cx - 58 - fLen, groundY - 26, '#B3261E', 4);
+      canvasLabel(ctx, 'Friction ' + fmt(m.friction, 1) + ' N', cx - 58 - fLen - 6, groundY - 30, '#B3261E', 'right');
+    }
+    /* weight down (deep) and normal up (green) from centre */
+    var wLen = arrowLen(m.normal) * 0.55;
+    drawArrow(ctx, cx, groundY - 26, cx, groundY - 26 + Math.max(26, wLen), '#123B2A', 3);
+    var nLen = arrowLen(m.normal) * 0.55;
+    drawArrow(ctx, cx, groundY - 26, cx, groundY - 26 - Math.max(30, nLen), '#147A4A', 3);
+    canvasLabel(ctx, 'N = ' + fmt(m.normal, 0) + ' N', cx + 10, groundY - 26 - Math.max(30, nLen), '#147A4A', 'left');
+    canvasLabel(ctx, 'mg = ' + fmt(m.normal, 0) + ' N', cx + 10, groundY + 24, '#123B2A', 'left');
+    /* readouts */
+    $('forcesMassOut').textContent = m.mass + ' kg';
+    $('forcesAppliedOut').textContent = fmt(m.applied, 0) + ' N';
+    var typeName = { none: 'no friction', static: 'static friction', kinetic: 'kinetic friction' }[m.type];
+    $('forcesWorking').innerHTML =
+      '<li class="eq">N = mg = ' + m.mass + ' &times; 10 = ' + fmt(m.normal, 0) + ' N</li>' +
+      '<li>Max static &mu;<sub>s</sub>N = 0.40 &times; ' + fmt(m.normal, 0) + ' = ' + fmt(m.frictionStaticMax, 1) + ' N; kinetic &mu;<sub>k</sub>N = 0.25 &times; ' + fmt(m.normal, 0) + ' = ' + fmt(m.frictionKinetic, 1) + ' N</li>' +
+      '<li>Friction now (' + typeName + ') = ' + fmt(m.friction, 1) + ' N</li>' +
+      '<li class="eq">F<sub>net</sub> = applied &minus; friction = ' + fmt(m.applied, 0) + ' &minus; ' + fmt(m.friction, 1) + ' = ' + fmt(m.net, 1) + ' N</li>' +
+      '<li class="eq">a = F<sub>net</sub> &divide; m = ' + fmt(m.net, 1) + ' &divide; ' + m.mass + ' = ' + fmt(m.accel, 2) + ' m/s&sup2;</li>';
+    var status;
+    if (m.type === 'static' && !m.moving) status = 'Static friction matches your push exactly (' + fmt(m.friction, 1) + ' N): net force is zero, the block stays still.';
+    else if (m.moving && m.net > 0) status = 'The block moves! Net force ' + fmt(m.net, 1) + ' N gives acceleration ' + fmt(m.accel, 2) + ' m/s\u00B2 to the right.';
+    else if (m.type === 'kinetic' && m.net < 0) status = 'Kinetic friction (' + fmt(m.friction, 1) + ' N) beats your push, so a sliding block decelerates at ' + fmt(Math.abs(m.accel), 2) + ' m/s\u00B2.';
+    else status = 'No friction is fighting the push: net force ' + fmt(m.net, 1) + ' N, acceleration ' + fmt(m.accel, 2) + ' m/s\u00B2.';
+    $('forcesStatus').textContent = status;
+    canvas.setAttribute('aria-label', 'Free body diagram: applied force ' + fmt(m.applied, 0) + ' newtons to the right, friction ' + fmt(m.friction, 1) + ' newtons to the left, weight and normal force ' + fmt(m.normal, 0) + ' newtons. Net force ' + fmt(m.net, 1) + ' newtons, acceleration ' + fmt(m.accel, 2) + ' metres per second squared.');
+    return m;
+  }
+  function drawIncline() {
+    var m = inclineParams();
+    var canvas = $('inclineCanvas'); if (!canvas) return m;
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#FFFDF8'; ctx.fillRect(0, 0, W, H);
+    var rad = m.thetaDeg * Math.PI / 180;
+    var baseX = 70, baseY = 232;
+    var slopeLen = m.thetaDeg > 0.5 ? Math.min(490, 185 / Math.abs(Math.sin(rad))) : 490;
+    var topX = baseX + slopeLen * Math.cos(rad), topY = baseY - slopeLen * Math.sin(rad);
+    ctx.fillStyle = '#EDF4EE'; ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(baseX, baseY); ctx.lineTo(topX, topY); ctx.lineTo(topX, baseY); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#55655C'; ctx.lineWidth = 1.5;
+    for (var hx = baseX + 24; hx < topX - 10; hx += 30) { ctx.beginPath(); ctx.moveTo(hx, baseY); ctx.lineTo(hx - 12, baseY + 14); ctx.stroke(); }
+    /* angle arc */
+    ctx.strokeStyle = '#9A6100'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(baseX, baseY, 52, -rad, 0); ctx.stroke();
+    canvasLabel(ctx, '\u03B8 = ' + m.thetaDeg + '\u00B0', baseX + 62, baseY - 6, '#9A6100', 'left');
+    /* block on slope */
+    var bx = baseX + slopeLen * 0.48 * Math.cos(rad), by = baseY - slopeLen * 0.48 * Math.sin(rad);
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(-rad);
+    ctx.fillStyle = '#147A4A'; ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 2.5;
+    ctx.fillRect(-52, -48, 104, 48); ctx.strokeRect(-52, -48, 104, 48);
+    ctx.restore();
+    var ccx = bx - 24 * Math.sin(rad), ccy = by - 24 * Math.cos(rad);
+    var scale = 1.15;
+    var wLen = Math.max(34, Math.min(120, m.weight * scale));
+    drawArrow(ctx, ccx, ccy, ccx, ccy + wLen, '#123B2A', 3);
+    canvasLabel(ctx, 'mg = ' + fmt(m.weight, 0) + ' N', ccx + 10, ccy + wLen + 16, '#123B2A', 'left');
+    var sLen = Math.max(32, Math.min(140, m.downSlope * scale));
+    var dxDown = -Math.cos(rad), dyDown = Math.sin(rad);
+    drawArrow(ctx, ccx, ccy, ccx + dxDown * sLen, ccy + dyDown * sLen, '#F59E0B', 4);
+    canvasLabel(ctx, 'mg sin\u03B8 = ' + fmt(m.downSlope, 1) + ' N', ccx + dxDown * sLen - 8, ccy + dyDown * sLen - 8, '#9A6100', 'right');
+    var cLen = Math.max(30, Math.min(140, m.intoSlope * scale));
+    var dxIn = Math.sin(rad), dyIn = Math.cos(rad);
+    drawArrow(ctx, ccx, ccy, ccx + dxIn * cLen, ccy + dyIn * cLen, '#147A4A', 4);
+    canvasLabel(ctx, 'mg cos\u03B8 = ' + fmt(m.intoSlope, 1) + ' N', ccx + dxIn * cLen + 12, ccy + dyIn * cLen + 4, '#147A4A', 'left');
+    /* readouts */
+    $('inclineAngleOut').textContent = m.thetaDeg + '\u00B0';
+    $('inclineWorking').innerHTML =
+      '<li class="eq">Weight mg = ' + m.mass + ' &times; 10 = ' + fmt(m.weight, 0) + ' N</li>' +
+      '<li class="eq">mg sin\u03B8 = ' + fmt(m.weight, 0) + ' &times; sin ' + m.thetaDeg + '\u00B0 = ' + fmt(m.downSlope, 1) + ' N down the slope</li>' +
+      '<li class="eq">mg cos\u03B8 = ' + fmt(m.weight, 0) + ' &times; cos ' + m.thetaDeg + '\u00B0 = ' + fmt(m.intoSlope, 1) + ' N into the slope (= N)</li>' +
+      '<li>Max static friction = \u03BC<sub>s</sub> \u00D7 mg cos\u03B8 = ' + m.muS + ' &times; ' + fmt(m.intoSlope, 1) + ' = ' + fmt(m.frictionMax, 1) + ' N</li>' +
+      '<li>Critical angle: tan\u03B8 = \u03BC<sub>s</sub> = ' + m.muS + ', so \u03B8<sub>crit</sub> = atan(' + m.muS + ') = ' + fmt(m.critDeg, 1) + '\u00B0</li>' +
+      '<li>' + fmt(m.downSlope, 1) + ' N down-slope vs ' + fmt(m.frictionMax, 1) + ' N max friction: ' + (m.slides ? 'down-slope wins — it slides!' : 'friction wins — it holds.') + '</li>';
+    $('inclineStatus').textContent = m.slides
+      ? 'It slides! mg sin\u03B8 (' + fmt(m.downSlope, 1) + ' N) beats max friction (' + fmt(m.frictionMax, 1) + ' N) at \u03B8 = ' + m.thetaDeg + '\u00B0.'
+      : 'Held on the slope: \u03B8 = ' + m.thetaDeg + '\u00B0 is below the critical angle ' + fmt(m.critDeg, 1) + '\u00B0.';
+    canvas.setAttribute('aria-label', 'Block on incline at ' + m.thetaDeg + ' degrees. Weight ' + fmt(m.weight, 0) + ' newtons resolves into ' + fmt(m.downSlope, 1) + ' newtons down the slope and ' + fmt(m.intoSlope, 1) + ' newtons into the slope. ' + (m.slides ? 'The block slides.' : 'The block is held by friction.'));
+    return m;
+  }
+  function checkForcesQuests(flat, inc) {
+    if (flat.type !== 'none' && flat.moving && flat.net > 0) awardQuest('overcome-friction');
+    if (flat.type === 'static' && flat.applied > 0 && !flat.moving && Math.abs(flat.friction - flat.applied) < 0.001) awardQuest('static-hold');
+    if (inc.muS > 0 && inc.thetaDeg >= inc.critDeg && inc.thetaDeg <= inc.critDeg + 2.5) awardQuest('just-slides');
+  }
+  function renderForces(check) {
+    var f = drawForcesFlat(); var i = drawIncline();
+    if (check) checkForcesQuests(f, i);
+  }
+  [forcesMassEl, forcesAppliedEl, inclineAngleEl].forEach(function (el) {
+    el.addEventListener('input', function () { renderForces(true); });
+  });
+  wireSeg('friction-btn', 'data-friction', function (t) {
+    forcesState.frictionType = t; renderForces(true);
+    announce('Friction type: ' + t + '.');
+  });
+  wireSeg('incline-mu-btn', 'data-mu', function (mu) {
+    forcesState.inclineMu = parseFloat(mu); renderForces(true);
+    announce(forcesState.inclineMu > 0 ? 'Rough incline, mu static 0.40. Critical angle about 21.8 degrees.' : 'Frictionless incline.');
+  });
+
+  /* ============ Pressure Lab ============ */
+  var pressureState = { liquid: 'water' };
+  var pressureVisited = {};
+  var pressureGeom = { surfaceY: 140, bottomY: 320, x: 265 };
+  var tankDepthEl = $('tankDepth'), diverDepthEl = $('diverDepth'), panelHeightEl = $('panelHeight');
+
+  function pressureParams() {
+    var H = parseFloat(tankDepthEl.value);
+    var h = Math.min(parseFloat(diverDepthEl.value), H);
+    var rho = FLUIDS[pressureState.liquid].rho;
+    var p = pressurePa(rho, h);
+    var panelH = parseFloat(panelHeightEl.value);
+    var dam = damForceN(rho, H, panelH, 10);
+    return { H: H, h: h, rho: rho, pPa: p, panelH: panelH, dam: dam };
+  }
+  function drawPressure() {
+    var p = pressureParams();
+    var canvas = $('pressureCanvas'); if (!canvas) return p;
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, Hc = canvas.height;
+    ctx.clearRect(0, 0, W, Hc); ctx.fillStyle = '#FFFDF8'; ctx.fillRect(0, 0, W, Hc);
+    var tankL = 95, tankR = 430, bottomY = 322, topY = 44;
+    var surfY = bottomY - (p.H / 30) * (bottomY - topY);
+    pressureGeom.surfaceY = surfY; pressureGeom.bottomY = bottomY; pressureGeom.x = 265;
+    var fills = { water: '#B9D9CC', oil: '#FCE3A1', mercury: '#C9C9C0' };
+    ctx.fillStyle = fills[pressureState.liquid];
+    ctx.fillRect(tankL, surfY, tankR - tankL, bottomY - surfY);
+    ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 3;
+    ctx.strokeRect(tankL, topY, tankR - tankL, bottomY - topY);
+    ctx.strokeStyle = '#147A4A'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(tankL - 14, surfY); ctx.lineTo(tankR + 14, surfY); ctx.stroke();
+    canvasLabel(ctx, 'surface', tankR + 20, surfY + 4, '#147A4A', 'left');
+    canvasLabel(ctx, FLUIDS[pressureState.liquid].label + ' (\u03C1 = ' + p.rho + ' kg/m\u00B3)', tankL + 10, Math.min(surfY + 22, bottomY - 12), '#123B2A', 'left');
+    /* depth scale on right */
+    ctx.strokeStyle = '#55655C'; ctx.lineWidth = 1.5;
+    for (var d = 0; d <= 30; d += 10) {
+      var ty = surfY + (d / 30) * (bottomY - surfY);
+      if (d <= p.H) { ctx.beginPath(); ctx.moveTo(tankR + 4, ty); ctx.lineTo(tankR + 14, ty); ctx.stroke(); }
+    }
+    /* dam panel at bottom right of tank */
+    var panelTopY = bottomY - (p.panelH / 30) * (bottomY - topY);
+    ctx.fillStyle = '#123B2A';
+    ctx.fillRect(tankR - 92, panelTopY, 92, bottomY - panelTopY);
+    ctx.strokeStyle = '#FFFDF8'; ctx.lineWidth = 1.5;
+    for (var py = panelTopY + 6; py < bottomY; py += 12) { ctx.beginPath(); ctx.moveTo(tankR - 92, py); ctx.lineTo(tankR - 76, py - 6); ctx.stroke(); }
+    canvasLabel(ctx, 'dam panel', tankR - 86, panelTopY - 8, '#123B2A', 'left');
+    canvasLabel(ctx, '10 m wide \u00D7 ' + p.panelH + ' m', tankR - 46, bottomY + 22, '#123B2A', 'center');
+    /* depth line surface -> diver */
+    var diverY = surfY + (p.h / 30) * (bottomY - topY);
+    ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(265, surfY); ctx.lineTo(265, diverY); ctx.stroke(); ctx.setLineDash([]);
+    /* diver */
+    ctx.fillStyle = '#F59E0B'; ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(265, diverY, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#123B2A'; ctx.font = '700 12px Outfit, system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('D', 265, diverY + 4);
+    canvasLabel(ctx, 'h = ' + fmt(p.h, 1) + ' m', 242, diverY + 4, '#9A6100', 'right');
+    /* pressure arrows at diver */
+    drawArrow(ctx, 265, diverY, 265 - 52, diverY, '#B3261E', 2.5);
+    drawArrow(ctx, 265, diverY, 265 + 52, diverY, '#B3261E', 2.5);
+    canvasLabel(ctx, 'tank depth H = ' + p.H + ' m', tankL, 34, '#123B2A', 'left');
+    /* readouts */
+    $('tankDepthOut').textContent = p.H + ' m';
+    $('diverDepthOut').textContent = fmt(p.h, 1) + ' m';
+    $('panelHeightOut').textContent = p.panelH + ' m';
+    var kPa = p.pPa / 1000;
+    $('pressureVal').textContent = kPa >= 1000 ? fmt(kPa, 0) + ' kPa' : fmt(kPa, 0) + ' kPa';
+    var mn = p.dam.forceN / 1e6;
+    $('damForceVal').textContent = mn >= 0.01 ? fmt(mn, 2) + ' MN' : fmt(p.dam.forceN, 0) + ' N';
+    $('pressureWorking').innerHTML =
+      '<li class="eq">p = \u03C1gh = ' + p.rho + ' &times; 10 &times; ' + fmt(p.h, 1) + ' = ' + fmt(p.pPa, 0) + ' Pa = ' + fmt(kPa, 1) + ' kPa</li>' +
+      '<li class="eq">Dam centre depth = H &minus; panel/2 = ' + p.H + ' &minus; ' + fmt(p.panelH / 2, 2) + ' = ' + fmt(p.dam.hCentre, 2) + ' m</li>' +
+      '<li>p<sub>centre</sub> = ' + p.rho + ' &times; 10 &times; ' + fmt(p.dam.hCentre, 2) + ' = ' + fmt(p.dam.pCentrePa / 1000, 1) + ' kPa</li>' +
+      '<li class="eq">A = 10 &times; ' + p.panelH + ' = ' + fmt(p.dam.area, 1) + ' m&sup2;; F<sub>dam</sub> = p<sub>centre</sub> &times; A = ' + fmt(p.dam.forceN, 0) + ' N (' + fmt(mn, 2) + ' MN)</li>';
+    ['water', 'oil', 'mercury'].forEach(function (key) {
+      var v = pressurePa(FLUIDS[key].rho, p.h) / 1000;
+      var el = key === 'water' ? $('cmpWater') : key === 'oil' ? $('cmpOil') : $('cmpMercury');
+      el.textContent = fmt(v >= 100 ? v : v, v >= 100 ? 0 : 1) + ' kPa';
+    });
+    canvas.setAttribute('aria-label', 'Tank of ' + pressureState.liquid + ' ' + p.H + ' metres deep. Diver at ' + fmt(p.h, 1) + ' metres depth. Pressure at the diver is ' + fmt(kPa, 1) + ' kilopascals. Force on the dam panel is ' + fmt(mn, 2) + ' meganewtons.');
+    return p;
+  }
+  function checkPressureQuests(p) {
+    var key = fmt(p.h, 1);
+    if (!pressureVisited[key]) pressureVisited[key] = {};
+    pressureVisited[key][pressureState.liquid] = p.pPa;
+    if (p.pPa >= 200000) awardQuest('pressure-200kpa');
+    if (pressureVisited[key].water !== undefined && pressureVisited[key].mercury !== undefined && p.h > 0) awardQuest('pressure-compare');
+  }
+  function renderPressure(check) {
+    var H = parseFloat(tankDepthEl.value);
+    if (parseFloat(diverDepthEl.value) > H) diverDepthEl.value = String(H);
+    var p = drawPressure();
+    if (check) checkPressureQuests(p);
+    else {
+      var key = fmt(p.h, 1);
+      if (!pressureVisited[key]) pressureVisited[key] = {};
+      pressureVisited[key][pressureState.liquid] = p.pPa;
+    }
+    return p;
+  }
+  [tankDepthEl, diverDepthEl, panelHeightEl].forEach(function (el) {
+    el.addEventListener('input', function () { renderPressure(true); });
+  });
+  wireSeg('liquid-btn', 'data-liquid', function (liq) {
+    pressureState.liquid = liq; renderPressure(true);
+    announce('Liquid changed to ' + liq + ', density ' + FLUIDS[liq].rho + ' kilograms per cubic metre. Diver depth unchanged at ' + fmt(parseFloat(diverDepthEl.value), 1) + ' metres.');
+  });
+  (function () {
+    var canvas = $('pressureCanvas'); var dragging = false;
+    function setFromEvent(ev) {
+      var rect = canvas.getBoundingClientRect(); if (!rect.width) return;
+      var y = (ev.clientY - rect.top) / rect.height * canvas.height;
+      var H = parseFloat(tankDepthEl.value);
+      var h = (y - pressureGeom.surfaceY) / (pressureGeom.bottomY - pressureGeom.surfaceY) * H;
+      h = Math.max(0, Math.min(H, h));
+      diverDepthEl.value = String(Math.round(h * 2) / 2);
+      renderPressure(true);
+    }
+    canvas.addEventListener('pointerdown', function (ev) { dragging = true; try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ } setFromEvent(ev); });
+    canvas.addEventListener('pointermove', function (ev) { if (dragging) setFromEvent(ev); });
+    canvas.addEventListener('pointerup', function () { dragging = false; });
+    canvas.addEventListener('pointercancel', function () { dragging = false; });
+  })();
+
+  /* ============ Light & Optics Bench ============ */
+  var opticsState = { mode: 'mirror', dir: 'air2water' };
+  var opticsAngleEl = $('opticsAngle');
+  var TARGET_ANGLE = 40;
+
+  function opticsParams() {
+    var theta = parseFloat(opticsAngleEl.value);
+    var n1 = opticsState.dir === 'water2air' ? 1.33 : 1.00;
+    var n2 = opticsState.dir === 'water2air' ? 1.00 : 1.33;
+    return { theta: theta, n1: n1, n2: n2, refr: refractModel(theta, n1, n2) };
+  }
+  function drawOptics() {
+    var p = opticsParams();
+    var canvas = $('opticsCanvas'); if (!canvas) return p;
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, Hc = canvas.height;
+    ctx.clearRect(0, 0, W, Hc);
+    var rad = p.theta * Math.PI / 180;
+    var tir = false, hit = false;
+    if (opticsState.mode === 'mirror') {
+      ctx.fillStyle = '#FFFDF8'; ctx.fillRect(0, 0, W, Hc);
+      var my = 258, px = 320;
+      ctx.fillStyle = '#D9EBDE'; ctx.fillRect(58, my, 524, 52);
+      ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(58, my); ctx.lineTo(582, my); ctx.stroke();
+      ctx.strokeStyle = '#55655C'; ctx.lineWidth = 2;
+      for (var hx2 = 72; hx2 < 576; hx2 += 26) { ctx.beginPath(); ctx.moveTo(hx2, my); ctx.lineTo(hx2 - 12, my + 14); ctx.stroke(); }
+      canvasLabel(ctx, 'plane mirror', 66, my + 38, '#123B2A', 'left');
+      /* normal */
+      ctx.strokeStyle = '#55655C'; ctx.setLineDash([7, 6]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, 44); ctx.lineTo(px, my); ctx.stroke(); ctx.setLineDash([]);
+      canvasLabel(ctx, 'normal', px + 8, 58, '#55655C', 'left');
+      var L1 = 205;
+      var ix = px - Math.sin(rad) * L1, iy = my - Math.cos(rad) * L1;
+      var rLen = 205;
+      var rx = px + Math.sin(rad) * rLen, ry = my - Math.cos(rad) * rLen;
+      ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(px, my); ctx.lineTo(rx, ry); ctx.stroke();
+      drawArrow(ctx, ix + Math.sin(rad) * 46, iy + Math.cos(rad) * 46, ix + Math.sin(rad) * 78, iy + Math.cos(rad) * 78, '#F59E0B', 4);
+      drawArrow(ctx, px + Math.sin(rad) * 90, my - Math.cos(rad) * 90, px + Math.sin(rad) * 122, my - Math.cos(rad) * 122, '#F59E0B', 4);
+      canvasLabel(ctx, 'incident ray', ix - 6, iy - 10, '#9A6100', 'right');
+      canvasLabel(ctx, 'reflected ray', rx + 6, ry - 10, '#9A6100', 'left');
+      /* protractor arcs */
+      ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, my, 68, -Math.PI / 2 - rad, -Math.PI / 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, my, 68, -Math.PI / 2, -Math.PI / 2 + rad); ctx.stroke();
+      canvasLabel(ctx, '\u03B8i = ' + p.theta + '\u00B0', px - 68 - Math.sin(rad / 2) * 24, my - Math.cos(rad / 2) * 78, '#123B2A', 'right');
+      canvasLabel(ctx, '\u03B8r = ' + p.theta + '\u00B0', px + 68 + Math.sin(rad / 2) * 24, my - Math.cos(rad / 2) * 78, '#123B2A', 'left');
+      /* target at 40 degrees */
+      var trad = TARGET_ANGLE * Math.PI / 180;
+      var tx = px + Math.sin(trad) * 168, ty = my - Math.cos(trad) * 168;
+      ctx.fillStyle = '#B3261E'; ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(tx, ty, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#FFFDF8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(tx - 8, ty); ctx.lineTo(tx + 8, ty); ctx.moveTo(tx, ty - 8); ctx.lineTo(tx, ty + 8); ctx.stroke();
+      canvasLabel(ctx, 'target', tx + 18, ty - 4, '#B3261E', 'left');
+      hit = Math.abs(p.theta - TARGET_ANGLE) <= 2;
+      if (hit) { ctx.strokeStyle = '#147A4A'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, 21, 0, Math.PI * 2); ctx.stroke(); }
+      $('opticsWorking').innerHTML =
+        '<li class="eq">\u03B8<sub>r</sub> = \u03B8<sub>i</sub> = ' + p.theta + '\u00B0 (law of reflection, measured from the normal)</li>' +
+        '<li>Incident and reflected rays make equal angles with the normal, on opposite sides.</li>' +
+        '<li>Target sits on the 40\u00B0 reflected direction. You are at ' + p.theta + '\u00B0 — ' + (hit ? 'target hit!' : 'move \u03B8<sub>i</sub> to 40\u00B0 to hit it.') + '</li>';
+      $('opticsStatus').textContent = hit
+        ? 'Target hit! \u03B8r = \u03B8i = ' + p.theta + '\u00B0 sends the ray through the star.'
+        : 'Reflection: \u03B8r = \u03B8i = ' + p.theta + '\u00B0. Aim at the target (40\u00B0).';
+      $('opticsTargetHint').hidden = false;
+      canvas.setAttribute('aria-label', 'Plane mirror with incident ray at ' + p.theta + ' degrees from the normal and reflected ray at ' + p.theta + ' degrees. ' + (hit ? 'The reflected ray hits the target.' : 'The target is at 40 degrees.'));
+    } else {
+      var surfY2 = 150, px2 = 320;
+      ctx.fillStyle = '#FFFDF8'; ctx.fillRect(0, 0, surfY2, W);
+      ctx.fillStyle = '#DCEFE4'; ctx.fillRect(0, surfY2, W, Hc - surfY2);
+      ctx.fillStyle = '#FFFDF8'; ctx.fillRect(0, 0, W, surfY2);
+      ctx.fillStyle = '#DCEFE4'; ctx.fillRect(0, surfY2, W, Hc - surfY2);
+      ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(48, surfY2); ctx.lineTo(592, surfY2); ctx.stroke();
+      canvasLabel(ctx, 'air, n = 1.00', 60, 30, '#123B2A', 'left');
+      canvasLabel(ctx, 'water, n = 1.33', 60, Hc - 16, '#123B2A', 'left');
+      ctx.strokeStyle = '#55655C'; ctx.setLineDash([7, 6]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px2, 36); ctx.lineTo(px2, Hc - 30); ctx.stroke(); ctx.setLineDash([]);
+      canvasLabel(ctx, 'normal', px2 + 8, 52, '#55655C', 'left');
+      var Lw = 185;
+      ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 4;
+      var r2rad = p.refr.theta2 !== null && p.refr.theta2 !== undefined ? p.refr.theta2 * Math.PI / 180 : 0;
+      tir = p.refr.tir;
+      if (!tir) {
+        if (opticsState.dir === 'air2water') {
+          var sx = px2 - Math.sin(rad) * Lw, sy = surfY2 - Math.cos(rad) * Lw;
+          var ex = px2 + Math.sin(r2rad) * 170, ey = surfY2 + Math.cos(r2rad) * 170;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px2, surfY2); ctx.lineTo(ex, ey); ctx.stroke();
+          canvasLabel(ctx, 'incident', sx - 8, sy - 8, '#9A6100', 'right');
+          canvasLabel(ctx, 'refracted (to normal)', ex + 8, ey + 12, '#9A6100', 'left');
+        } else {
+          var sx2 = px2 - Math.sin(rad) * Lw, sy2 = surfY2 + Math.cos(rad) * Lw;
+          var ex2 = px2 + Math.sin(r2rad) * 170, ey2 = surfY2 - Math.cos(r2rad) * 170;
+          ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.lineTo(px2, surfY2); ctx.lineTo(ex2, ey2); ctx.stroke();
+          canvasLabel(ctx, 'incident', sx2 - 8, sy2 + 18, '#9A6100', 'right');
+          canvasLabel(ctx, 'refracted (away)', ex2 + 8, ey2 - 8, '#9A6100', 'left');
+        }
+      } else {
+        var sx3 = px2 - Math.sin(rad) * Lw, sy3 = surfY2 + Math.cos(rad) * Lw;
+        var ex3 = px2 + Math.sin(rad) * 170, ey3 = surfY2 + Math.cos(rad) * 170;
+        ctx.beginPath(); ctx.moveTo(sx3, sy3); ctx.lineTo(px2, surfY2); ctx.lineTo(ex3, ey3); ctx.stroke();
+        canvasLabel(ctx, 'incident', sx3 - 8, sy3 + 18, '#9A6100', 'right');
+        canvasLabel(ctx, 'reflected inside water', ex3 + 8, ey3 + 16, '#B3261E', 'left');
+      }
+      /* arcs */
+      ctx.strokeStyle = '#123B2A'; ctx.lineWidth = 2;
+      if (opticsState.dir === 'air2water') {
+        ctx.beginPath(); ctx.arc(px2, surfY2, 60, -Math.PI / 2 - rad, -Math.PI / 2); ctx.stroke();
+        if (!tir) { ctx.beginPath(); ctx.arc(px2, surfY2, 60, Math.PI / 2, Math.PI / 2 + r2rad); ctx.stroke(); }
+        canvasLabel(ctx, '\u03B81 = ' + p.theta + '\u00B0', px2 - 96, surfY2 - 44, '#123B2A', 'right');
+        if (!tir) canvasLabel(ctx, '\u03B82 = ' + fmt(p.refr.theta2, 1) + '\u00B0', px2 + 96, surfY2 + 58, '#123B2A', 'left');
+      } else {
+        ctx.beginPath(); ctx.arc(px2, surfY2, 60, Math.PI / 2, Math.PI / 2 + rad); ctx.stroke();
+        if (!tir) { ctx.beginPath(); ctx.arc(px2, surfY2, 60, -Math.PI / 2 - r2rad, -Math.PI / 2); ctx.stroke(); }
+        canvasLabel(ctx, '\u03B81 = ' + p.theta + '\u00B0', px2 - 96, surfY2 + 58, '#123B2A', 'right');
+        if (!tir) canvasLabel(ctx, '\u03B82 = ' + fmt(p.refr.theta2, 1) + '\u00B0', px2 + 96, surfY2 - 44, '#123B2A', 'left');
+      }
+      var sin1 = Math.sin(rad);
+      if (tir) {
+        $('opticsWorking').innerHTML =
+          '<li class="eq">n<sub>1</sub> sin\u03B8<sub>1</sub> = ' + p.n1 + ' &times; sin ' + p.theta + '\u00B0 = ' + p.n1 + ' &times; ' + fmt(sin1, 3) + ' = ' + fmt(p.n1 * sin1, 3) + '</li>' +
+          '<li class="eq">sin\u03B8<sub>2</sub> = ' + fmt(p.n1 * sin1, 3) + ' &divide; ' + p.n2 + ' = ' + fmt(p.refr.sin2, 3) + ' &gt; 1 — impossible!</li>' +
+          '<li>Critical angle \u03B8<sub>c</sub> = asin(n<sub>2</sub>/n<sub>1</sub>) = asin(' + p.n2 + '/' + p.n1 + ') = ' + fmt(p.refr.criticalDeg, 1) + '\u00B0. You are past it: <strong>total internal reflection</strong>.</li>';
+        $('opticsStatus').textContent = 'Total internal reflection at \u03B8 = ' + p.theta + '\u00B0 (critical angle ' + fmt(p.refr.criticalDeg, 1) + '\u00B0). No light escapes into the air.';
+      } else {
+        $('opticsWorking').innerHTML =
+          '<li class="eq">n<sub>1</sub> sin\u03B8<sub>1</sub> = ' + p.n1 + ' &times; sin ' + p.theta + '\u00B0 = ' + p.n1 + ' &times; ' + fmt(sin1, 3) + ' = ' + fmt(p.n1 * sin1, 3) + '</li>' +
+          '<li class="eq">sin\u03B8<sub>2</sub> = ' + fmt(p.n1 * sin1, 3) + ' &divide; ' + p.n2 + ' = ' + fmt(p.refr.sin2, 3) + ', so \u03B8<sub>2</sub> = asin(' + fmt(p.refr.sin2, 3) + ') = ' + fmt(p.refr.theta2, 1) + '\u00B0</li>' +
+          '<li>' + (opticsState.dir === 'air2water'
+            ? '\u03B82 &lt; \u03B81: entering denser water bends the ray <strong>towards</strong> the normal.'
+            : 'Critical angle \u03B8<sub>c</sub> = ' + fmt(p.refr.criticalDeg, 1) + '\u00B0. \u03B82 &gt; \u03B81: leaving water bends the ray <strong>away</strong> from the normal.') + '</li>';
+        $('opticsStatus').textContent = (opticsState.dir === 'air2water' ? 'Refraction into water: \u03B81 = ' + p.theta + '\u00B0 bends to \u03B82 = ' + fmt(p.refr.theta2, 1) + '\u00B0.'
+          : 'Refraction out of water: \u03B81 = ' + p.theta + '\u00B0 bends away to \u03B82 = ' + fmt(p.refr.theta2, 1) + '\u00B0.');
+      }
+      $('tirDetail').innerHTML = 'sin\u03B8<sub>2</sub> = (' + p.n1 + '/' + p.n2 + ') &times; sin ' + p.theta + '\u00B0 = ' + fmt(p.refr.sin2, 3) + ' &gt; 1. No refracted ray can exist past the critical angle ' + fmt(p.refr.criticalDeg, 1) + '\u00B0 — the light reflects inside the water. This traps light in optical fibres.';
+      $('opticsTargetHint').hidden = true;
+      canvas.setAttribute('aria-label', 'Water surface. Incident angle ' + p.theta + ' degrees. ' + (tir ? 'Total internal reflection: no ray escapes into air.' : 'Refracted angle ' + fmt(p.refr.theta2, 1) + ' degrees by Snell\u2019s law.'));
+    }
+    $('opticsAngleOut').textContent = p.theta + '\u00B0';
+    $('tirAlert').hidden = !(opticsState.mode === 'water' && tir);
+    $('targetHitBox').hidden = !(opticsState.mode === 'mirror' && hit);
+    var dirGroup = $('opticsDirGroup');
+    if (dirGroup) dirGroup.disabled = opticsState.mode === 'mirror';
+    return { params: p, tir: tir, hit: hit };
+  }
+  function checkOpticsQuests(r) {
+    if (!r) return;
+    if (opticsState.mode === 'mirror' && r.hit) awardQuest('optics-hit-target');
+    if (opticsState.mode === 'water' && opticsState.dir === 'water2air' && r.tir) awardQuest('optics-tir');
+    if (opticsState.mode === 'water' && opticsState.dir === 'air2water' && !r.tir &&
+        r.params.theta >= 43 && r.params.theta <= 47 && r.params.refr.theta2 < r.params.theta - 5) awardQuest('optics-bend-normal');
+  }
+  function renderOptics(check) {
+    var r = drawOptics();
+    if (check) checkOpticsQuests(r);
+    return r;
+  }
+  opticsAngleEl.addEventListener('input', function () { renderOptics(true); });
+  wireSeg('optics-mode-btn', 'data-optics', function (mode) {
+    opticsState.mode = mode; renderOptics(true);
+    announce(mode === 'mirror' ? 'Mirror mode: reflection, theta r equals theta i.' : 'Water surface mode: refraction by Snell\u2019s law.');
+  });
+  wireSeg('optics-dir-btn', 'data-dir', function (dir) {
+    opticsState.dir = dir; renderOptics(true);
+    announce(dir === 'water2air' ? 'From water into air. Watch for total internal reflection past about 49 degrees.' : 'From air into water. The ray bends towards the normal.');
+  });
+
+  /* Init */
+  renderProgress();
+  renderCircuit(false);
+  onMotionParamsChanged();
+  renderWaves(false);
+  renderForces(false);
+  renderPressure(false);
+  renderOptics(false);
+}
+
+if (typeof document !== 'undefined' && document.getElementById && document.getElementById('tab-circuit')) {
+  document.addEventListener('DOMContentLoaded', initLab);
+}
+</script>
+<script>/*SP-LAB-READY*/(function(){var l=document.getElementById("sp-lab-loading");if(l)l.remove();})();</script>
+</body>
+</html>
