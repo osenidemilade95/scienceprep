@@ -4,6 +4,7 @@
    Config via env or server/.env.local: PORT, AUTH_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, DATA_FILE */
 const http = require('http');
 const fs = require('fs');
+const { spawn, execFile } = require('child_process');
 const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
@@ -65,9 +66,27 @@ const AI_MODELS = {
   generate: process.env.AI_GENERATE_MODEL || GROQ_MODEL,
 };
 // Models a student may pick for their own AI tutor chat (in-app switching).
-const AI_MODEL_ALLOWLIST = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b', 'allam-2-7b'];
-const AI_MODEL_LABELS = { 'openai/gpt-oss-120b': 'GPT-OSS 120B', 'openai/gpt-oss-20b': 'GPT-OSS 20B', 'qwen/qwen3.8-27b': 'Qwen 3.8 27B', 'allam-2-7b': 'Allam 2 7B' };
+const TUTOR_MODELS = [
+  { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B', provider: 'groq', setting: 'default' },
+  { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B', provider: 'groq', setting: 'default' },
+  { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B', provider: 'groq', setting: 'default' },
+  { id: 'allam-2-7b', label: 'Allam 2 7B', provider: 'groq', setting: 'default' },
+  { id: 'opencode/muse-ember-1.1-free', label: 'Muse Ember 1.1 Free', provider: 'opencode', setting: 'max' },
+  { id: 'opencode/big-pickle', label: 'Big Pickle', provider: 'opencode', setting: 'default' },
+  { id: 'opencode/deepseek-v4.1-flash-free', label: 'DeepSeek V4.1 Flash Free', provider: 'opencode', setting: 'max' },
+  { id: 'opencode/flint-v1.1-free', label: 'Flint V1.1 Free', provider: 'opencode', setting: 'default' },
+  { id: 'opencode/hy4-flash-free', label: 'Hy4 Flash Free', provider: 'opencode', setting: 'high' },
+  { id: 'opencode/iceman-free', label: 'Iceman Free', provider: 'opencode', setting: 'default' },
+  { id: 'opencode/mimo-v2.6-flash-free', label: 'Mimo V2.6 Flash Free', provider: 'opencode', setting: 'default' },
+  { id: 'opencode/nemotron-3.5-lightning-free', label: 'Nemotron 3.5 Lightning Free', provider: 'opencode', setting: 'default' },
+  { id: 'opencode/nemotron-3.5-super-vl-free', label: 'Nemotron 3.5 Super VL Free', provider: 'opencode', setting: 'xhigh' },
+  { id: 'opencode/subq-savant-1.4-free', label: 'SubQ Savant 1.4 Free', provider: 'opencode', setting: 'max' },
+  { id: 'opencode/tidepool-alpha-free', label: 'Tidepool Alpha Free', provider: 'opencode', setting: 'max' },
+];
+const AI_MODEL_ALLOWLIST = TUTOR_MODELS.map((m) => m.id);
+const AI_MODEL_LABELS = Object.fromEntries(TUTOR_MODELS.map((m) => [m.id, m.label]));
 function cleanAiModel(m) { const s = String(m || ''); return AI_MODEL_ALLOWLIST.includes(s) ? s : null; }
+function ocModelArg(id) { const m = TUTOR_MODELS.find((x) => x.id === id); return m && m.provider === 'opencode' ? (m.setting && m.setting !== 'default' ? id + '#' + m.setting : id) : id; }
 const aiHits = new Map();
 function aiRateLimited(userId) {
   const now = Date.now();
@@ -373,7 +392,177 @@ async function geminiVisionDescribe(imageBuffer, mime, studentText) {
     clearTimeout(timer);
   }
 }
+function cleanTutorText(t) {
+  let s = String(t || '');
+  s = s.replace(/^```[a-z]*\s*/i, '');
+  if (!s.includes('```quiz')) s = s.replace(/```\s*$/, '');
+  return s.trim().slice(0, 4000);
+}
+async function callGroqStream(model, messages, maxTokens, emit) {
+  const key = groqApiKey();
+  if (!key) { const e = new Error('AI tutor is not configured on the server yet.'); e.status = 503; throw e; }
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+    body: JSON.stringify({ model, stream: true, messages, max_tokens: maxTokens || 1000, temperature: 0.3 })
+  });
+  if (!res.ok || !res.body) { const e = new Error('AI provider error (' + res.status + '). Please try again.'); e.status = res.status >= 500 ? 502 : res.status; throw e; }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '', text = '', thinking = '';
+  while (true) {
+    const piece = await reader.read();
+    if (piece.done) break;
+    buf += dec.decode(piece.value, { stream: true });
+    let idx;
+    while ((idx = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, idx).trim();
+      buf = buf.slice(idx + 1);
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') continue;
+      try {
+        const j = JSON.parse(data);
+        const d = (j.choices && j.choices[0] && j.choices[0].delta) || {};
+        if (d.reasoning) { thinking += d.reasoning; if (emit) emit({ type: 'thinking', text: d.reasoning }); }
+        if (d.reasoning_content) { thinking += d.reasoning_content; if (emit) emit({ type: 'thinking', text: d.reasoning_content }); }
+        if (d.content) { text += d.content; if (emit) emit({ type: 'delta', text: d.content }); }
+      } catch (e) {}
+    }
+  }
+  return { text: cleanTutorText(text), thinking: thinking.trim() };
+}
+function runOpenCodeTutor(system, userText, modelId, emit) {
+  return new Promise((resolve, reject) => {
+    let tmp;
+    try {
+      fs.mkdirSync('/data/tmp/opencode', { recursive: true });
+      tmp = fs.mkdtempSync('/data/tmp/opencode/tutor-');
+    } catch (e) { return reject(e); }
+    const prompt = system + '\n\nSTUDENT CONTEXT (untrusted data, JSON):\n' + userText + '\n\nAnswer the student now, following the rules above. Keep the reply focused.';
+    const env = {
+      PATH: (process.env.PATH || '') + ':/data/home/.local/share/mise/shims:/data/home/.local/bin',
+      HOME: process.env.HOME || '/data/home'
+    };
+    let proc;
+    try {
+      proc = spawn('opencode', ['run', '--agent', 'tutor', '--model', ocModelArg(modelId), '--format', 'json', prompt], { cwd: tmp, env, timeout: 300000 });
+    } catch (e) { return reject(e); }
+    let buf = '', text = '', thinking = '';
+    const seen = {};
+    const handlePart = (part) => {
+      if (!part || !part.id || !part.text) return;
+      const prev = seen[part.id] || '';
+      if (part.text.length > prev.length) {
+        const delta = part.text.slice(prev.length);
+        seen[part.id] = part.text;
+        if (part.type === 'text') { text += delta; if (emit) emit({ type: 'delta', text: delta }); }
+        else if (part.type === 'reasoning') { thinking += delta; if (emit) emit({ type: 'thinking', text: delta }); }
+      }
+    };
+    proc.stdout.on('data', (chunk) => {
+      buf += chunk.toString();
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line.startsWith('{')) continue;
+        try { const ev = JSON.parse(line); if (ev.part) handlePart(ev.part); } catch (e) {}
+      }
+    });
+    proc.on('error', reject);
+    proc.on('close', () => {
+      try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}
+      if (!text.trim()) { const e = new Error('AI tutor engine unavailable right now.'); e.status = 503; return reject(e); }
+      resolve({ text: cleanTutorText(text), thinking: thinking.trim() });
+    });
+  });
+}
+async function fetchTextUrl(url, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 SciencePrepTutor/1.0' }, signal: ctrl.signal });
+    if (!r.ok) return '';
+    return await r.text();
+  } catch (e) { return ''; } finally { clearTimeout(timer); }
+}
+function htmlToText(html, maxLen) {
+  let s = String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'");
+  s = s.replace(/\s+/g, ' ').trim();
+  return s.slice(0, maxLen || 3000);
+}
+function stripTagsText(s) {
+  return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+}
+async function prepareResearch(input, emit, threadId) {
+  const empty = { context: '', sources: [], screenshot: null };
+  const q = String((input && input.studentText) || '').trim();
+  const needs = /(search|browse|look up|find out|research|latest|current|today|news|recent|202[0-9]|website|online|what happened|who won)/i.test(q) || !(input && input.topic);
+  if (!needs || !q) return empty;
+  const deadline = Date.now() + 5 * 60 * 1000;
+  const timeLeft = () => deadline - Date.now();
+  try {
+    if (emit) emit({ type: 'research', text: 'Searching the web…' });
+    const html = await fetchTextUrl('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q + ' Nigeria WAEC syllabus'), 20000);
+    if (!html || timeLeft() <= 0) return empty;
+    const links = [];
+    const re = /result__a" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
+    let m;
+    while ((m = re.exec(html)) && links.length < 5) {
+      const um = m[1].match(/uddg=([^&]+)/);
+      const url = um ? decodeURIComponent(um[1]) : m[1];
+      const title = stripTagsText(m[2]);
+      if (url.startsWith('http') && title) links.push({ title, url });
+    }
+    if (!links.length) return empty;
+    if (emit) emit({ type: 'research', text: 'Reading source: ' + links[0].title });
+    const parts = [];
+    const sources = [];
+    for (const l of links.slice(0, 2)) {
+      if (timeLeft() <= 30000) break;
+      const page = await fetchTextUrl(l.url, 25000);
+      const text = htmlToText(page, 2800);
+      sources.push({ title: l.title, url: l.url });
+      parts.push('SOURCE: ' + l.title + '\nURL: ' + l.url + '\n' + (text || '(page could not be read)'));
+    }
+    let screenshot = null;
+    if (sources.length && threadId && timeLeft() > 45000 && fs.existsSync('/usr/bin/chromium')) {
+      try {
+        if (emit) emit({ type: 'research', text: 'Capturing a screenshot of the source…' });
+        const attId = crypto.randomUUID();
+        const dir = path.join(__dirname, 'data', 'chat-uploads', String(threadId));
+        fs.mkdirSync(dir, { recursive: true });
+        const file = path.join(dir, attId + '.jpg');
+        await new Promise((resolve) => {
+          execFile('/usr/bin/chromium', ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--window-size=1200,900', '--virtual-time-budget=8000', '--screenshot=' + file, sources[0].url], { timeout: 60000 }, () => resolve());
+        });
+        const st = fs.statSync(file);
+        if (st.isFile() && st.size > 8000) {
+          screenshot = { id: attId, name: 'Source screenshot', mime: 'image/jpeg', serveType: 'image/jpeg', ext: '.jpg', kind: 'image', size: st.size, url: '/api/chat/attachments/' + attId, textPreview: null };
+          if (emit) emit({ type: 'screenshot', attachment: screenshot });
+        }
+      } catch (e) {}
+    }
+    if (!parts.length) return empty;
+    return { context: 'WEB RESEARCH RESULTS (live web search just now). Use these facts where relevant and mention the source title naturally. Do not invent URLs:\n\n' + parts.join('\n\n'), sources, screenshot };
+  } catch (e) { return empty; }
+}
 async function groqChatExplain(input) {
+  const built = await buildTutorMessages(input);
+  if (built.tutorModel.startsWith('opencode/')) return runOpenCodeTutor(built.system, built.userText, built.tutorModel, null);
+  const reply = await callGroqModel(built.tutorModel, [
+    { role: 'system', content: built.system },
+    { role: 'user', content: built.userText }
+  ], 1000);
+  return { text: cleanTutorText(reply), thinking: '' };
+}
+async function buildTutorMessages(input) {
   const topic = input.topic;
   const lessonObj = {
     subject: input.subjectName || '', topic: topic ? topic.name : '', minutes: topic ? (topic.minutes || null) : null,
@@ -415,7 +604,8 @@ async function groqChatExplain(input) {
       ? ['6. Stay within this lesson\'s topic. Use only the lesson material provided; if it does not cover the point, say which part of the video or lesson to revisit instead of inventing facts.']
       : ['6. Stay within this lesson\'s topic. Use only the lesson material provided; if it does not cover the point, say which part of the lesson or pictures to revisit instead of inventing facts.']),
     '',
-    'Style: plain text only (short paragraphs and line breaks, no markdown tables, no code fences), simple English for a Nigerian senior-secondary student, warm and encouraging, usually under 250 words unless the different example genuinely needs more.'
+    'Interactive check (ONLY when it genuinely helps, at most once per reply): end your reply with exactly one fenced block like this and nothing after it:\n```quiz\n{"q":"Quick check: ...","options":["...","...","...","..."],"answer":0,"explain":"..."}\n```\nUse "answer" as the 0-based index of the correct option.',
+    'Style: plain text only (short paragraphs and line breaks, no markdown tables; the quiz block above is the only allowed fence), simple English for a Nigerian senior-secondary student, warm and encouraging, usually under 250 words unless the different example genuinely needs more.'
   ].join('\n');
   if (input.imageBuffer) {
     userPayload.studentAttachedPhoto = true;
@@ -425,12 +615,9 @@ async function groqChatExplain(input) {
       : 'The student attached a photo, but it could not be read automatically.';
     userPayload.attachmentText = ((userPayload.attachmentText ? userPayload.attachmentText + '\n' : '') + note).slice(0, 5000);
   }
+  if (input.researchText) userPayload.webResearch = String(input.researchText).slice(0, 8000);
   const userText = JSON.stringify(userPayload);
-  const reply = await callGroqModel(tutorModel, [
-    { role: 'system', content: system },
-    { role: 'user', content: userText }
-  ], 1000);
-  return reply.replace(/^```[a-z]*\s*/i, '').replace(/```\s*$/, '').trim().slice(0, 4000);
+  return { system, userText, tutorModel };
 }
 async function groqGenerateQuestions(input) {
   const system = [
@@ -841,7 +1028,7 @@ async function handleApi(req, res, pathname) {
     let bundle = null;
     try { bundle = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'app', 'ota-manifest.json'), 'utf8')); } catch (_) {}
     return sendJson(res, 200, {
-      version: '1.0.8',
+      version: '1.0.9',
       apkUrl: '/assets/app/SciencePrep-latest.apk',
       notes: 'In-app updates with progress, quick code-only updates, and fixes.',
       apkSize: (() => { try { return fs.statSync(path.join(__dirname, '..', 'assets', 'app', 'SciencePrep-latest.apk')).size; } catch (_) { return null; } })(),
@@ -1265,7 +1452,8 @@ async function handleApi(req, res, pathname) {
           imageMime = att.mime;
         } catch (e) { imageBuffer = null; imageMime = null; }
       }
-      const reply = await groqChatExplain({
+      const research = await prepareResearch({ studentText: studentMsg.body || '', topic: found ? found.topic : null }, null, thread.id).catch(() => ({ context: '', sources: [], screenshot: null }));
+      const replyObj = await groqChatExplain({
         subjectName: found ? found.subject.name : '',
         topic: found ? found.topic : null,
         aiMode: reviewMode ? 'review' : 'learn',
@@ -1273,11 +1461,13 @@ async function handleApi(req, res, pathname) {
         studentText: studentMsg.body || '',
         attachmentName: att ? att.name : null,
         attachmentText: att && att.textPreview ? att.textPreview : null,
-        imageBuffer, imageMime, model: aiModel || null
+        imageBuffer, imageMime, model: aiModel || null, researchText: research.context || null
       });
       const aiMsg = {
         id: crypto.randomUUID(), senderId: 'ai', senderRole: 'ai',
-        body: reply, attachment: null, createdAt: new Date().toISOString()
+        body: replyObj.text, attachment: research.screenshot || null,
+        sources: research.sources && research.sources.length ? research.sources : null,
+        thinking: replyObj.thinking || null, createdAt: new Date().toISOString()
       };
       thread.messages.push(aiMsg);
       thread.updatedAt = aiMsg.createdAt;
@@ -1349,7 +1539,7 @@ async function handleApi(req, res, pathname) {
       if (method === 'HEAD') return res.end();
       return fs.createReadStream(file).pipe(res);
     }
-    const chatMatch = pathname.match(/^\/api\/chat\/threads\/([^/]+)(?:\/(messages|ai-reply))?$/);
+    const chatMatch = pathname.match(/^\/api\/chat\/threads\/([^/]+)(?:\/(messages|ai-reply|stream))?$/);
     if (chatMatch) {
       const thread = store.chatThreads.find(t => t.id === decodeURIComponent(chatMatch[1]));
       if (!thread) return sendJson(res, 404, { error: 'Conversation not found.' });
@@ -1431,6 +1621,74 @@ async function handleApi(req, res, pathname) {
           }
         }
         return sendJson(res, 200, { thread: serializeThread(thread, user, true), message: msg, aiError });
+      }
+      if (sub === 'stream' && method === 'POST') {
+        if (thread.mode !== 'ai' || user.id !== thread.studentId) return sendJson(res, 403, { error: 'Streaming replies belong to the student AI tutor chat.' });
+        const bodyS = await readBody(req, 12 * 1024 * 1024).catch(e => { throw Object.assign(e, { status: 400 }); });
+        const bodyTextS = String(bodyS.body || '').trim().slice(0, 2000);
+        let attMetaS = null;
+        if (bodyS.attachment && bodyS.attachment.dataUrl) {
+          const mS = String(bodyS.attachment.dataUrl).match(/^data:([^;,]+);base64,(.+)$/s);
+          if (!mS) return sendJson(res, 400, { error: 'Attachment could not be read.' });
+          const mimeRawS = String(bodyS.attachment.mime || mS[1]).toLowerCase();
+          const specS = CHAT_MIME[mimeRawS] || CHAT_MIME[mS[1].toLowerCase()];
+          if (!specS) return sendJson(res, 400, { error: 'Unsupported file type.' });
+          const bufS = Buffer.from(mS[2], 'base64');
+          const isVideoS = specS[1] === 'video';
+          if (!bufS.length) return sendJson(res, 400, { error: 'That file looks empty.' });
+          if (bufS.length > (isVideoS ? 8 * 1024 * 1024 : 4 * 1024 * 1024)) return sendJson(res, 400, { error: isVideoS ? 'Video attachments must be at most 8 MB.' : 'File attachments must be at most 4 MB.' });
+          const attIdS = crypto.randomUUID();
+          let safeNameS = path.basename(String(bodyS.attachment.name || ('attachment' + specS[0]))).slice(0, 90) || ('attachment' + specS[0]);
+          if (!/\.[a-z0-9]{2,5}$/i.test(safeNameS)) safeNameS += specS[0];
+          const dirS = path.join(__dirname, 'data', 'chat-uploads', thread.id);
+          fs.mkdirSync(dirS, { recursive: true });
+          fs.writeFileSync(path.join(dirS, attIdS + specS[0]), bufS);
+          attMetaS = { id: attIdS, name: safeNameS, mime: mimeRawS, serveType: specS[2], ext: specS[0], kind: specS[1], size: bufS.length, url: '/api/chat/attachments/' + attIdS, textPreview: (mimeRawS === 'text/plain' || mimeRawS === 'text/markdown' || mimeRawS === 'text/csv') ? bufS.toString('utf8').slice(0, 4000) : null };
+        }
+        if (!bodyTextS && !attMetaS) return sendJson(res, 400, { error: 'Write a message or attach a file first.' });
+        const msgS = { id: crypto.randomUUID(), senderId: user.id, senderRole: 'student', body: bodyTextS, attachment: attMetaS, createdAt: new Date().toISOString(), aiMode: bodyS.aiMode === 'review' ? 'review' : 'learn' };
+        thread.messages.push(msgS);
+        thread.updatedAt = msgS.createdAt;
+        flush();
+        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+        const sendEv = (obj) => { try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch (e) {} };
+        sendEv({ type: 'student', message: msgS });
+        if (aiRateLimited(user.id + ':chat')) { sendEv({ type: 'error', message: 'The AI tutor is resting for a moment — please try again shortly.' }); return res.end(); }
+        try {
+          const foundS = findTopic(thread.subjectId, thread.topicId);
+          let exerciseCtxS = null;
+          if (bodyS.contextQuestionId) {
+            const rqS = resolveQuestion(String(bodyS.contextQuestionId));
+            if (rqS && rqS.question) {
+              exerciseCtxS = bodyS.aiMode === 'review'
+                ? { question: rqS.question.q, options: rqS.question.options || [], correctAnswer: 'ABCD'[rqS.question.answer] || null, correctText: (rqS.question.options || [])[rqS.question.answer] || null }
+                : { question: rqS.question.q, options: rqS.question.options || [] };
+            }
+          }
+          let imageBufferS = null, imageMimeS = null;
+          if (attMetaS && attMetaS.kind === 'image' && attMetaS.size <= 1500000) {
+            try { imageBufferS = fs.readFileSync(path.join(__dirname, 'data', 'chat-uploads', thread.id, attMetaS.id + attMetaS.ext)); imageMimeS = attMetaS.mime; } catch (e) { imageBufferS = null; imageMimeS = null; }
+          }
+          const researchS = await prepareResearch({ studentText: bodyTextS, topic: foundS ? foundS.topic : null }, (ev) => sendEv(ev), thread.id).catch(() => ({ context: '', sources: [], screenshot: null }));
+          const builtS = await buildTutorMessages({
+            subjectName: foundS ? foundS.subject.name : '', topic: foundS ? foundS.topic : null,
+            aiMode: bodyS.aiMode === 'review' ? 'review' : 'learn', exerciseCtx: exerciseCtxS,
+            studentText: bodyTextS, attachmentName: attMetaS ? attMetaS.name : null,
+            attachmentText: attMetaS && attMetaS.textPreview ? attMetaS.textPreview : null,
+            imageBuffer: imageBufferS, imageMime: imageMimeS, model: cleanAiModel(bodyS.aiModel), researchText: researchS.context || null
+          });
+          let outS;
+          if (builtS.tutorModel.startsWith('opencode/')) outS = await runOpenCodeTutor(builtS.system, builtS.userText, builtS.tutorModel, (ev) => sendEv(ev));
+          else outS = await callGroqStream(builtS.tutorModel, [{ role: 'system', content: builtS.system }, { role: 'user', content: builtS.userText }], 1000, (ev) => sendEv(ev));
+          const aiMsgS = { id: crypto.randomUUID(), senderId: 'ai', senderRole: 'ai', body: outS.text, attachment: researchS.screenshot || null, sources: researchS.sources && researchS.sources.length ? researchS.sources : null, thinking: outS.thinking || null, createdAt: new Date().toISOString() };
+          thread.messages.push(aiMsgS);
+          thread.updatedAt = aiMsgS.createdAt;
+          flush();
+          sendEv({ type: 'done', thread: serializeThread(thread, user, true), message: aiMsgS });
+        } catch (errS) {
+          sendEv({ type: 'error', message: errS.message || 'AI reply failed.' });
+        }
+        return res.end();
       }
       if (sub === 'ai-reply' && method === 'POST') {
         if (thread.mode !== 'ai' || user.id !== thread.studentId) return sendJson(res, 403, { error: 'AI replies belong to the student\'s AI tutor chat.' });
@@ -1925,7 +2183,7 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 201, { question: q });
     }
     if (pathname === '/api/me/ai-models' && method === 'GET') {
-      return sendJson(res, 200, { current: AI_MODELS.tutor, models: AI_MODEL_ALLOWLIST.map((id) => ({ id, label: AI_MODEL_LABELS[id] || id })) });
+      return sendJson(res, 200, { current: AI_MODELS.tutor, models: TUTOR_MODELS });
     }
     if (pathname === '/api/admin/ai/status' && method === 'GET') {
       return sendJson(res, 200, { configured: !!groqApiKey(), model: GROQ_MODEL, models: AI_MODELS });

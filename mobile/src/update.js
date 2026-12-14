@@ -52,17 +52,17 @@ export async function checkForUpdate({ force = false } = {}) {
           assetName: 'SciencePrep-latest.apk', source: 'server', apkSize: sv.apkSize || null,
         };
       }
-    }
-    const b = sv.bundle;
-    if (b && b.version && b.url && String(b.nativeVersion || '') === currentVersion()) {
-      const applied = await appliedBundleVersion();
-      if (String(b.version) !== applied) {
-        return {
-          kind: 'ota', latestVersion: String(b.version), tag: String(b.version),
-          notes: String(sv.notes || '').slice(0, 600),
-          bundleUrl: b.url.startsWith('http') ? b.url : base + b.url,
-          sha256: String(b.sha256 || '').toLowerCase(), bundleSize: b.size || null, source: 'server',
-        };
+      const b = sv.bundle;
+      if (b && b.version && b.url && String(b.nativeVersion || '') === currentVersion()) {
+        const applied = await appliedBundleVersion();
+        if (String(b.version) !== applied) {
+          return {
+            kind: 'ota', latestVersion: String(b.version), tag: String(b.version),
+            notes: String(sv.notes || '').slice(0, 600),
+            bundleUrl: b.url.startsWith('http') ? b.url : base + b.url,
+            sha256: String(b.sha256 || '').toLowerCase(), bundleSize: b.size || null, source: 'server',
+          };
+        }
       }
     }
   } catch (_) {}

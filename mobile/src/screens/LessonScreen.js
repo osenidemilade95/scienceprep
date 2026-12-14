@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Video, ResizeMode } from 'expo-av';
 import { useScreenTheme } from '../theme';
@@ -37,6 +37,13 @@ export default function LessonScreen({ navigation, route }) {
   const [shownAnswers, setShownAnswers] = useState({});
   const [loading, setLoading] = useState(true);
   const [done, setDone] = useState(false);
+  const [liveAvailable, setLiveAvailable] = useState(false);
+  const [videoLoading, setVideoLoading] = useState(false);
+  const [videoError, setVideoError] = useState(null);
+  const [retryTick, setRetryTick] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const videoRef = useRef(null);
+  const isPlayingRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -54,13 +61,14 @@ export default function LessonScreen({ navigation, route }) {
       if (active) {
         setVideoUri(local || videoUrl(topicId, false));
         setLiveUri(localLive || videoUrl(topicId, true));
+        setLiveAvailable(!!localLive);
         setPoster(localPoster || posterUrl(topicId));
       }
       // live manifest
       try {
         let lm = await getCachedJson(LIVE_MANIFEST_KEY);
         try { const fresh = await catalogApi.liveManifest(); if (fresh) { lm = fresh; await saveCachedJson(LIVE_MANIFEST_KEY, fresh); } } catch (_) {}
-        if (active && lm) setLiveEntry(manifestHas(lm, topicId));
+        if (active && lm) { const entry = manifestHas(lm, topicId); setLiveEntry(entry); if (entry) setLiveAvailable(true); }
       } catch (_) {}
       // images manifest
       try {
@@ -80,7 +88,22 @@ export default function LessonScreen({ navigation, route }) {
   const topic = subject ? (subject.topics || []).find((t) => t.id === topicId) : null;
   const exercises = topic && topic.exercises ? topic.exercises : [];
   const activeUri = showLive ? liveUri : videoUri;
-  const hasLive = !!liveEntry || !!liveUri;
+  const hasLive = liveAvailable;
+  const switchVideo = async (live) => {
+    if (live && !liveAvailable) return;
+    if (live === showLive) return;
+    try {
+      if (videoRef.current) {
+        await videoRef.current.pauseAsync().catch(() => {});
+        await videoRef.current.unloadAsync().catch(() => {});
+      }
+    } catch (_) {}
+    setVideoError(null);
+    setVideoLoading(true);
+    setIsPlaying(false);
+    isPlayingRef.current = false;
+    setShowLive(live);
+  };
 
   const markComplete = async () => {
     await recordTopicComplete(subjectId, topicId, assignmentId || params.asgId || null);
@@ -103,17 +126,46 @@ export default function LessonScreen({ navigation, route }) {
 
       <View style={[styles.player, { backgroundColor: colors.surfaceAlt, borderColor: colors.line }]}>
         {activeUri ? (
-          <Video
-            source={{ uri: activeUri }} useNativeControls resizeMode={ResizeMode.CONTAIN}
-            style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 12 }}
-            posterSource={poster ? { uri: poster } : undefined} posterStyle={{ resizeMode: 'cover' }}
-          />
+          <View>
+            <Video
+              key={activeUri + '-' + retryTick}
+              ref={videoRef}
+              source={{ uri: activeUri }} useNativeControls resizeMode={ResizeMode.CONTAIN}
+              style={styles.video} posterSource={poster ? { uri: poster } : undefined} posterStyle={{ resizeMode: 'cover' }}
+              onLoadStart={() => setVideoLoading(true)}
+              onReadyForDisplay={() => setVideoLoading(false)}
+              onError={(err) => { setVideoLoading(false); setVideoError((err && err.message) || 'This video could not be loaded.'); }}
+              onPlaybackStatusUpdate={(st) => { if (st.isLoaded && st.isPlaying !== isPlayingRef.current) { isPlayingRef.current = st.isPlaying; setIsPlaying(st.isPlaying); } }}
+            />
+            {videoLoading && (
+              <View style={styles.videoOverlay}>
+                <ActivityIndicator size="large" color="#FFFFFF" />
+                <Text style={styles.videoOverlayText}>Loading video…</Text>
+              </View>
+            )}
+            {!videoLoading && !videoError && !isPlaying && (
+              <TouchableOpacity style={styles.playBtn} onPress={async () => { try { if (videoRef.current) await videoRef.current.playAsync(); } catch (_) {} }}>
+                <Text style={styles.playBtnText}>▶</Text>
+              </TouchableOpacity>
+            )}
+            {!!videoError && (
+              <View style={styles.videoOverlay}>
+                <Text style={styles.videoOverlayText}>{videoError}</Text>
+                <TouchableOpacity onPress={() => { setVideoError(null); setVideoLoading(true); setRetryTick((t) => t + 1); }} style={styles.retryBtn}>
+                  <Text style={styles.retryBtnText}>Retry video</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
         ) : <Text style={{ color: colors.muted, padding: 20 }}>No video for this topic yet.</Text>}
       </View>
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-        <ChipToggle label="Lesson video" active={!showLive} onPress={() => setShowLive(false)} colors={colors} />
-        <ChipToggle label={liveEntry ? 'Live explanation ●' : 'Live explanation'} active={showLive} onPress={() => setShowLive(true)} colors={colors} />
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 8, alignItems: 'center' }}>
+        <ChipToggle label="Lesson video" active={!showLive} onPress={() => switchVideo(false)} colors={colors} />
+        <ChipToggle label={liveEntry ? 'Live explanation ●' : 'Live explanation'} active={showLive} onPress={() => switchVideo(true)} colors={colors} disabled={!liveAvailable} />
+        <View style={{ flex: 1 }} />
+        <GhostButton title="Fullscreen" disabled={!activeUri} onPress={async () => { try { if (videoRef.current) await videoRef.current.presentFullscreenPlayerAsync(); } catch (_) {} }} />
       </View>
+      {!liveAvailable && <Text style={{ color: colors.faint, fontSize: 11, marginTop: 4 }}>No live-explanation video for this topic yet — the lesson video above is the one to watch.</Text>}
       <Text style={{ color: colors.faint, fontSize: 11, marginTop: 4 }}>{showLive ? 'Live-explanation video (manifest entry).' : 'Downloaded file plays first when available; otherwise it streams.'}{hasLive ? '' : ' No live entry in manifest for this topic yet.'}</Text>
 
       {!!pictures.length && (
@@ -185,9 +237,9 @@ export default function LessonScreen({ navigation, route }) {
     </ScrollView>
   );
 }
-function ChipToggle({ label, active, onPress, colors }) {
+function ChipToggle({ label, active, onPress, colors, disabled }) {
   return (
-    <TouchableOpacity onPress={onPress} style={{ borderWidth: 1, borderColor: active ? colors.primary : colors.line, backgroundColor: active ? colors.primary : colors.surface, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>
+    <TouchableOpacity onPress={disabled ? undefined : onPress} disabled={!!disabled} style={{ borderWidth: 1, borderColor: active ? colors.primary : colors.line, backgroundColor: active ? colors.primary : colors.surface, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, opacity: disabled ? 0.45 : 1 }}>
       <Text style={{ color: active ? colors.inverseText : colors.textBody, fontWeight: '700', fontSize: 13 }}>{label}</Text>
     </TouchableOpacity>
   );
@@ -197,5 +249,12 @@ const makeStyles = (colors) => StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   h3: { color: colors.text, fontSize: 18, fontWeight: '800', marginTop: 20, marginBottom: 10 },
   player: { borderWidth: 1, borderRadius: 14, overflow: 'hidden', marginTop: 12 },
+  video: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
+  videoOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)', padding: 16 },
+  videoOverlayText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700', marginTop: 8, textAlign: 'center' },
+  playBtn: { position: 'absolute', alignSelf: 'center', top: '42%', width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(18,59,42,0.85)', alignItems: 'center', justifyContent: 'center' },
+  playBtnText: { color: '#FFFFFF', fontSize: 26, fontWeight: '800', marginLeft: 4 },
+  retryBtn: { marginTop: 12, backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9 },
+  retryBtnText: { color: '#123B2A', fontWeight: '800', fontSize: 13 },
   queryChip: { backgroundColor: colors.tealSoft, borderRadius: 12, padding: 10, marginTop: 12 },
 });

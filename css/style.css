@@ -1180,3 +1180,11 @@ button.side-link.stu-side-btn {
 button.side-link.stu-side-btn:hover { background: var(--mint); color: var(--ink-green); }
 #setSugMsg { resize: vertical; }
 .role-select:disabled { opacity: .65; cursor: not-allowed; }
+
+.chat-quiz{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.65)}
+.chat-quiz-opt{display:block;width:100%;text-align:left;margin:0 0 6px}
+.chat-quiz-opt.ok{border-color:#16A34A;background:#DCFCE7}
+.chat-quiz-opt.err{border-color:#DC2626;background:#FEE2E2}
+.chat-thinking{margin-bottom:8px}
+.chat-thinking summary{cursor:pointer;color:var(--primary);font-size:11px;font-weight:800}
+.chat-sources{margin-top:8px}

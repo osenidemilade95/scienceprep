@@ -1,11 +1,11 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useScreenTheme } from '../theme';
 import { AppContext } from '../context';
 import { AiNote, Card, EmptyState, GhostButton, PrimaryButton, ScreenHeader } from '../components';
 import MarkdownText from '../components/MarkdownText';
 import { Video, ResizeMode } from 'expo-av';
-import { chatApi, assetUrl, videoUrl, posterUrl, getToken } from '../api';
+import { chatApi, assetUrl, videoUrl, posterUrl, getToken, peekBaseUrl } from '../api';
 import { getCachedCatalog } from '../storage';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -20,6 +20,39 @@ function messagesOf(thread) {
 }
 function bodyOf(msg) { return msg.body || msg.text || msg.content || ''; }
 function senderOf(msg) { return msg.senderRole || msg.role || (msg.sender && msg.sender.id ? 'other' : 'user'); }
+
+function splitQuiz(body) {
+  const m = String(body || '').match(/```quiz\s*([\s\S]*?)```/);
+  if (!m) return { text: body || '', quiz: null };
+  try {
+    const q = JSON.parse(m[1].trim());
+    if (q && q.q && Array.isArray(q.options) && q.options.length) {
+      return { text: (String(body).slice(0, m.index) + String(body).slice(m.index + m[0].length)).trim(), quiz: q };
+    }
+  } catch (_) {}
+  return { text: body || '', quiz: null };
+}
+
+function QuizCard({ quiz, colors }) {
+  const [pickedQ, setPickedQ] = useState(null);
+  const answer = typeof quiz.answer === 'number' ? quiz.answer : 0;
+  return (
+    <View style={{ marginTop: 10, borderWidth: 1, borderRadius: 12, padding: 12, backgroundColor: 'rgba(255,255,255,0.65)' }}>
+      <Text style={{ color: colors.text, fontWeight: '800', fontSize: 13, marginBottom: 8 }}>{quiz.q}</Text>
+      {quiz.options.map((op, i) => {
+        const isPicked = pickedQ === i;
+        const isRight = pickedQ != null && i === answer;
+        const isWrongPick = isPicked && i !== answer;
+        return (
+          <TouchableOpacity key={i} onPress={() => { if (pickedQ == null) setPickedQ(i); }} style={{ borderWidth: 1, borderRadius: 10, padding: 9, marginBottom: 6, borderColor: isRight ? '#16A34A' : isWrongPick ? '#DC2626' : colors.line, backgroundColor: isRight ? '#DCFCE7' : isWrongPick ? '#FEE2E2' : '#FFFFFF' }}>
+            <Text style={{ color: colors.text, fontSize: 13 }}>{'ABCD'[i] || (i + 1)}. {op}{isRight ? ' ✓' : isWrongPick ? ' ✕' : ''}</Text>
+          </TouchableOpacity>
+        );
+      })}
+      {pickedQ != null && !!quiz.explain && <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{quiz.explain}</Text>}
+    </View>
+  );
+}
 
 export default function ChatScreen({ navigation, route }) {
   const { colors, styles } = useScreenTheme(makeStyles);
@@ -48,6 +81,10 @@ export default function ChatScreen({ navigation, route }) {
   const [pendingAtt, setPendingAtt] = useState(null);
   const [showAttach, setShowAttach] = useState(false);
   const [tokenStr, setTokenStr] = useState('');
+  const [streamBubble, setStreamBubble] = useState(null);
+  const [expandedThinking, setExpandedThinking] = useState({});
+  const nearBottomRef = useRef(true);
+  const justSentRef = useRef(false);
   const [catalogNames, setCatalogNames] = useState({});
   const scrollRef = useRef(null);
   const subjectId = params.subjectId || null;
@@ -108,6 +145,7 @@ export default function ChatScreen({ navigation, route }) {
   };
 
   const openThread = async (th) => {
+    nearBottomRef.current = true;
     setThread(th); setView('thread'); setAiError('');
     setMode(th.mode || 'ai'); setTeacherId(th.teacherId || null);
     try { const full = await chatApi.thread(th.id); setThread((full && (full.thread || full)) || th); } catch (_) {}
@@ -152,6 +190,45 @@ export default function ChatScreen({ navigation, route }) {
     } catch (_) { setError('Could not attach that file.'); }
   };
 
+  const sendAiStream = (payload) => new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const base = peekBaseUrl().replace(/\/+$/, '');
+    xhr.open('POST', base + '/api/chat/threads/' + encodeURIComponent(thread.id) + '/stream');
+    if (tokenStr) xhr.setRequestHeader('Authorization', 'Bearer ' + tokenStr);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.timeout = 320000;
+    let lastIdx = 0; let buf = ''; let sawEvent = false; let finalThread = null; let streamErr = null;
+    const handleEvent = (ev) => {
+      sawEvent = true;
+      if (ev.type === 'thinking') setStreamBubble((s) => ({ ...(s || { thinking: '', body: '', research: [] }), thinking: (s ? s.thinking : '') + (ev.text || '') }));
+      else if (ev.type === 'delta') setStreamBubble((s) => ({ ...(s || { thinking: '', body: '', research: [] }), body: (s ? s.body : '') + (ev.text || '') }));
+      else if (ev.type === 'research') setStreamBubble((s) => ({ ...(s || { thinking: '', body: '', research: [] }), research: [...(s ? s.research : []), ev.text || 'Researching…'] }));
+      else if (ev.type === 'screenshot') setStreamBubble((s) => ({ ...(s || { thinking: '', body: '', research: [] }), research: [...(s ? s.research : []), 'Captured a source screenshot'] }));
+      else if (ev.type === 'done') finalThread = ev.thread;
+      else if (ev.type === 'error') streamErr = ev.message || 'AI reply failed.';
+    };
+    xhr.onreadystatechange = () => {
+      if (xhr.readyState === 3 || xhr.readyState === 4) {
+        const all = xhr.responseText || '';
+        buf += all.slice(lastIdx);
+        lastIdx = all.length;
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, i).trim();
+          buf = buf.slice(i + 1);
+          if (line.startsWith('data:')) { try { handleEvent(JSON.parse(line.slice(5).trim())); } catch (_) {} }
+        }
+      }
+      if (xhr.readyState === 4) {
+        if (finalThread) resolve(finalThread);
+        else if (streamErr) reject(Object.assign(new Error(streamErr), { streamHandled: true }));
+        else reject(Object.assign(new Error('AI reply failed.'), { streamHandled: sawEvent }));
+      }
+    };
+    xhr.onerror = () => { if (!sawEvent) reject(Object.assign(new Error('stream-unavailable'), { streamHandled: false })); };
+    xhr.send(JSON.stringify(payload));
+  });
+
   const send = async () => {
     const body = input.trim();
     const att = pendingAtt;
@@ -159,9 +236,30 @@ export default function ChatScreen({ navigation, route }) {
     if (!online) { setError('You are offline — messages will send when you reconnect.'); return; }
     setInput(''); setSending(true); setError(''); setAiError('');
     const optimistic = { id: `local-${Date.now()}`, body, senderRole: 'user', role: 'user', createdAt: new Date().toISOString(), attachment: att ? { id: 'local', name: att.name, mime: att.mime, size: att.size, localUri: att.localUri, kind: (att.mime || '').startsWith('image/') ? 'image' : (att.mime || '').startsWith('video/') ? 'video' : 'doc' } : null };
+    justSentRef.current = true;
     setThread((t) => ({ ...t, messages: [...messagesOf(t), optimistic] }));
     try {
       const payload = { body, contextQuestionId: contextQuestionId || undefined, aiMode: mode === 'ai' ? 'tutor' : undefined, aiModel: mode === 'ai' ? (tutorModel || undefined) : undefined, attachment: att ? { name: att.name, mime: att.mime, dataUrl: att.dataUrl } : undefined };
+      if (thread.mode === 'ai') {
+        try {
+          setStreamBubble({ thinking: '', body: '', research: [] });
+          const th = await sendAiStream(payload);
+          setStreamBubble(null);
+          if (att) setPendingAtt(null);
+          setThread((prev) => ({ ...prev, ...th, messages: messagesOf(th) }));
+          loadThreads();
+          return;
+        } catch (se) {
+          setStreamBubble(null);
+          if (se && se.streamHandled) {
+            setAiError(se.message || 'AI reply failed.');
+            if (att) setPendingAtt(null);
+            try { const full = await chatApi.thread(thread.id); const fth = (full && (full.thread || full)) || null; if (fth) setThread(fth); } catch (_) {}
+            loadThreads();
+            return;
+          }
+        }
+      }
       const res = await chatApi.send(thread.id, payload);
       const data = res || {};
       if (data.aiError) setAiError(String(data.aiError.message || data.aiError));
@@ -209,7 +307,7 @@ export default function ChatScreen({ navigation, route }) {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.wrap} onContentSizeChange={() => scrollRef.current && scrollRef.current.scrollToEnd({ animated: true })}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.wrap} scrollEventThrottle={16} onScroll={(e) => { const ne = e.nativeEvent; nearBottomRef.current = (ne.contentOffset.y + ne.layoutMeasurement.height) >= (ne.contentSize.height - 140); }} onContentSizeChange={() => { if ((nearBottomRef.current || justSentRef.current) && scrollRef.current) { scrollRef.current.scrollToEnd({ animated: false }); if (justSentRef.current) justSentRef.current = false; } }}>
         <TouchableOpacity onPress={() => navigation.goBack()}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 8 }}>← Back</Text></TouchableOpacity>
         <ScreenHeader title={view === 'thread' ? (mode === 'ai' ? 'AI Tutor' : 'Teacher chat') : 'Chat'} subtitle={subjectId || topicId ? `${catalogNames[subjectId] || subjectId || ''} ${topicId ? '· ' + (catalogNames[topicId] || topicId) : ''}` : 'AI tutor per topic, or message a real teacher.'} />
         <AiNote online={online} />
@@ -302,12 +400,29 @@ export default function ChatScreen({ navigation, route }) {
                 <View key={m.id || i} style={[styles.bubbleRow, mine ? styles.rowRight : styles.rowLeft]}>
                   <View style={[styles.bubble, { backgroundColor: mine ? colors.primary : isAi ? colors.tealSoft : colors.surface, borderColor: colors.line }]}>
                     {!mine && <Text style={styles.sender}>{isAi ? 'AI Tutor' : 'Teacher'}</Text>}
-                    {(isAi || !mine) ? <MarkdownText text={bodyOf(m)} /> : <Text style={{ color: colors.inverseText, fontSize: 14, lineHeight: 20 }}>{bodyOf(m)}</Text>}
+                    {!!m.thinking && (
+                      <View style={{ marginBottom: 8 }}>
+                        <TouchableOpacity onPress={() => setExpandedThinking((s) => ({ ...s, [m.id]: !s[m.id] }))}>
+                          <Text style={{ color: colors.primary, fontSize: 11, fontWeight: '800' }}>{expandedThinking[m.id] ? 'Hide thinking' : 'Show thinking'}</Text>
+                        </TouchableOpacity>
+                        {!!expandedThinking[m.id] && <Text style={{ color: colors.muted, fontSize: 12, fontStyle: 'italic', marginTop: 4 }}>{m.thinking}</Text>}
+                      </View>
+                    )}
+                    {(isAi || !mine) ? (() => { const parts = splitQuiz(bodyOf(m)); return (<View><MarkdownText text={parts.text} />{parts.quiz && <QuizCard quiz={parts.quiz} colors={colors} />}</View>); })() : <Text style={{ color: colors.inverseText, fontSize: 14, lineHeight: 20 }}>{bodyOf(m)}</Text>}
                     {!!m.attachment && (m.attachment.kind === 'image' ? (
                       <Image source={{ uri: m.attachment.url ? assetUrl(m.attachment.url) : m.attachment.localUri, headers: tokenStr ? { Authorization: 'Bearer ' + tokenStr } : undefined }} style={styles.attImage} resizeMode="cover" />
                     ) : (
                       <View style={styles.attChip}><Text style={{ color: colors.primary, fontSize: 12, fontWeight: '700' }}>{m.attachment.kind === 'video' ? 'Video' : 'File'}: {m.attachment.name}{m.attachment.size ? ' · ' + Math.max(1, Math.round(m.attachment.size / 1024)) + ' KB' : ''}</Text></View>
                     ))}
+                    {!!m.sources && !!m.sources.length && (
+                      <View style={{ marginTop: 8, gap: 4 }}>
+                        {m.sources.map((src, si) => (
+                          <TouchableOpacity key={si} onPress={() => Linking.openURL(src.url).catch(() => {})}>
+                            <Text style={{ color: colors.primary, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>Source: {src.title || src.url}</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    )}
                     {isAi && !!videoUri && (
                       <TouchableOpacity onPress={() => { setShowVideo(true); if (scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: true }); }} style={{ marginTop: 8 }}>
                         <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 13 }}>▶ Watch the lesson video</Text>
@@ -317,7 +432,17 @@ export default function ChatScreen({ navigation, route }) {
                 </View>
               );
             })}
-            {sending && <ActivityIndicator color={colors.primary} style={{ marginVertical: 10 }} />}
+            {!!streamBubble && (
+              <View style={[styles.bubbleRow, styles.rowLeft]}>
+                <View style={[styles.bubble, { backgroundColor: colors.tealSoft, borderColor: colors.line }]}>
+                  <Text style={styles.sender}>AI Tutor</Text>
+                  {(streamBubble.research || []).map((r, ri) => (<Text key={ri} style={{ color: colors.muted, fontSize: 12, marginBottom: 4 }}>{r}</Text>))}
+                  {!!streamBubble.thinking && <Text style={{ color: colors.muted, fontSize: 12, fontStyle: 'italic', marginBottom: 6 }}>{streamBubble.thinking}</Text>}
+                  {streamBubble.body ? <MarkdownText text={splitQuiz(streamBubble.body).text} /> : <Text style={{ color: colors.muted, fontSize: 13 }}>Thinking…</Text>}
+                </View>
+              </View>
+            )}
+            {sending && !streamBubble && <ActivityIndicator color={colors.primary} style={{ marginVertical: 10 }} />}
             <Text style={{ color: colors.faint, fontSize: 11, marginTop: 4 }}>Tap Attach to send a photo of your workings, a short video, or a PDF/text file.</Text>
           </View>
         )}

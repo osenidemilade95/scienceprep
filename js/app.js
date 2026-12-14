@@ -4193,10 +4193,26 @@
         attHtml = '<div class="chat-att"><button type="button" class="btn btn-ghost btn-sm" data-att-open="' + esc(att.id) + '" data-kind="doc">' + ICON.download + ' Open file <span class="muted">' + nm + '</span></button></div>';
       }
     }
+    var bodyText = msg.body || '';
+    var quizHtml = '';
+    if (msg.senderRole === 'ai' && bodyText) {
+      var qm = bodyText.match(/```quiz\s*([\s\S]*?)```/);
+      if (qm) {
+        try {
+          var qz = JSON.parse(qm[1].trim());
+          if (qz && qz.q && Array.isArray(qz.options) && qz.options.length) {
+            bodyText = (bodyText.slice(0, qm.index) + bodyText.slice(qm.index + qm[0].length)).trim();
+            quizHtml = '<div class="chat-quiz"><p><strong>' + esc(qz.q) + '</strong></p>' + qz.options.map(function (op, oi) { return '<button type="button" class="btn btn-ghost btn-sm chat-quiz-opt" data-quiz-idx="' + oi + '" data-quiz-answer="' + (typeof qz.answer === 'number' ? qz.answer : 0) + '"><span class="letter">' + 'ABCD'[oi] + '</span> ' + esc(op) + '</button>'; }).join('') + (qz.explain ? '<p class="small muted chat-quiz-explain" hidden>' + esc(qz.explain) + '</p>' : '') + '</div>';
+          }
+        } catch (e) {}
+      }
+    }
+    var thinkHtml = msg.thinking ? '<details class="chat-thinking"><summary>Thinking</summary><div class="small muted">' + esc(msg.thinking) + '</div></details>' : '';
+    var sourcesHtml = (msg.sources && msg.sources.length) ? '<div class="chat-sources small muted">Sources: ' + msg.sources.map(function (sr) { return '<a href="' + esc(sr.url) + '" target="_blank" rel="noopener">' + esc(sr.title || sr.url) + '</a>'; }).join(' · ') + '</div>' : '';
     var videoHtml = msg.senderRole === 'ai' && thread && thread.video ? chatVideoCardHTML(thread.video, thread.topicName) : '';
     var modeChip = msg.aiMode === 'review' ? '<span class="tag alt chat-mode-chip">Step-by-step review</span>' : '';
     return '<div class="' + cls + '"><div class="chat-who">' + who + modeChip + '</div>' + videoHtml +
-      (msg.body ? '<div class="chat-body">' + chatTextHTML(msg.body) + '</div>' : '') + attHtml +
+      (bodyText ? '<div class="chat-body">' + chatTextHTML(bodyText) + '</div>' : '') + quizHtml + thinkHtml + sourcesHtml + attHtml +
       '<div class="chat-time">' + chatTime(msg.createdAt) + '</div></div>';
   }
   function mountChatPane(wrap, thread, opts) {
@@ -4227,6 +4243,25 @@
         : '<p class="muted small" style="padding:12px 16px;margin:0">You can read this conversation. Replies are turned off here.</p>') +
       '</section>';
     var msgsEl = $('.chat-msgs', wrap);
+    var chatStickBottom = true;
+    msgsEl.addEventListener('scroll', function () { chatStickBottom = (msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight) < 140; });
+    msgsEl.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('.chat-quiz-opt') : null;
+      if (!b) return;
+      var qw = b.closest('.chat-quiz');
+      if (!qw || qw.getAttribute('data-done')) return;
+      qw.setAttribute('data-done', '1');
+      var ans = parseInt(b.getAttribute('data-quiz-answer'), 10);
+      var picked = parseInt(b.getAttribute('data-quiz-idx'), 10);
+      $all('.chat-quiz-opt', qw).forEach(function (o) {
+        o.disabled = true;
+        var oi = parseInt(o.getAttribute('data-quiz-idx'), 10);
+        if (oi === ans) o.classList.add('ok');
+        else if (oi === picked) o.classList.add('err');
+      });
+      var ex = $('.chat-quiz-explain', qw);
+      if (ex) ex.hidden = false;
+    });
     function currentAiModel() { try { return localStorage.getItem('scienceprep_tutor_model_v1') || ''; } catch (e) { return ''; } }
     var modelSel = $('#chatModelSel', wrap);
     if (modelSel) {
@@ -4255,7 +4290,7 @@
       msgsEl.innerHTML = list.length ? list.map(function (m) { return chatBubbleHTML(m, side, currentThread); }).join('') :
         '<p class="muted small" style="margin:0">No messages yet — say hello below.</p>';
       loadChatImages(wrap);
-      msgsEl.scrollTop = msgsEl.scrollHeight;
+      if (chatStickBottom) msgsEl.scrollTop = msgsEl.scrollHeight;
     }
     function showErr(text, canRetryAi) {
       if (!errEl) return;
@@ -4280,6 +4315,60 @@
       pendingFile = null;
       if (fileInput) fileInput.value = '';
       if (chipEl) { chipEl.hidden = true; chipEl.innerHTML = ''; }
+    }
+    function sendStreamRaw(payload, typingEl) {
+      var st = { thinking: '', body: '', research: [] };
+      function paintStream() {
+        if (!typingEl) return;
+        var html = '<div class="chat-who">AI tutor</div>';
+        st.research.forEach(function (r) { html += '<div class="small muted">' + esc(r) + '</div>'; });
+        if (st.thinking) html += '<div class="small muted" style="font-style:italic">' + esc(st.thinking) + '</div>';
+        html += '<div class="chat-body">' + (st.body ? chatTextHTML(st.body.replace(/```quiz[\s\S]*$/, '')) : '<span class="muted small">Thinking…</span>') + '</div>';
+        typingEl.innerHTML = html;
+        if (chatStickBottom) msgsEl.scrollTop = msgsEl.scrollHeight;
+      }
+      return (async function () {
+        var token = '';
+        try { token = (typeof apiToken === 'function') ? apiToken() : ''; } catch (e) {}
+        if (!token) { try { token = localStorage.getItem('scienceprep_token_v1') || ''; } catch (e) {} }
+        var res = await fetch('/api/chat/threads/' + encodeURIComponent(currentThread.id) + '/stream', {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok || !res.body) throw new Error('stream-unavailable');
+        var reader = res.body.getReader();
+        var dec = new TextDecoder();
+        var buf = '', finalThread = null, streamErr = null, saw = false;
+        while (true) {
+          var piece = await reader.read();
+          if (piece.done) break;
+          buf += dec.decode(piece.value, { stream: true });
+          var idx;
+          while ((idx = buf.indexOf('\n')) >= 0) {
+            var line = buf.slice(0, idx).trim();
+            buf = buf.slice(idx + 1);
+            if (!line.startsWith('data:')) continue;
+            var ev;
+            try { ev = JSON.parse(line.slice(5).trim()); } catch (e) { continue; }
+            saw = true;
+            if (ev.type === 'thinking') { st.thinking += ev.text || ''; paintStream(); }
+            else if (ev.type === 'delta') { st.body += ev.text || ''; paintStream(); }
+            else if (ev.type === 'research') { st.research.push(ev.text || 'Researching…'); paintStream(); }
+            else if (ev.type === 'screenshot') { st.research.push('Captured a source screenshot'); paintStream(); }
+            else if (ev.type === 'done') finalThread = ev.thread;
+            else if (ev.type === 'error') streamErr = ev.message;
+          }
+        }
+        if (finalThread) return { thread: finalThread, aiError: null };
+        if (saw) {
+          try {
+            var fresh = await apiFetch('/api/chat/threads/' + encodeURIComponent(currentThread.id));
+            return { thread: fresh.thread || fresh, aiError: streamErr || 'AI reply failed.' };
+          } catch (e) { throw new Error(streamErr || 'AI reply failed.'); }
+        }
+        throw new Error('stream-unavailable');
+      })();
     }
     function sendNow(textOverride) {
       if (sending) return Promise.resolve();
@@ -4306,7 +4395,7 @@
         aiModel: currentAiModel() || undefined
       };
       clearPending();
-      return apiFetch('/api/chat/threads/' + encodeURIComponent(currentThread.id) + '/messages', { method: 'POST', body: payload, timeout: 90000 })
+      return (isAiThread ? sendStreamRaw(payload, typing) : apiFetch('/api/chat/threads/' + encodeURIComponent(currentThread.id) + '/messages', { method: 'POST', body: payload, timeout: 90000 }))
         .then(function (r) {
           currentThread = r.thread;
           renderMsgs();
