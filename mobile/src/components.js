@@ -1,44 +1,25 @@
 // Shared UI: logo (SVG like the web mark), offline illustration, buttons, inputs, cards.
 import React from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-let Svg = null, Circle = null, Line = null, Path = null, Rect = null;
-try { const svgMod = require('react-native-svg'); Svg = svgMod.default; Circle = svgMod.Circle; Line = svgMod.Line; Path = svgMod.Path; Rect = svgMod.Rect; } catch (_) {}
 import { useTheme } from './theme';
 import { getAnswerIndex, getOptions, getQuestionText } from './utils';
 import MarkdownText from './components/MarkdownText';
 
 export function Logo({ size = 72 }) {
-  if (!Svg) {
-    return (<View style={{ width: size, height: size, borderRadius: size * 0.25, backgroundColor: '#123B2A', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: size * 0.45 }}>S</Text></View>);
-  }
   return (
-    <Svg width={size} height={size} viewBox="0 0 96 96">
-      <Rect x="0" y="0" width="96" height="96" rx="24" fill="#123B2A" />
-      <Path d="M48 17 79 32 48 47 17 32Z" fill="#FFFFFF" />
-      <Path d="M30 40v16c0 7 36 7 36 0V40l-18 8Z" fill="#D8EDDD" />
-      <Line x1="79" y1="32" x2="79" y2="49" stroke="#D8EDDD" strokeWidth="5" strokeLinecap="round" />
-      <Path d="M79 52c0 6-7 8-12 10" fill="none" stroke="#F59E0B" strokeWidth="5" strokeLinecap="round" />
-      <Path d="M64 69c-8 2-24 2-33-3" fill="none" stroke="#F59E0B" strokeWidth="5" strokeLinecap="round" />
-      <Path d="M70 61l2.2 4.8L77 68l-4.8 2.2L70 75l-2.2-4.8L63 68l4.8-2.2Z" fill="#FACC15" />
-    </Svg>
+    <View style={{ width: size, height: size, borderRadius: size * 0.25, backgroundColor: '#123B2A', alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: size * 0.42 }}>S</Text>
+    </View>
   );
 }
-
 export function OfflineIllustration({ size = 180 }) {
   const { colors } = useTheme();
-  if (!Svg) return (<View style={{ width: size, height: size * 0.75, borderRadius: 16, backgroundColor: colors.tealSoft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.primary, fontWeight: '800' }}>Offline</Text></View>);
   return (
-    <Svg width={size} height={size * 0.75} viewBox="0 0 200 150">
-      <Path d="M45 62a22 22 0 0 1 18-32 30 30 0 0 1 56 6 24 24 0 0 1 22 22 18 18 0 0 1-6 32H52a20 20 0 0 1-7-28Z" fill={colors.tealSoft} stroke={colors.primary} strokeWidth="3" />
-      <Rect x="118" y="72" width="52" height="68" rx="10" fill={colors.surface} stroke={colors.primary} strokeWidth="3" />
-      <Rect x="126" y="84" width="36" height="40" rx="4" fill={colors.surfaceAlt} />
-      <Line x1="136" y1="132" x2="152" y2="132" stroke={colors.muted} strokeWidth="4" strokeLinecap="round" />
-      <Line x1="34" y1="118" x2="96" y2="22" stroke={colors.danger} strokeWidth="6" strokeLinecap="round" />
-      <Circle cx="56" cy="128" r="3" fill={colors.amber} /><Circle cx="150" cy="44" r="3" fill={colors.amber} />
-    </Svg>
+    <View style={{ width: size, height: size * 0.75, borderRadius: 16, backgroundColor: colors.tealSoft, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 16 }}>Offline</Text>
+    </View>
   );
 }
-
 export function PrimaryButton({ title, onPress, loading, disabled, style, textStyle }) {
   const { colors } = useTheme();
   return (
