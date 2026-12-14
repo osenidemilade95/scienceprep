@@ -5,7 +5,8 @@ import { AppContext } from '../context';
 import { AiNote, Card, EmptyState, GhostButton, PrimaryButton, ScreenHeader } from '../components';
 import MarkdownText from '../components/MarkdownText';
 import { Video, ResizeMode, Audio } from 'expo-av';
-import { SvgXml } from 'react-native-svg';
+let SvgXml = null;
+try { SvgXml = require('react-native-svg').SvgXml; } catch (_) {}
 import { chatApi, assetUrl, videoUrl, posterUrl, getToken, peekBaseUrl, meApi } from '../api';
 import { getCachedCatalog } from '../storage';
 import * as ImagePicker from 'expo-image-picker';
@@ -43,6 +44,7 @@ function splitDiagram(body) {
 }
 
 function DiagramCard({ svg }) {
+  if (!SvgXml) return null;
   return (
     <View style={{ marginTop: 10, borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, padding: 10, backgroundColor: '#FFFFFF' }}>
       <SvgXml xml={svg} width="100%" height={180} />

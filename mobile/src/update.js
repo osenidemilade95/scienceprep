@@ -297,9 +297,7 @@ async function downloadAndApplyOtaInner(info, onProgress) {
   await AsyncStorage.setItem('scienceprep_ota_bundle_v1', String(info.latestVersion));
   emitProgress({ kind: 'ota', label: 'Update ready — restarting…', pct: 100, done: true });
   setTimeout(() => {
-    let ok = false;
-    try { ok = reloadApp(); } catch (_) {}
-    if (!ok) Alert.alert('Update ready', 'Code update downloaded. Close and reopen SciencePrep to finish applying it.');
+    Alert.alert('Update ready', 'Code update downloaded. Close SciencePrep completely (swipe it away from recents), then reopen it to finish applying the update.');
   }, 350);
 }
 
