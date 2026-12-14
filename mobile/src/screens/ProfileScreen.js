@@ -1,19 +1,25 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useScreenTheme, THEME_PACKS } from '../theme';
 import { AppContext } from '../context';
 import { Card, Chip, Field, GhostButton, PrimaryButton, ProgressBar, ScreenHeader } from '../components';
 import MarkdownText from '../components/MarkdownText';
-import { authApi, getBaseUrl, meApi, setBaseUrl, DEFAULT_BASE_URL, DEV_BASE_URL } from '../api';
+import { authApi, getBaseUrl, getToken, meApi, setBaseUrl, DEFAULT_BASE_URL, DEV_BASE_URL } from '../api';
 import { cancelDailyReminder, isDailyReminderOn, registerPushToken, scheduleDailyReminder } from '../notifications';
 import { checkForPackUpdate, deletePack, downloadAllBundle, downloadLabsPack, downloadQuestionsPack, downloadVideosPack, fetchOfflineCatalog, listPacks, packSizes } from '../offline';
-import { getStudentMode, setStudentMode } from '../storage';
+import { getStudentMode, setStudentMode, listAccounts, upsertAccount, forgetAccount, switchStoredAccount } from '../storage';
 import { checkForUpdate, currentVersion, downloadAndInstallApk, downloadAndApplyOta } from '../update';
 import { formatBytes, initials, profileOf } from '../utils';
 
 const GOALS = ['UTME', 'JUPEB', 'Post-UTME', 'Both UTME + JUPEB'];
 const KINDS = ['bug', 'feature', 'question', 'other'];
+
+function reloadAppNow() {
+  try { const ds = require('react-native/Libraries/Core/Devtools/DevSettings'); if (ds && ds.reload) { ds.reload(); return true; } } catch (_) {}
+  return false;
+}
 
 export default function ProfileScreen({ navigation }) {
   const { colors, styles, packId, setPack } = useScreenTheme(makeStyles);
@@ -42,6 +48,11 @@ export default function ProfileScreen({ navigation }) {
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [appUpdateBusy, setAppUpdateBusy] = useState(false);
   const [appUpdatePct, setAppUpdatePct] = useState(0);
+  const [savedAccounts, setSavedAccounts] = useState([]);
+  const [showAddAccount, setShowAddAccount] = useState(false);
+  const [addEmail, setAddEmail] = useState('');
+  const [addPassword, setAddPassword] = useState('');
+  const [addBusy, setAddBusy] = useState(false);
 
   const loadPacks = useCallback(async () => {
     try {
@@ -58,10 +69,43 @@ export default function ProfileScreen({ navigation }) {
     loadPacks(); loadNotifications();
     getBaseUrl().then(setServerUrl);
     getStudentMode().then(setStudentModeState);
+    (async () => { try { const tok = await getToken(); if (tok && user) await upsertAccount(user, tok); setSavedAccounts(await listAccounts()); } catch (_) {} })();
     isDailyReminderOn().then(setReminderOn);
   }, [loadPacks, loadNotifications]));
 
   useEffect(() => { setExamYear(profile.examYear || 2027); setGoal(profile.goal || 'UTME'); setDailyTarget(profile.dailyTarget || 10); }, [user]); // eslint-disable-line
+
+  const reloadAfterAccountChange = (msg) => {
+    if (!reloadAppNow()) Alert.alert('Account switched', msg || 'Close and reopen SciencePrep to finish switching accounts.');
+  };
+  const doSwitchAccount = async (entry) => {
+    try {
+      await switchStoredAccount(entry.user, entry.token);
+      setSavedAccounts(await listAccounts());
+      reloadAfterAccountChange('Switched to ' + (entry.name || entry.email) + '.');
+    } catch (_) { setError('Could not switch account on this device.'); }
+  };
+  const doForgetAccount = async (email) => {
+    await forgetAccount(email);
+    setSavedAccounts(await listAccounts());
+  };
+  const doAddAccount = async () => {
+    const email = addEmail.trim().toLowerCase();
+    const pw = addPassword;
+    if (!email || !pw) { setError('Enter the email and password for the other account.'); return; }
+    setAddBusy(true); setError('');
+    try {
+      const res = await authApi.login(email, pw);
+      const token = res && res.token;
+      const usr = (res && (res.user || (res.data && res.data.user))) || { email, name: email.split('@')[0] };
+      if (!token) throw new Error('Login did not return a session.');
+      await upsertAccount(usr, token);
+      await switchStoredAccount(usr, token);
+      setAddPassword(''); setShowAddAccount(false);
+      reloadAfterAccountChange('Signed in as ' + (usr.name || usr.email) + '.');
+    } catch (e) { setError(e.message || 'Could not log in with that account.'); }
+    setAddBusy(false);
+  };
 
   const checkUpdates = async () => {
     setCheckingUpdates(true);
@@ -197,7 +241,7 @@ export default function ProfileScreen({ navigation }) {
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{profile.university || 'University not set'} · {String(profile.courseId || 'course not set').replace(/-/g, ' ')}</Text>
           </View>
         </View>
-        <TouchableOpacity onPress={() => navigation.navigate('Onboarding')} style={{ marginTop: 10 }}><Text style={{ color: colors.primary, fontWeight: '700' }}>Edit university / course / subjects →</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('Onboarding')} style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={{ color: colors.primary, fontWeight: '700' }}>Edit university / course / subjects</Text><Ionicons name="arrow-forward" size={15} color={colors.primary} /></TouchableOpacity>
         <Text style={[styles.label, { marginTop: 14 }]}>Exam year</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{[2026, 2027, 2028, 2029, 2030].map((y) => (<Chip key={y} label={String(y)} selected={examYear === y} onPress={() => { setExamYear(y); saveProfileField({ examYear: y }); }} />))}</View>
         <Text style={styles.label}>Goal</Text>
@@ -209,7 +253,7 @@ export default function ProfileScreen({ navigation }) {
       <Card style={{ marginBottom: 14 }}>
         <Text style={styles.h}>Course advice (AI)</Text>
         <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>Ask the AI tutor about cut-offs, subject combinations or readiness for your course — replies render with full formatting in chat.</Text>
-        <View style={{ marginTop: 10 }}><GhostButton title="Ask AI for course advice →" disabled={!online} onPress={() => navigation.navigate('Chat', { mode: 'ai' })} /></View>
+        <View style={{ marginTop: 10 }}><GhostButton title="Ask AI for course advice" disabled={!online} onPress={() => navigation.navigate('Chat', { mode: 'ai' })} /></View>
         {!online && <Text style={{ color: colors.amberStrong, fontSize: 12, marginTop: 6 }}>AI advice needs internet.</Text>}
       </Card>
 
@@ -245,7 +289,7 @@ export default function ProfileScreen({ navigation }) {
         <PackRow title="Everything bundle" desc={`Questions + videos + labs & fonts${sizes ? ` · ≈ ${formatBytes(sizes.all)}` : ''}`} downloaded={!!packFor('all') || packs.length > 0} size={packFor('all') ? packFor('all').sizeBytes : null} busy={busy === 'all'} onDownload={() => runDownload('all', 'All packs', (p) => downloadAllBundle(p))} onDelete={() => doDelete('all')} colors={colors} />
         <PackRow title="Videos pack" desc={`Lesson + live videos & posters${sizes ? ` · ${sizes.videoCount} videos · ≈ ${formatBytes(sizes.videos)}` : ''}`} downloaded={!!packFor('videos')} size={packFor('videos') && packFor('videos').sizeBytes} busy={busy === 'videos'} onDownload={() => runDownload('videos', 'Videos', (p) => downloadVideosPack(p, null))} onDelete={() => doDelete('videos')} colors={colors} />
         <PackRow title="Labs & fonts pack" desc={`Virtual labs + fonts (offline)${sizes ? ` · ${sizes.labCount} labs · ≈ ${formatBytes(sizes.labs)}` : ''}`} downloaded={!!packFor('labs')} size={packFor('labs') && packFor('labs').sizeBytes} busy={busy === 'labs'} onDownload={() => runDownload('labs', 'Labs & fonts', (p) => downloadLabsPack(p))} onDelete={() => doDelete('labs')} colors={colors} last />
-        <TouchableOpacity onPress={checkPacksUpdate} style={{ marginTop: 8 }}><Text style={{ color: colors.primary, fontWeight: '800' }}>Check for pack updates →</Text></TouchableOpacity>
+        <TouchableOpacity onPress={checkPacksUpdate} style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={{ color: colors.primary, fontWeight: '800' }}>Check for pack updates</Text><Ionicons name="arrow-forward" size={15} color={colors.primary} /></TouchableOpacity>
       </Card>
       <Text style={[styles.label]}>Questions packs (per subject)</Text>
       {!subjectsList.length && <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 10 }}>{online ? 'Loading pack catalog…' : 'Offline catalog cached packs will appear here after first download.'}</Text>}
@@ -268,7 +312,7 @@ export default function ProfileScreen({ navigation }) {
           <Switch value={reminderOn} onValueChange={toggleReminder} trackColor={{ false: colors.line, true: colors.primary }} />
         </View>
         <TouchableOpacity onPress={async () => { const t = await registerPushToken(); setNotice(t ? 'Push notifications enabled on this device.' : 'Push permission not granted (or not a physical device) — the daily reminder above still works.'); }} style={{ marginTop: 10 }}>
-          <Text style={{ color: colors.primary, fontWeight: '700' }}>Enable push notifications on this device →</Text>
+          <Text style={{ color: colors.primary, fontWeight: '700' }}>Enable push notifications on this device <Ionicons name="arrow-forward" size={15} color={colors.primary} /></Text>
         </TouchableOpacity>
         <Text style={[styles.label, { marginTop: 16 }]}>From SciencePrep</Text>
         {!notifications.length && <Text style={{ color: colors.muted, fontSize: 13 }}>No notifications yet.</Text>}
@@ -326,6 +370,34 @@ export default function ProfileScreen({ navigation }) {
         </View>
         <TextInput value={suggestMsg} onChangeText={setSuggestMsg} placeholder="Tell us what would help your studying…" placeholderTextColor={colors.faint} multiline style={[styles.textarea, { borderColor: colors.line, color: colors.text, backgroundColor: colors.surface }]} />
         <View style={{ marginTop: 10 }}><PrimaryButton title="Send suggestion" onPress={sendSuggestion} /></View>
+      </Card>
+
+      <Card style={{ marginBottom: 14 }}>
+        <Text style={styles.h}>Accounts</Text>
+        <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 10 }}>Switch between your study accounts without logging in again. Saved accounts stay on this device only.</Text>
+        {savedAccounts.map((a) => {
+          const isCurrent = !!(user && a.email && user.email && a.email.toLowerCase() === String(user.email).toLowerCase());
+          return (
+            <View key={a.email} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colors.text, fontWeight: '800' }}>{a.name || a.email}{isCurrent ? ' · Current' : ''}</Text>
+                <Text style={{ color: colors.muted, fontSize: 12 }}>{a.email}</Text>
+              </View>
+              {!isCurrent && <TouchableOpacity onPress={() => doSwitchAccount(a)} style={{ borderWidth: 1, borderColor: colors.primary, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}><Text style={{ color: colors.primary, fontWeight: '800', fontSize: 13 }}>Switch</Text></TouchableOpacity>}
+              {!isCurrent && <TouchableOpacity onPress={() => doForgetAccount(a.email)} style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}><Text style={{ color: colors.danger, fontWeight: '700', fontSize: 13 }}>Forget</Text></TouchableOpacity>}
+            </View>
+          );
+        })}
+        {showAddAccount ? (
+          <View style={{ marginTop: 10 }}>
+            <TextInput value={addEmail} onChangeText={setAddEmail} placeholder="Other account email" placeholderTextColor={colors.faint} autoCapitalize="none" keyboardType="email-address" style={{ borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, borderColor: colors.line, color: colors.text, backgroundColor: colors.bg, marginBottom: 10 }} />
+            <TextInput value={addPassword} onChangeText={setAddPassword} placeholder="Password" placeholderTextColor={colors.faint} secureTextEntry style={{ borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, borderColor: colors.line, color: colors.text, backgroundColor: colors.bg, marginBottom: 10 }} />
+            <PrimaryButton title={addBusy ? 'Signing in…' : 'Log in with this account'} onPress={doAddAccount} disabled={addBusy} />
+            <GhostButton title="Cancel" onPress={() => { setShowAddAccount(false); setAddPassword(''); }} />
+          </View>
+        ) : (
+          <View style={{ marginTop: 10 }}><GhostButton title="Add account" onPress={() => setShowAddAccount(true)} /></View>
+        )}
       </Card>
 
       <Card style={{ marginBottom: 14 }}>

@@ -70,7 +70,7 @@ export default function PracticeScreen({ navigation, route }) {
       src = qs.length ? 'offline pack / cache (unseen-first shuffle)' : '';
     }
     setLoading(false);
-    if (!qs || !qs.length) { setError('No questions found for this selection yet. Download the questions pack in Profile → Offline packs, or pick another topic.'); return; }
+    if (!qs || !qs.length) { setError('No questions found for this selection yet. Download the questions pack from Offline packs in Profile, or pick another topic.'); return; }
     setQuestions(qs.map((q) => ({ ...q, subjectId: q.subjectId || subjectId, topicId: q.topicId || topicId })));
     setSource(src);
   };

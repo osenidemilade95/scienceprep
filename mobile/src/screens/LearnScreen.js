@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useScreenTheme } from '../theme';
 import { Card, EmptyState, ProgressBar, ScreenHeader } from '../components';
@@ -59,14 +60,14 @@ export default function LearnScreen({ navigation, route }) {
               </Card>
             );
           })}
-          {!!catalog && !subjects.length && <EmptyState title="No subjects yet" body="The catalog is empty on the server right now. Pull to refresh later, or check Profile → Server URL." />}
+          {!!catalog && !subjects.length && <EmptyState title="No subjects yet" body="The catalog is empty on the server right now. Pull to refresh later, or check the Server URL in Profile." />}
         </View>
       ) : (
         <View>
-          <TouchableOpacity onPress={() => setSelected(null)} style={{ marginBottom: 10 }}><Text style={{ color: colors.primary, fontWeight: '800' }}>← All subjects</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => setSelected(null)} style={{ marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Ionicons name="arrow-back" size={16} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800' }}>All subjects</Text></TouchableOpacity>
           <Text style={{ color: colors.text, fontSize: 20, fontWeight: '800' }}>{current.name}</Text>
           <TouchableOpacity onPress={() => navigation.navigate('Mock', { subjectId: current.id })} style={[styles.mockBtn, { backgroundColor: colors.primary }]}>
-            <Text style={{ color: colors.inverseText, fontWeight: '800' }}>Start a {current.name} mock →</Text>
+            <Text style={{ color: colors.inverseText, fontWeight: '800' }}>Start a {current.name} mock <Ionicons name="arrow-forward" size={15} color={colors.inverseText} /></Text>
           </TouchableOpacity>
           {(current.topics || []).map((t, idx) => {
             const done = progress && progress.completedTopics && progress.completedTopics[t.id];
@@ -82,7 +83,7 @@ export default function LearnScreen({ navigation, route }) {
                   {!!t.lesson && typeof t.lesson === 'string' && <View style={{ marginTop: 6 }}><MarkdownText text={t.lesson.slice(0, 140)} /></View>}
                 </TouchableOpacity>
                 <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-                  <TouchableOpacity onPress={() => openLesson(t)}><Text style={{ color: colors.primary, fontWeight: '800' }}>Lesson →</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => openLesson(t)}><Text style={{ color: colors.primary, fontWeight: '800' }}>Lesson <Ionicons name="arrow-forward" size={15} color={colors.primary} /></Text></TouchableOpacity>
                   <TouchableOpacity onPress={() => openPractice(t)}><Text style={{ color: colors.accent, fontWeight: '800' }}>Practice</Text></TouchableOpacity>
                   <TouchableOpacity onPress={() => navigation.navigate('Mock', { subjectId: current.id, topicId: t.id })}><Text style={{ color: colors.amberStrong, fontWeight: '800' }}>Mock</Text></TouchableOpacity>
                 </View>

@@ -12,12 +12,9 @@ function titleFor(slug) {
   return String(slug || 'Lab').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-const PREVIEWS = {
-  chemistry: require('../../assets/lab-previews/chemistry.jpg'),
-  biology: require('../../assets/lab-previews/biology.jpg'),
-  physics: require('../../assets/lab-previews/physics.jpg'),
-  mathematics: require('../../assets/lab-previews/mathematics.jpg')
-};
+import { LAB_PREVIEWS } from '../assets/labPreviews';
+
+const PREVIEWS = LAB_PREVIEWS;
 
 export default function LabsScreen({ navigation }) {
   const { colors, styles } = useScreenTheme(makeStyles);
@@ -92,7 +89,7 @@ export default function LabsScreen({ navigation }) {
             <View style={styles.webError}>
               <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16, textAlign: 'center' }}>This lab could not load</Text>
               <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center', marginTop: 6 }}>
-                {online ? 'Check your connection and try again, or open it in your browser.' : 'You are offline and this lab is not downloaded yet. Download it in Profile → Offline packs when connected.'}
+                {online ? 'Check your connection and try again, or open it in your browser.' : 'You are offline and this lab is not downloaded yet. Download it from Offline packs in Profile when connected.'}
               </Text>
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
                 <TouchableOpacity onPress={() => { setLoadState('loading'); if (webRef.current) webRef.current.reload(); }} style={[styles.webBtn, { backgroundColor: colors.primary }]}><Text style={{ color: colors.inverseText, fontWeight: '800' }}>Retry</Text></TouchableOpacity>
@@ -114,7 +111,7 @@ export default function LabsScreen({ navigation }) {
         const slug = lab.slug || String(lab.file || `lab-${i}`);
         return (
           <Card key={slug} style={{ marginBottom: 10 }}>
-            {!!PREVIEWS[slug] && <Image source={PREVIEWS[slug]} style={{ width: '100%', height: 130, borderRadius: 10, marginBottom: 10, backgroundColor: colors.surfaceAlt }} resizeMode="cover" />}
+            {!!PREVIEWS[slug] && <Image source={{ uri: PREVIEWS[slug] }} style={{ width: '100%', height: 130, borderRadius: 10, marginBottom: 10, backgroundColor: colors.surfaceAlt }} resizeMode="cover" />}
             <Text style={{ color: colors.text, fontSize: 16, fontWeight: '800' }}>{titleFor(slug)}</Text>
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 3 }}>{slug} · {lab.sizeBytes ? formatBytes(lab.sizeBytes) : 'size on download'}</Text>
             <View style={{ marginTop: 10 }}><GhostButton title="Open lab" onPress={() => openLab(lab)} /></View>
@@ -122,7 +119,7 @@ export default function LabsScreen({ navigation }) {
         );
       })}
       {!!labs.length && (
-        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 8 }}>Tip: Profile → Offline packs → Labs & fonts downloads every lab plus its fonts.</Text>
+        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 8 }}>Tip: the Labs & fonts pack in Profile downloads every lab plus its fonts.</Text>
       )}
     </ScrollView>
   );

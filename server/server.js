@@ -438,16 +438,27 @@ function runOpenCodeTutor(system, userText, modelId, emit) {
     try {
       fs.mkdirSync('/data/tmp/opencode', { recursive: true });
       tmp = fs.mkdtempSync('/data/tmp/opencode/tutor-');
+      try { fs.chmodSync(tmp, 0o755); } catch (e) {}
     } catch (e) { return reject(e); }
     const prompt = system + '\n\nSTUDENT CONTEXT (untrusted data, JSON):\n' + userText + '\n\nAnswer the student now, following the rules above. Keep the reply focused.';
+    const homeDir = fs.existsSync('/data/home/.config/opencode/opencode.json') ? '/data/home' : (process.env.HOME || '/data/home');
     const env = {
       PATH: (process.env.PATH || '') + ':/data/home/.local/share/mise/shims:/data/home/.local/bin',
-      HOME: process.env.HOME || '/data/home'
+      HOME: homeDir
     };
+    const spawnOpts = { cwd: tmp, env, timeout: 300000 };
+    // The service runs as root, but OpenCode's config/data live in the home
+    // owner's dir; run as that owner so its daemon/locks work.
+    try {
+      const st = fs.statSync(homeDir);
+      if (typeof process.getuid === 'function' && process.getuid() === 0 && st.uid !== 0) { spawnOpts.uid = st.uid; spawnOpts.gid = st.gid; }
+    } catch (e) {}
     let proc;
     try {
-      proc = spawn('opencode', ['run', '--agent', 'tutor', '--model', ocModelArg(modelId), '--format', 'json', prompt], { cwd: tmp, env, timeout: 300000 });
+      proc = spawn('opencode', ['run', '--agent', 'tutor', '--model', ocModelArg(modelId), '--format', 'json', prompt], spawnOpts);
     } catch (e) { return reject(e); }
+    let errBuf = '';
+    if (proc.stderr) proc.stderr.on('data', (d) => { errBuf = (errBuf + d.toString()).slice(-8192); });
     let buf = '', text = '', thinking = '';
     const seen = {};
     const handlePart = (part) => {
@@ -473,7 +484,7 @@ function runOpenCodeTutor(system, userText, modelId, emit) {
     proc.on('error', reject);
     proc.on('close', () => {
       try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}
-      if (!text.trim()) { const e = new Error('AI tutor engine unavailable right now.'); e.status = 503; return reject(e); }
+      if (!text.trim()) { const tail = errBuf.replace(/\s+/g, ' ').trim().slice(-300); const e = new Error('AI tutor engine unavailable right now.' + (tail ? ' (' + tail + ')' : '')); e.status = 503; return reject(e); }
       resolve({ text: cleanTutorText(text), thinking: thinking.trim() });
     });
   });
@@ -606,6 +617,8 @@ async function buildTutorMessages(input) {
       ? ['6. Stay within this lesson\'s topic. Use only the lesson material provided; if it does not cover the point, say which part of the video or lesson to revisit instead of inventing facts.']
       : ['6. Stay within this lesson\'s topic. Use only the lesson material provided; if it does not cover the point, say which part of the lesson or pictures to revisit instead of inventing facts.']),
     '',
+    ...(input.imageBuffer ? ['PHOTO MARKING MODE: the student attached a photo of their working. Transcribe their steps briefly, then mark EACH step with a tick or cross on its own line (Step 1: ... / Step 2: ...). Name the exact step where the method first goes wrong and why, then show the correct method using DIFFERENT numbers, and end with one small thing for them to retry themselves.'] : []),
+    'DIAGRAMS: when a diagram would teach the idea (circuit, cell, apparatus, graph), include ONE simple inline SVG in a fenced ```svg block using only basic shapes (lines, circles, rects, polygons, text), under 120 lines, with labels. No scripts and no external files. Only when it genuinely helps.',
     'Interactive check (ONLY when it genuinely helps, at most once per reply): end your reply with exactly one fenced block like this and nothing after it:\n```quiz\n{"q":"Quick check: ...","options":["...","...","...","..."],"answer":0,"explain":"..."}\n```\nUse "answer" as the 0-based index of the correct option.',
     'Style: plain text only (short paragraphs and line breaks, no markdown tables; the quiz block above is the only allowed fence), simple English for a Nigerian senior-secondary student, warm and encouraging, usually under 250 words unless the different example genuinely needs more.'
   ].join('\n');
@@ -1030,7 +1043,7 @@ async function handleApi(req, res, pathname) {
     let bundle = null;
     try { bundle = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'app', 'ota-manifest.json'), 'utf8')); } catch (_) {}
     return sendJson(res, 200, {
-      version: '1.0.9',
+      version: '2.0.0',
       apkUrl: '/assets/app/SciencePrep-latest.apk',
       notes: 'In-app updates with progress, quick code-only updates, and fixes.',
       apkSize: (() => { try { return fs.statSync(path.join(__dirname, '..', 'assets', 'app', 'SciencePrep-latest.apk')).size; } catch (_) { return null; } })(),
@@ -1120,7 +1133,7 @@ async function handleApi(req, res, pathname) {
       if ('dailyTarget' in body) user.dailyTarget = body.dailyTarget ? String(body.dailyTarget).slice(0, 20) : null;
       if ('theme' in body) {
         const th = body.theme ? String(body.theme) : null;
-        if (th !== null && !/^[a-z0-9-]{1,30}$/.test(th)) return sendJson(res, 400, { error: 'Invalid theme.' });
+        if (th !== null && !/^[a-zA-Z0-9-]{1,30}$/.test(th)) return sendJson(res, 400, { error: 'Invalid theme.' });
         user.theme = th;
       }
       if ('university' in body) user.university = body.university ? String(body.university).slice(0, 80) : null;
@@ -1503,7 +1516,7 @@ async function handleApi(req, res, pathname) {
         if (!teacher) return sendJson(res, 400, { error: 'Choose a teacher to chat with.' });
         teacherId = teacher.id;
       }
-      let thread = store.chatThreads.find(t => t.studentId === user.id && t.mode === mode &&
+      let thread = body.fresh === true ? null : store.chatThreads.find(t => t.studentId === user.id && t.mode === mode &&
         (mode === 'ai' ? t.topicId === topicId : (t.teacherId === teacherId && t.topicId === topicId)));
       let created = false;
       if (!thread) {
@@ -2183,6 +2196,39 @@ async function handleApi(req, res, pathname) {
       topic.questions.push(q);
       persist();
       return sendJson(res, 201, { question: q });
+    }
+    if (pathname === '/api/me/transcribe' && method === 'POST') {
+      const bT = await readBody(req, 10 * 1024 * 1024).catch(e => { throw Object.assign(e, { status: 400 }); });
+      const aud = bT && bT.audio;
+      const mm = aud && String(aud.dataUrl || '').match(/^data:([^;,]+);base64,(.+)$/s);
+      if (!mm) return sendJson(res, 400, { error: 'No audio received.' });
+      const audioBuf = Buffer.from(mm[2], 'base64');
+      if (!audioBuf.length || audioBuf.length > 8 * 1024 * 1024) return sendJson(res, 400, { error: 'Audio must be between 1 byte and 8 MB.' });
+      const keyT = groqApiKey();
+      if (!keyT) return sendJson(res, 503, { error: 'Voice input is not configured.' });
+      const extT = mm[1].includes('webm') ? 'webm' : (mm[1].includes('mp4') || mm[1].includes('m4a') ? 'm4a' : (mm[1].includes('wav') ? 'wav' : 'mp3'));
+      const form = new FormData();
+      form.append('file', new Blob([audioBuf], { type: mm[1] }), 'voice.' + extT);
+      form.append('model', 'whisper-large-v3-turbo');
+      const rT = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + keyT }, body: form }).catch(() => null);
+      if (!rT || !rT.ok) return sendJson(res, 502, { error: 'Could not hear that clearly — please try again.' });
+      const jT = await rT.json().catch(() => ({}));
+      return sendJson(res, 200, { text: String(jT.text || '').trim() });
+    }
+    if (pathname === '/api/me/speak' && method === 'POST') {
+      const bS = await readBody(req, 1024 * 1024).catch(e => { throw Object.assign(e, { status: 400 }); });
+      const textS = String((bS && bS.text) || '').trim().slice(0, 800);
+      if (!textS) return sendJson(res, 400, { error: 'Nothing to speak.' });
+      const keyS = groqApiKey();
+      if (!keyS) return sendJson(res, 503, { error: 'Voice is not configured.' });
+      const rS = await fetch('https://api.groq.com/openai/v1/audio/speech', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + keyS },
+        body: JSON.stringify({ model: 'canopylabs/orpheus-v1-english', voice: 'tara', input: textS, response_format: 'mp3' })
+      }).catch(() => null);
+      if (!rS || !rS.ok) return sendJson(res, 502, { error: 'Voice playback is unavailable right now.' });
+      const dataS = Buffer.from(await rS.arrayBuffer());
+      return sendJson(res, 200, { audio: 'data:audio/mpeg;base64,' + dataS.toString('base64') });
     }
     if (pathname === '/api/me/ai-models' && method === 'GET') {
       return sendJson(res, 200, { current: AI_MODELS.tutor, models: TUTOR_MODELS });

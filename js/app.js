@@ -1252,6 +1252,24 @@
         '<div class="kpi"><div class="v">' + Object.keys(progress.completedTopics || {}).length + '</div><div class="l">Topics completed</div></div></div>';
       html += '<div class="notice ok" style="align-items:center;justify-content:space-between;flex-wrap:wrap"><span><strong>Today’s session</strong> — ' + (dueReviews().length ? dueReviews().length + ' revision(s) due for review' : 'nothing due for revision') + ', mixed with your next lesson.</span><a class="btn btn-primary btn-sm" href="#/session">Start session</a></div>';
       html += homeGoalsHTML();
+      var readyRows = (taken ? courseSubjects(taken.course) : []).map(function (s) {
+        var st = subjectStats(s.id);
+        var covR = st.total ? Math.min(100, (st.done / st.total) * 100) : 0;
+        var accR = st.att ? (st.corr / st.att) * 100 : 50;
+        var cut14 = new Date(Date.now() - 14 * 86400000);
+        var recCount = 0;
+        Object.keys(progress.activity || {}).forEach(function (d) { if (new Date(d + 'T00:00:00') >= cut14) recCount++; });
+        var recR = Math.min(100, (recCount / 14) * 100);
+        return { s: s, ready: Math.round(0.5 * accR + 0.35 * covR + 0.15 * recR) };
+      }).sort(function (a, b) { return a.ready - b.ready; });
+      if (readyRows.length) {
+        var weakR = readyRows[0];
+        var weakTopicR = (weakR.s.topics || []).filter(function (t) { return topicStatus(weakR.s.id, t) !== 'completed'; })[0] || weakR.s.topics[0];
+        html += '<div class="card" style="margin-top:16px"><div class="spec-kicker">Readiness coach</div>' +
+          '<p class="small muted">Readiness blends accuracy (50%), syllabus coverage (35%) and recent study days (15%). Weakest right now: <strong>' + esc(weakR.s.name) + '</strong> (' + weakR.ready + '%)' + (weakTopicR ? ' — next: ' + esc(weakTopicR.name) : '') + '.</p>' +
+          '<p class="small">' + readyRows.map(function (r) { return esc(r.s.name) + ': <strong>' + r.ready + '%</strong>'; }).join(' · ') + '</p>' +
+          '<p class="actions">' + (weakTopicR ? '<a class="btn btn-primary btn-sm" href="#/subjects/' + esc(weakR.s.id) + '/topics/' + esc(weakTopicR.id) + '">Open weak-topic lesson</a>' : '') + '<a class="btn btn-ghost btn-sm" href="#/practice">Today’s practice</a></p></div>';
+      }
       if (taken) {
         html += '<div class="section-head"><h2>Your subjects</h2><a href="#/courses/' + esc(taken.course.id) + '">Course details</a></div><div class="grid">' +
           courseSubjects(taken.course).map(function (s) {
@@ -4207,13 +4225,22 @@
         } catch (e) {}
       }
     }
+    var svgHtml = '';
+    if (msg.senderRole === 'ai' && bodyText) {
+      var sm = bodyText.match(/```svg\s*([\s\S]*?)```/);
+      if (sm && sm[1].trim().startsWith('<svg')) {
+        bodyText = (bodyText.slice(0, sm.index) + bodyText.slice(sm.index + sm[0].length)).trim();
+        var svgClean = sm[1].replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '').replace(/href\s*=\s*(["'])\s*javascript:[^"]*\1/gi, '');
+        svgHtml = '<div class="chat-diagram">' + svgClean + '</div>';
+      }
+    }
     var thinkHtml = msg.thinking ? '<details class="chat-thinking"><summary>Thinking</summary><div class="small muted">' + esc(msg.thinking) + '</div></details>' : '';
     var sourcesHtml = (msg.sources && msg.sources.length) ? '<div class="chat-sources small muted">Sources: ' + msg.sources.map(function (sr) { return '<a href="' + esc(sr.url) + '" target="_blank" rel="noopener">' + esc(sr.title || sr.url) + '</a>'; }).join(' · ') + '</div>' : '';
     var videoHtml = msg.senderRole === 'ai' && thread && thread.video ? chatVideoCardHTML(thread.video, thread.topicName) : '';
     var modeChip = msg.aiMode === 'review' ? '<span class="tag alt chat-mode-chip">Step-by-step review</span>' : '';
     return '<div class="' + cls + '"><div class="chat-who">' + who + modeChip + '</div>' + videoHtml +
-      (bodyText ? '<div class="chat-body">' + chatTextHTML(bodyText) + '</div>' : '') + quizHtml + thinkHtml + sourcesHtml + attHtml +
-      '<div class="chat-time">' + chatTime(msg.createdAt) + '</div></div>';
+      (bodyText ? '<div class="chat-body">' + chatTextHTML(bodyText) + '</div>' : '') + quizHtml + svgHtml + thinkHtml + sourcesHtml + attHtml +
+      (msg.senderRole === 'ai' ? '<div><button type="button" class="btn btn-ghost btn-sm" data-speak-btn>▶ Listen</button></div>' : '') + '<div class="chat-time">' + chatTime(msg.createdAt) + '</div></div>';
   }
   function mountChatPane(wrap, thread, opts) {
     opts = opts || {};
@@ -4291,6 +4318,20 @@
         '<p class="muted small" style="margin:0">No messages yet — say hello below.</p>';
       loadChatImages(wrap);
       if (chatStickBottom) msgsEl.scrollTop = msgsEl.scrollHeight;
+      $all('[data-speak-btn]', msgsEl).forEach(function (b) {
+        b.addEventListener('click', function () {
+          try {
+            if (window.speechSynthesis && window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
+            var btns = $all('[data-speak-btn]', msgsEl);
+            var aiMsgs = (currentThread.messages || []).filter(function (mm) { return mm.senderRole === 'ai'; });
+            var target = aiMsgs[btns.indexOf(b)];
+            if (!target) return;
+            var cleanText = String(target.body || '').replace(/```quiz[\s\S]*?```/g, '').replace(/```svg[\s\S]*?```/g, '').replace(/\*\*/g, '').slice(0, 800);
+            var u = new SpeechSynthesisUtterance(cleanText);
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        });
+      });
     }
     function showErr(text, canRetryAi) {
       if (!errEl) return;

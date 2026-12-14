@@ -114,7 +114,7 @@ export default function LessonScreen({ navigation, route }) {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.wrap}>
-      <TouchableOpacity onPress={() => navigation.goBack()}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 8 }}>← Back</Text></TouchableOpacity>
+      <TouchableOpacity onPress={() => navigation.goBack()} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}><Ionicons name="arrow-back" size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800' }}>Back</Text></TouchableOpacity>
       <Text style={{ color: colors.text, fontSize: 24, fontWeight: '800' }}>{topic ? topic.name : topicId}</Text>
       <Text style={{ color: colors.muted, fontSize: 13, marginTop: 3 }}>{subject ? subject.name : subjectId} · {topic ? (topic.minutes || '?') : '?'} min{assignmentId ? ' · Assignment lesson' : ''}</Text>
 
@@ -208,7 +208,7 @@ export default function LessonScreen({ navigation, route }) {
             {ans ? (
               <>
                 <TouchableOpacity onPress={() => setShownAnswers((s) => ({ ...s, [i]: !s[i] }))} style={{ marginTop: 8 }}>
-                  <Text style={{ color: colors.primary, fontWeight: '800' }}>{shown ? 'Hide answer' : 'Show answer →'}</Text>
+                  <Text style={{ color: colors.primary, fontWeight: '800' }}>{shown ? 'Hide answer' : <>Show answer <Ionicons name="arrow-forward" size={14} color={colors.primary} /></>}</Text>
                 </TouchableOpacity>
                 {shown && <View style={{ marginTop: 6 }}><MarkdownText text={String(ans)} /></View>}
               </>

@@ -4,8 +4,9 @@ import { useScreenTheme } from '../theme';
 import { AppContext } from '../context';
 import { AiNote, Card, EmptyState, GhostButton, PrimaryButton, ScreenHeader } from '../components';
 import MarkdownText from '../components/MarkdownText';
-import { Video, ResizeMode } from 'expo-av';
-import { chatApi, assetUrl, videoUrl, posterUrl, getToken, peekBaseUrl } from '../api';
+import { Video, ResizeMode, Audio } from 'expo-av';
+import { SvgXml } from 'react-native-svg';
+import { chatApi, assetUrl, videoUrl, posterUrl, getToken, peekBaseUrl, meApi } from '../api';
 import { getCachedCatalog } from '../storage';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -33,6 +34,22 @@ function splitQuiz(body) {
   return { text: body || '', quiz: null };
 }
 
+function splitDiagram(body) {
+  const m = String(body || '').match(/```svg\s*([\s\S]*?)```/);
+  if (!m) return { text: body || '', svg: null };
+  const svg = m[1].trim();
+  if (!svg.startsWith('<svg')) return { text: body || '', svg: null };
+  return { text: (String(body).slice(0, m.index) + String(body).slice(m.index + m[0].length)).trim(), svg };
+}
+
+function DiagramCard({ svg }) {
+  return (
+    <View style={{ marginTop: 10, borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, padding: 10, backgroundColor: '#FFFFFF' }}>
+      <SvgXml xml={svg} width="100%" height={180} />
+    </View>
+  );
+}
+
 function QuizCard({ quiz, colors }) {
   const [pickedQ, setPickedQ] = useState(null);
   const answer = typeof quiz.answer === 'number' ? quiz.answer : 0;
@@ -52,6 +69,15 @@ function QuizCard({ quiz, colors }) {
       {pickedQ != null && !!quiz.explain && <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{quiz.explain}</Text>}
     </View>
   );
+}
+
+class BubbleGuard extends React.Component {
+  state = { err: null };
+  static getDerivedStateFromError(err) { return { err }; }
+  render() {
+    if (this.state.err) return <Text style={{ color: '#6B7A70', fontSize: 12 }}>This message could not be displayed.</Text>;
+    return this.props.children;
+  }
 }
 
 export default function ChatScreen({ navigation, route }) {
@@ -129,11 +155,11 @@ export default function ChatScreen({ navigation, route }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const createThread = async (m, tid) => {
+  const createThread = async (m, tid, fresh) => {
     if (!online) { setError('Chat needs internet. Lessons and packs still work offline.'); return; }
     setError(''); setMode(m); if (tid) setTeacherId(tid);
     try {
-      const created = await chatApi.createThread({ mode: m, teacherId: tid || undefined, subjectId: subjectId || undefined, topicId: topicId || undefined });
+      const created = await chatApi.createThread({ mode: m, teacherId: tid || undefined, subjectId: subjectId || undefined, topicId: topicId || undefined, fresh: fresh || undefined });
       const th = (created && (created.thread || created)) || created;
       setThread(th); setAiError('');
       setView('thread');
@@ -188,6 +214,61 @@ export default function ChatScreen({ navigation, route }) {
       const b64 = await FileSystem.readAsStringAsync(a.uri, { encoding: FileSystem.EncodingType.Base64 });
       setAttachment(a.name || 'document', a.mimeType || 'application/pdf', 'data:' + (a.mimeType || 'application/pdf') + ';base64,' + b64, a.size || 0, a.uri);
     } catch (_) { setError('Could not attach that file.'); }
+  };
+
+  const [speakingId, setSpeakingId] = useState(null);
+  const soundRef = useRef(null);
+  const recordingRef = useRef(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const speakMessage = async (m) => {
+    try {
+      if (speakingId === m.id) {
+        if (soundRef.current) { await soundRef.current.stopAsync().catch(() => {}); await soundRef.current.unloadAsync().catch(() => {}); soundRef.current = null; }
+        setSpeakingId(null);
+        return;
+      }
+      if (soundRef.current) { await soundRef.current.stopAsync().catch(() => {}); await soundRef.current.unloadAsync().catch(() => {}); soundRef.current = null; }
+      const clean = splitDiagram(splitQuiz(String(m.body || '')).text).text.replace(/\*\*/g, '').slice(0, 800);
+      if (!clean) return;
+      setSpeakingId(m.id);
+      const r = await meApi.speak(clean);
+      const dataUrl = (r && r.audio) || '';
+      if (!dataUrl) { setSpeakingId(null); return; }
+      const fileUri = FileSystem.cacheDirectory + 'tutor-voice.mp3';
+      await FileSystem.writeAsStringAsync(fileUri, dataUrl.split(',')[1] || '', { encoding: FileSystem.EncodingType.Base64 });
+      const created = await Audio.Sound.createAsync({ uri: fileUri }, { shouldPlay: true });
+      soundRef.current = created.sound;
+      created.sound.setOnPlaybackStatusUpdate((st) => { if (st.isLoaded && st.didJustFinish) { setSpeakingId(null); soundRef.current = null; } });
+    } catch (_) { setSpeakingId(null); }
+  };
+  const toggleVoiceInput = async () => {
+    try {
+      if (isRecording) {
+        const rec = recordingRef.current;
+        recordingRef.current = null;
+        setIsRecording(false);
+        if (!rec) return;
+        await rec.stopAndUnloadAsync().catch(() => {});
+        const uri = rec.getURI();
+        if (!uri) return;
+        const info = await FileSystem.getInfoAsync(uri);
+        if (!info.exists || !info.size) return;
+        const b64 = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 });
+        const r = await meApi.transcribe({ name: 'voice.m4a', mime: 'audio/mp4', dataUrl: 'data:audio/mp4;base64,' + b64 });
+        const txt = (r && r.text) || '';
+        if (txt) setInput((prev) => (prev ? prev + ' ' : '') + txt);
+        else setError('Could not hear that clearly — please try again.');
+        return;
+      }
+      const perm = await Audio.requestPermissionsAsync();
+      if (!perm.granted) { setError('Permission denied — allow microphone access for voice questions.'); return; }
+      await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
+      const rec = new Audio.Recording();
+      await rec.prepareToRecordAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+      await rec.startAsync();
+      recordingRef.current = rec;
+      setIsRecording(true);
+    } catch (_) { recordingRef.current = null; setIsRecording(false); setError('Voice input failed — please type instead.'); }
   };
 
   const sendAiStream = (payload) => new Promise((resolve, reject) => {
@@ -314,7 +395,7 @@ export default function ChatScreen({ navigation, route }) {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView ref={scrollRef} contentContainerStyle={styles.wrap} scrollEventThrottle={16} onScroll={(e) => { const ne = e.nativeEvent; nearBottomRef.current = (ne.contentOffset.y + ne.layoutMeasurement.height) >= (ne.contentSize.height - 140); }} onContentSizeChange={() => { if ((nearBottomRef.current || justSentRef.current) && scrollRef.current) { scrollRef.current.scrollToEnd({ animated: false }); if (justSentRef.current) justSentRef.current = false; } }}>
-        <TouchableOpacity onPress={() => navigation.goBack()}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 8 }}>← Back</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}><Ionicons name="arrow-back" size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800' }}>Back</Text></TouchableOpacity>
         <ScreenHeader title={view === 'thread' ? (mode === 'ai' ? 'AI Tutor' : 'Teacher chat') : 'Chat'} subtitle={subjectId || topicId ? `${catalogNames[subjectId] || subjectId || ''} ${topicId ? '· ' + (catalogNames[topicId] || topicId) : ''}` : 'AI tutor per topic, or message a real teacher.'} />
         <AiNote online={online} />
         {!!error && <Text style={styles.error}>{error}</Text>}
@@ -323,7 +404,7 @@ export default function ChatScreen({ navigation, route }) {
         {view === 'threads' && (
           <View>
             <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
-              <View style={{ flex: 1 }}><PrimaryButton title="🤖 New AI tutor chat" onPress={() => createThread('ai', null)} /></View>
+              <View style={{ flex: 1 }}><PrimaryButton title="🤖 New AI tutor chat" onPress={() => createThread('ai', null, true)} /></View>
               <View style={{ flex: 1 }}><GhostButton title="🧑‍🏫 Message a teacher" onPress={() => { setView('teachers'); loadTeachers(); }} /></View>
             </View>
             <Text style={styles.h}>Your threads</Text>
@@ -340,7 +421,7 @@ export default function ChatScreen({ navigation, route }) {
 
         {view === 'teachers' && (
           <View>
-            <TouchableOpacity onPress={() => setView('threads')}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 10 }}>← All chats</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setView('threads')} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}><Ionicons name="arrow-back" size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800' }}>All chats</Text></TouchableOpacity>
             <Text style={styles.h}>Teachers</Text>
             {!online && <Text style={{ color: colors.muted, fontSize: 13 }}>Teacher list loads online.</Text>}
             {!teachers.length && online && <EmptyState title="No teachers listed yet" body="Teachers will appear here with their subjects and availability." />}
@@ -363,7 +444,7 @@ export default function ChatScreen({ navigation, route }) {
 
         {view === 'thread' && thread && (
           <View>
-            <TouchableOpacity onPress={() => { setView('threads'); loadThreads(); }}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 10 }}>← All chats</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => { setView('threads'); loadThreads(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}><Ionicons name="arrow-back" size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800' }}>All chats</Text></TouchableOpacity>
             {mode === 'ai' && (
               <View style={{ marginBottom: 12 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -404,7 +485,7 @@ export default function ChatScreen({ navigation, route }) {
               const isAi = senderOf(m) === 'ai' || senderOf(m) === 'assistant' || m.senderRole === 'ai';
               return (
                 <View key={m.id || i} style={[styles.bubbleRow, mine ? styles.rowRight : styles.rowLeft]}>
-                  <View style={[styles.bubble, { backgroundColor: mine ? colors.primary : isAi ? colors.tealSoft : colors.surface, borderColor: colors.line }]}>
+                  <BubbleGuard><View style={[styles.bubble, { backgroundColor: mine ? colors.primary : isAi ? colors.tealSoft : colors.surface, borderColor: colors.line }]}>
                     {!mine && <Text style={styles.sender}>{isAi ? 'AI Tutor' : 'Teacher'}</Text>}
                     {!!m.thinking && (
                       <View style={{ marginBottom: 8 }}>
@@ -414,7 +495,7 @@ export default function ChatScreen({ navigation, route }) {
                         {!!expandedThinking[m.id] && <Text style={{ color: colors.muted, fontSize: 12, fontStyle: 'italic', marginTop: 4 }}>{m.thinking}</Text>}
                       </View>
                     )}
-                    {(isAi || !mine) ? (() => { const parts = splitQuiz(bodyOf(m)); return (<View><MarkdownText text={parts.text} />{parts.quiz && <QuizCard quiz={parts.quiz} colors={colors} />}</View>); })() : <Text style={{ color: colors.inverseText, fontSize: 14, lineHeight: 20 }}>{bodyOf(m)}</Text>}
+                    {(isAi || !mine) ? (() => { const p1 = splitQuiz(bodyOf(m)); const p2 = splitDiagram(p1.text); return (<View><MarkdownText text={p2.text} />{!!p2.svg && <DiagramCard svg={p2.svg} />}{p1.quiz && <QuizCard quiz={p1.quiz} colors={colors} />}</View>); })() : <Text style={{ color: colors.inverseText, fontSize: 14, lineHeight: 20 }}>{bodyOf(m)}</Text>}
                     {!!m.attachment && (m.attachment.kind === 'image' ? (
                       <Image source={{ uri: m.attachment.url ? assetUrl(m.attachment.url) : m.attachment.localUri, headers: tokenStr ? { Authorization: 'Bearer ' + tokenStr } : undefined }} style={styles.attImage} resizeMode="cover" />
                     ) : (
@@ -429,12 +510,17 @@ export default function ChatScreen({ navigation, route }) {
                         ))}
                       </View>
                     )}
+                    {isAi && (
+                      <TouchableOpacity onPress={() => speakMessage(m)} style={{ marginTop: 8, alignSelf: 'flex-start' }}>
+                        <Text style={{ color: colors.primary, fontSize: 12, fontWeight: '800' }}>{speakingId === m.id ? 'Stop voice' : '▶ Listen'}</Text>
+                      </TouchableOpacity>
+                    )}
                     {isAi && !!videoUri && (
                       <TouchableOpacity onPress={() => { setShowVideo(true); if (scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: true }); }} style={{ marginTop: 8 }}>
                         <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 13 }}>▶ Watch the lesson video</Text>
                       </TouchableOpacity>
                     )}
-                  </View>
+                  </View></BubbleGuard>
                 </View>
               );
             })}
@@ -444,11 +530,11 @@ export default function ChatScreen({ navigation, route }) {
                   <Text style={styles.sender}>AI Tutor</Text>
                   {(streamBubble.research || []).map((r, ri) => (<Text key={ri} style={{ color: colors.muted, fontSize: 12, marginBottom: 4 }}>{r}</Text>))}
                   {!!streamBubble.thinking && <Text style={{ color: colors.muted, fontSize: 12, fontStyle: 'italic', marginBottom: 6 }}>{streamBubble.thinking}</Text>}
-                  {streamBubble.body ? <MarkdownText text={splitQuiz(streamBubble.body).text} /> : <Text style={{ color: colors.muted, fontSize: 13 }}>Thinking…</Text>}
+                  {streamBubble.body ? <MarkdownText text={splitDiagram(splitQuiz(streamBubble.body).text).text} /> : <Text style={{ color: colors.muted, fontSize: 13 }}>Thinking…</Text>}
                 </View>
               </View>
             )}
-            {mode === 'ai' && msgs.length && senderOf(msgs[msgs.length - 1]) !== 'ai' && senderOf(msgs[msgs.length - 1]) !== 'assistant' && !sending && (
+            {mode === 'ai' && msgs.length > 0 && senderOf(msgs[msgs.length - 1]) !== 'ai' && senderOf(msgs[msgs.length - 1]) !== 'assistant' && !sending && (
               <TouchableOpacity onPress={async () => { setSending(true); setAiError(''); try { const rr = await chatApi.aiReply(thread.id, { contextQuestionId: contextQuestionId || undefined, aiMode: 'learn', aiModel: tutorModel || undefined }); const rth = (rr && (rr.thread || rr)) || null; if (rth) setThread(rth); if (rr && rr.aiError) setAiError(String(rr.aiError.message || rr.aiError)); } catch (_) { setAiError('Still could not reach the AI tutor — check your connection and tap Retry again.'); } setSending(false); }} style={{ alignSelf: 'flex-start', marginBottom: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>
                 <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 13 }}>Retry AI reply</Text>
               </TouchableOpacity>
@@ -462,9 +548,16 @@ export default function ChatScreen({ navigation, route }) {
       {view === 'thread' && (
         <View style={[{ backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: 1, padding: 12 }]}>
           {!!pendingAtt && (
-            <View style={styles.pendingRow}>
-              <Text style={{ color: colors.text, fontSize: 12, fontWeight: '700', flex: 1 }} numberOfLines={1}>{pendingAtt.name}{pendingAtt.size ? ' · ' + Math.max(1, Math.round(pendingAtt.size / 1024)) + ' KB' : ''}</Text>
-              <TouchableOpacity onPress={() => setPendingAtt(null)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Text style={{ color: colors.danger, fontWeight: '800' }}>Remove</Text></TouchableOpacity>
+            <View>
+              <View style={styles.pendingRow}>
+                <Text style={{ color: colors.text, fontSize: 12, fontWeight: '700', flex: 1 }} numberOfLines={1}>{pendingAtt.name}{pendingAtt.size ? ' · ' + Math.max(1, Math.round(pendingAtt.size / 1024)) + ' KB' : ''}</Text>
+                <TouchableOpacity onPress={() => setPendingAtt(null)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Text style={{ color: colors.danger, fontWeight: '800' }}>Remove</Text></TouchableOpacity>
+              </View>
+              {(pendingAtt.mime || '').startsWith('image/') && (
+                <TouchableOpacity onPress={() => setInput('Please mark my workings step by step and show me exactly where I went wrong.')} style={{ alignSelf: 'flex-start', marginBottom: 10, borderWidth: 1, borderColor: colors.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}>
+                  <Text style={{ color: colors.primary, fontSize: 12, fontWeight: '800' }}>Mark my workings</Text>
+                </TouchableOpacity>
+              )}
             </View>
           )}
           {showAttach && (
@@ -476,6 +569,9 @@ export default function ChatScreen({ navigation, route }) {
             </View>
           )}
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
+            <TouchableOpacity onPress={toggleVoiceInput} style={[styles.attachBtn, { borderColor: colors.line, backgroundColor: isRecording ? colors.danger : colors.bg }]}>
+              <Text style={{ color: isRecording ? '#FFFFFF' : colors.primary, fontSize: 12, fontWeight: '800' }}>{isRecording ? 'Stop' : 'Mic'}</Text>
+            </TouchableOpacity>
             <TouchableOpacity onPress={() => setShowAttach((sv) => !sv)} style={[styles.attachBtn, { borderColor: colors.line, backgroundColor: showAttach ? colors.primary : colors.bg }]}>
               <Text style={{ color: showAttach ? colors.inverseText : colors.primary, fontSize: 12, fontWeight: '800' }}>Attach</Text>
             </TouchableOpacity>

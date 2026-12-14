@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useScreenTheme } from '../theme';
@@ -72,7 +73,7 @@ export default function ClassesScreen({ navigation }) {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.wrap} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
-      <TouchableOpacity onPress={() => navigation.goBack()}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 8 }}>← Back</Text></TouchableOpacity>
+      <TouchableOpacity onPress={() => navigation.goBack()} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}><Ionicons name="arrow-back" size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800' }}>Back</Text></TouchableOpacity>
       <ScreenHeader title="My classes" subtitle="Join with a code from your teacher, then work through assignments." />
       {!!error && <Text style={styles.error}>{error}</Text>}
       {!!notice && <Text style={styles.notice}>{notice}</Text>}
@@ -109,7 +110,7 @@ export default function ClassesScreen({ navigation }) {
             </View>
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 3 }}>{a.type || a.kind || 'Lesson'} · {a.subjectId || ''} {a.topicId ? `· ${a.topicId}` : ''}{a.dueAt || a.dueDate ? ` · Due ${String(a.dueAt || a.dueDate).slice(0, 10)}` : ''}</Text>
             {!!a.instructions && <View style={{ marginTop: 4 }}><MarkdownText text={String(a.instructions)} /></View>}
-            <View style={{ marginTop: 10 }}><GhostButton title={done ? 'Redo assignment' : 'Start assignment →'} onPress={() => startAssignment(a)} /></View>
+            <View style={{ marginTop: 10 }}><GhostButton title={done ? 'Redo assignment' : 'Start assignment'} onPress={() => startAssignment(a)} /></View>
           </Card>
         );
       })}

@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useScreenTheme } from '../theme';
 import { AppContext } from '../context';
@@ -86,7 +87,7 @@ export default function MockScreen({ navigation, route }) {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.wrap}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <TouchableOpacity onPress={() => navigation.goBack()}><Text style={{ color: colors.primary, fontWeight: '800' }}>← Exit mock</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Ionicons name="arrow-back" size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800' }}>Exit mock</Text></TouchableOpacity>
           <Text style={[styles.timer, { color: left < 120 ? colors.danger : colors.primary }]}>{fmt(left)}</Text>
         </View>
         <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{subjects.find((s) => s.id === subjectId)?.name || subjectId} mock · {Object.keys(answers).length}/{questions.length} answered</Text>
@@ -130,7 +131,7 @@ export default function MockScreen({ navigation, route }) {
               <Text style={{ color: colors.text, fontWeight: '700', marginTop: 4 }}>{getQuestionText(q)}</Text>
               {!!q.explanation && <View style={{ marginTop: 6 }}><MarkdownText text={String(q.explanation)} /></View>}
               <TouchableOpacity onPress={() => navigation.navigate('Chat', { mode: 'ai', subjectId, topicId: q.topicId || topicId, contextQuestionId: q.id })} style={{ marginTop: 8 }}>
-                <Text style={{ color: colors.primary, fontWeight: '700' }}>Report / ask AI about this question →</Text>
+                <Text style={{ color: colors.primary, fontWeight: '700' }}>Report / ask AI about this question <Ionicons name="arrow-forward" size={15} color={colors.primary} /></Text>
               </TouchableOpacity>
             </Card>
           );
@@ -143,7 +144,7 @@ export default function MockScreen({ navigation, route }) {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.wrap}>
-      <TouchableOpacity onPress={() => navigation.canGoBack() && navigation.goBack()}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 8 }}>← Back</Text></TouchableOpacity>
+      <TouchableOpacity onPress={() => navigation.canGoBack() && navigation.goBack()} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}><Ionicons name="arrow-back" size={17} color={colors.primary} /><Text style={{ color: colors.primary, fontWeight: '800' }}>Back</Text></TouchableOpacity>
       <ScreenHeader title="Mock exam" subtitle={`${count} questions · ${Math.round(totalSeconds / 60)} minutes · navigator included. Works offline from packs.`} />
       {!!error && <Text style={styles.error}>{error}</Text>}
       <Text style={styles.label}>Subject</Text>

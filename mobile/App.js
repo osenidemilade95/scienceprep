@@ -13,7 +13,7 @@ import { ThemeProvider, useScreenTheme, useTheme } from './src/theme';
 import { AppContext } from './src/context';
 import { Logo, OfflineIllustration, PrimaryButton } from './src/components';
 import { authApi, getToken } from './src/api';
-import { clearSession, getSavedUser, saveSession, saveUser } from './src/storage';
+import { clearSession, getSavedUser, saveSession, saveUser, upsertAccount } from './src/storage';
 import { checkAndPromptOnLaunch, markOtaHealthy } from './src/update';
 import UpdateProgressBanner from './src/components/UpdateProgressBanner';
 import { initNotifications, registerPushToken } from './src/notifications';
@@ -152,6 +152,7 @@ function AppShell() {
 
   const login = useCallback(async (newToken, newUser) => {
     await saveSession(newToken, newUser);
+    await upsertAccount(newUser, newToken).catch(() => {});
     setTokenState(newToken); setUser(newUser);
     // Refresh from /api/me so onboarding/profile gating uses server truth.
     try {

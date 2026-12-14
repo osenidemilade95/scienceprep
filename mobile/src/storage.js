@@ -46,6 +46,30 @@ export async function saveUser(user) {
   try { if (user) await AsyncStorage.setItem(USER_KEY, JSON.stringify(user)); else await AsyncStorage.removeItem(USER_KEY); } catch (_) {}
 }
 export async function saveSession(token, user) { await setToken(token); await saveUser(user); }
+
+export const ACCOUNTS_KEY = 'scienceprep_accounts_v1';
+export async function listAccounts() {
+  try { const raw = await AsyncStorage.getItem(ACCOUNTS_KEY); const arr = raw ? safeParse(raw, []) : []; return Array.isArray(arr) ? arr : []; } catch (_) { return []; }
+}
+export async function upsertAccount(user, token) {
+  if (!user || !user.email || !token) return;
+  try {
+    const list = await listAccounts();
+    const entry = { email: user.email, name: user.name || '', userId: user.id || null, token, user };
+    const idx = list.findIndex((a) => a.email && a.email.toLowerCase() === String(user.email).toLowerCase());
+    if (idx >= 0) list[idx] = entry; else list.push(entry);
+    await AsyncStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list.slice(-6)));
+  } catch (_) {}
+}
+export async function forgetAccount(email) {
+  try { const list = (await listAccounts()).filter((a) => a.email !== email); await AsyncStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); } catch (_) {}
+}
+export async function switchStoredAccount(user, token) {
+  await setToken(token);
+  await saveUser(user);
+  progressCache = null;
+  try { await AsyncStorage.removeItem(PROGRESS_KEY); } catch (_) {}
+}
 export async function clearSession() {
   await setToken(null); await saveUser(null);
   try { await AsyncStorage.removeItem(PROGRESS_KEY); } catch (_) {}

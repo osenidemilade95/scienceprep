@@ -98,6 +98,38 @@ export default function HomeScreen({ navigation }) {
     return null;
   }, [progress, catalog, enrolled]);
 
+  const readinessOf = (sid) => {
+    const subj = catalog && catalog.subjects ? catalog.subjects[sid] : null;
+    if (!subj) return 0;
+    const total = (subj.topics || []).reduce((a, t) => a + ((t.questions || []).length), 0);
+    const entries = Object.values((progress && progress.answeredQuestions) || {}).filter((a) => a.subjectId === sid);
+    const attempted = entries.length;
+    const correct = entries.filter((a) => a.correct).length;
+    const accuracy = attempted ? (correct / attempted) * 100 : 50;
+    const coverage = total ? Math.min(100, (attempted / total) * 100) : 0;
+    const cutoff = new Date(Date.now() - 14 * 86400000);
+    const recent = (((progress && progress.activityDates) || []).filter((d) => new Date(d + 'T00:00:00') >= cutoff)).length;
+    const recency = Math.min(100, (recent / 14) * 100);
+    return Math.round(0.5 * accuracy + 0.35 * coverage + 0.15 * recency);
+  };
+  const weakTopicOf = (sid) => {
+    const subj = catalog && catalog.subjects ? catalog.subjects[sid] : null;
+    if (!subj) return null;
+    const answered = (progress && progress.answeredQuestions) || {};
+    let best = null;
+    (subj.topics || []).forEach((t) => {
+      const es = Object.values(answered).filter((a) => a.topicId === t.id);
+      if (es.length >= 3) {
+        const acc = es.filter((a) => a.correct).length / es.length;
+        if (!best || acc < best.acc) best = { topic: t, acc };
+      }
+    });
+    if (best) return best.topic;
+    return (subj.topics || []).find((t) => !(progress && progress.completedTopics && progress.completedTopics[t.id])) || (subj.topics || [])[0] || null;
+  };
+  const missionSubject = enrolled.length ? [...enrolled].sort((a, b) => readinessOf(a.id) - readinessOf(b.id))[0] : null;
+  const missionTopic = missionSubject ? weakTopicOf(missionSubject.id) : null;
+
   const streak = progress ? computeStreak(progress.activityDates) : 0;
   const answeredToday = progress ? Object.values(progress.answeredQuestions || {}).filter((a) => String(a.at || '').slice(0, 10) === todayKey()).length : 0;
   const dailyTarget = Number(profile.dailyTarget) || 10;
@@ -165,6 +197,24 @@ export default function HomeScreen({ navigation }) {
         </Card>
       ) : (
         <Card style={{ marginTop: 14 }}><Text style={{ color: colors.muted, fontSize: 13 }}>Question of the Day will appear once the catalog or a questions pack is loaded. Download a pack in Profile, or connect once.</Text></Card>
+      )}
+
+      {missionSubject && (
+        <Card style={{ marginTop: 14 }}>
+          <Text style={styles.kicker}>READINESS COACH</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+            {enrolled.map((s) => (
+              <View key={s.id} style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: s.id === missionSubject.id ? colors.tealSoft : colors.surface }}>
+                <Text style={{ color: colors.text, fontSize: 12, fontWeight: '800' }}>{s.name}: {readinessOf(s.id)}%</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={{ color: colors.muted, fontSize: 12, marginTop: 10 }}>Readiness blends accuracy (50%), syllabus coverage (35%) and recent study days (15%). Weakest right now: {missionSubject.name}{missionTopic ? ' — ' + missionTopic.name : ''}.</Text>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+            <View style={{ flex: 1 }}><PrimaryButton title="Open lesson" onPress={() => navigation.navigate('Lesson', { subjectId: missionSubject.id, topicId: missionTopic ? missionTopic.id : undefined })} /></View>
+            <View style={{ flex: 1 }}><PrimaryButton title="Drill weak topic" onPress={() => navigation.navigate('Main', { screen: 'Practice', params: { subjectId: missionSubject.id, topicId: missionTopic ? missionTopic.id : undefined } })} /></View>
+          </View>
+        </Card>
       )}
 
       <Text style={styles.section}>Your subjects</Text>
