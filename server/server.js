@@ -1043,7 +1043,7 @@ async function handleApi(req, res, pathname) {
     let bundle = null;
     try { bundle = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'app', 'ota-manifest.json'), 'utf8')); } catch (_) {}
     return sendJson(res, 200, {
-      version: '2.0.0',
+      version: '2.0.1',
       apkUrl: '/assets/app/SciencePrep-latest.apk',
       notes: 'In-app updates with progress, quick code-only updates, and fixes.',
       apkSize: (() => { try { return fs.statSync(path.join(__dirname, '..', 'assets', 'app', 'SciencePrep-latest.apk')).size; } catch (_) { return null; } })(),

@@ -33,22 +33,6 @@ import ChatScreen from './src/screens/ChatScreen';
 import ClassesScreen from './src/screens/ClassesScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 
-import * as Font from 'expo-font';
-import * as FileSystem from 'expo-file-system';
-import { IONICONS_FONT_B64 } from './src/assets/IoniconsFont';
-
-// Preload Ionicons from the embedded copy so icons render even when this
-// JS bundle was loaded from the OTA cache (no metro assets alongside it).
-(function preloadIoniconsFont() {
-  try {
-    const fontPath = FileSystem.cacheDirectory + 'Ionicons.ttf';
-    FileSystem.getInfoAsync(fontPath).then(async (info) => {
-      if (!info.exists) await FileSystem.writeAsStringAsync(fontPath, IONICONS_FONT_B64, { encoding: FileSystem.EncodingType.Base64 });
-      await Font.loadAsync({ ionicons: fontPath });
-    }).catch(() => {});
-  } catch (_) {}
-})();
-
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
