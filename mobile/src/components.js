@@ -1,12 +1,16 @@
 // Shared UI: logo (SVG like the web mark), offline illustration, buttons, inputs, cards.
 import React from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
+let Svg = null, Circle = null, Line = null, Path = null, Rect = null;
+try { const svgMod = require('react-native-svg'); Svg = svgMod.default; Circle = svgMod.Circle; Line = svgMod.Line; Path = svgMod.Path; Rect = svgMod.Rect; } catch (_) {}
 import { useTheme } from './theme';
 import { getAnswerIndex, getOptions, getQuestionText } from './utils';
 import MarkdownText from './components/MarkdownText';
 
 export function Logo({ size = 72 }) {
+  if (!Svg) {
+    return (<View style={{ width: size, height: size, borderRadius: size * 0.25, backgroundColor: '#123B2A', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: size * 0.45 }}>S</Text></View>);
+  }
   return (
     <Svg width={size} height={size} viewBox="0 0 96 96">
       <Rect x="0" y="0" width="96" height="96" rx="24" fill="#123B2A" />
@@ -22,6 +26,7 @@ export function Logo({ size = 72 }) {
 
 export function OfflineIllustration({ size = 180 }) {
   const { colors } = useTheme();
+  if (!Svg) return (<View style={{ width: size, height: size * 0.75, borderRadius: 16, backgroundColor: colors.tealSoft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: colors.primary, fontWeight: '800' }}>Offline</Text></View>);
   return (
     <Svg width={size} height={size * 0.75} viewBox="0 0 200 150">
       <Path d="M45 62a22 22 0 0 1 18-32 30 30 0 0 1 56 6 24 24 0 0 1 22 22 18 18 0 0 1-6 32H52a20 20 0 0 1-7-28Z" fill={colors.tealSoft} stroke={colors.primary} strokeWidth="3" />

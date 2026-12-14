@@ -64,9 +64,8 @@ if 'attempted' not in s:
       val healthy = java.io.File(otaDir, "healthy")
       val attempted = java.io.File(otaDir, "attempted")
       if (bundleFile.exists()) {
-        if (healthy.exists()) healthy.delete()
-        else if (attempted.exists()) { bundleFile.delete(); attempted.delete() }
-        else attempted.createNewFile()
+        if (attempted.exists() && !healthy.exists()) { bundleFile.delete(); attempted.delete() }
+        else if (!attempted.exists()) attempted.createNewFile()
       }
     } catch (_: Exception) {}''', 1)
 open(p, 'w').write(s)
