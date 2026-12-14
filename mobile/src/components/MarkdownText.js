@@ -10,7 +10,10 @@ export { parseMarkdown } from '../markdown';
 export default function MarkdownText({ children, text, style, headingStyle, bulletColor, selectable }) {
   const { colors } = useTheme();
   const source = text != null ? text : children;
-  const blocks = useMemo(() => parseMarkdown(source == null ? '' : String(source)), [source]);
+  const blocks = useMemo(() => {
+    try { return parseMarkdown(source == null ? '' : String(source)); }
+    catch (_) { return [{ type: 'text', segments: [{ text: source == null ? '' : String(source) }] }]; }
+  }, [source]);
 
   const inline = (segments, baseStyle) => segments.map((seg, idx) => {
     const segStyle = [

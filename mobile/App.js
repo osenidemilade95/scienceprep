@@ -33,6 +33,22 @@ import ChatScreen from './src/screens/ChatScreen';
 import ClassesScreen from './src/screens/ClassesScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 
+import * as Font from 'expo-font';
+import * as FileSystem from 'expo-file-system';
+import { IONICONS_FONT_B64 } from './src/assets/IoniconsFont';
+
+// Preload Ionicons from the embedded copy so icons render even when this
+// JS bundle was loaded from the OTA cache (no metro assets alongside it).
+(function preloadIoniconsFont() {
+  try {
+    const fontPath = FileSystem.cacheDirectory + 'Ionicons.ttf';
+    FileSystem.getInfoAsync(fontPath).then(async (info) => {
+      if (!info.exists) await FileSystem.writeAsStringAsync(fontPath, IONICONS_FONT_B64, { encoding: FileSystem.EncodingType.Base64 });
+      await Font.loadAsync({ ionicons: fontPath });
+    }).catch(() => {});
+  } catch (_) {}
+})();
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -45,6 +61,7 @@ class AppErrorBoundary extends React.Component {
       return (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, backgroundColor: '#FFFFFF' }}>
           <Text style={{ color: '#14231B', fontSize: 22, fontWeight: '700', textAlign: 'center' }}>Something went wrong</Text>
+          {!!this.state.error && <Text style={{ color: '#8A3B2E', fontSize: 12, textAlign: 'center', marginTop: 12 }}>{String(this.state.error.message || this.state.error)}</Text>}
           <Text style={{ color: '#2B3D32', fontSize: 14, lineHeight: 22, textAlign: 'center', marginTop: 12 }}>Your progress is saved on this device and synced when online. Try again, or log out from Profile.</Text>
           <TouchableOpacity onPress={() => this.setState({ error: null })} style={{ backgroundColor: '#1A4230', borderRadius: 12, paddingHorizontal: 28, paddingVertical: 13, marginTop: 24 }}>
             <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '700' }}>Try again</Text>

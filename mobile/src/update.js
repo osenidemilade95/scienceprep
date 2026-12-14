@@ -154,11 +154,25 @@ export async function markOtaHealthy() {
     }
   } catch (_) {}
 }
-function resumable(url, dest, onProgress) {
+function resumable(url, dest, onProgress, expectedSize) {
   return FileSystem.createDownloadResumable(url, dest, { cache: false }, (s) => {
-    const pct = s.totalBytesExpectedToWrite > 0 ? Math.round((s.totalBytesWritten / s.totalBytesExpectedToWrite) * 100) : 0;
+    let pct = 0;
+    if (s.totalBytesExpectedToWrite > 0) pct = Math.round((s.totalBytesWritten / s.totalBytesExpectedToWrite) * 100);
+    else if (expectedSize > 0) pct = Math.min(100, Math.round((s.totalBytesWritten / expectedSize) * 100));
     if (onProgress) onProgress(pct);
   });
+}
+async function downloadWithStallWatch(url, dest, expectedSize, onPct) {
+  let lastAt = Date.now();
+  const dl = resumable(url, dest, (pct) => { lastAt = Date.now(); if (onPct) onPct(pct); }, expectedSize);
+  const watcher = setInterval(() => {
+    if (Date.now() - lastAt > 25000) { try { dl.cancelAsync().catch(() => {}); } catch (_) {} }
+  }, 5000);
+  try {
+    return await dl.downloadAsync();
+  } finally {
+    clearInterval(watcher);
+  }
 }
 async function openApkInstaller(dest) {
   const uri = await FileSystem.getContentUriAsync(dest);
@@ -176,7 +190,7 @@ async function openApkInstaller(dest) {
     new Promise((_, reject) => setTimeout(() => reject(new Error('installer-timeout')), 15000)),
   ]);
 }
-export async function downloadAndInstallApk(info, onProgress) {
+async function downloadAndInstallApkInner(info, onProgress) {
   const dest = `${FileSystem.cacheDirectory}SciencePrep-update.apk`;
   // Reuse an already-downloaded update file instead of fetching it again.
   let reuse = false;
@@ -187,8 +201,7 @@ export async function downloadAndInstallApk(info, onProgress) {
   } catch (_) {}
   if (!reuse) {
     emitProgress({ kind: 'apk', label: 'Downloading app update', pct: 0 });
-    const dl = resumable(info.apkUrl, dest, (pct) => { emitProgress({ kind: 'apk', label: 'Downloading app update', pct }); if (onProgress) onProgress(pct); });
-    const res = await dl.downloadAsync();
+    const res = await downloadWithStallWatch(info.apkUrl, dest, info.apkSize, (pct) => { emitProgress({ kind: 'apk', label: 'Downloading app update', pct }); if (onProgress) onProgress(pct); });
     if (!res || res.status !== 200) throw new Error('Download failed — please retry.');
     try {
       const finfo = await FileSystem.getInfoAsync(dest);
@@ -265,12 +278,11 @@ async function sha256OfFile(path) {
   }
   return sha256Hex(bytes.subarray(0, oi));
 }
-export async function downloadAndApplyOta(info, onProgress) {
+async function downloadAndApplyOtaInner(info, onProgress) {
   await ensureOtaDir();
   const tmp = `${OTA_DIR()}index.android.bundle.tmp`;
   emitProgress({ kind: 'ota', label: 'Downloading quick update', pct: 0 });
-  const dl = resumable(info.bundleUrl, tmp, (pct) => { emitProgress({ kind: 'ota', label: 'Downloading quick update', pct }); if (onProgress) onProgress(pct); });
-  const res = await dl.downloadAsync();
+  const res = await downloadWithStallWatch(info.bundleUrl, tmp, info.bundleSize, (pct) => { emitProgress({ kind: 'ota', label: 'Downloading quick update', pct }); if (onProgress) onProgress(pct); });
   if (!res || res.status !== 200) throw new Error('Download failed — please retry.');
   const finfo = await FileSystem.getInfoAsync(tmp);
   if (!finfo.exists || !finfo.size) throw new Error('Downloaded update was empty.');
@@ -289,4 +301,23 @@ export async function downloadAndApplyOta(info, onProgress) {
     try { ok = reloadApp(); } catch (_) {}
     if (!ok) Alert.alert('Update ready', 'Code update downloaded. Close and reopen SciencePrep to finish applying it.');
   }, 350);
+}
+
+// Wrappers: a failed update always clears the progress banner (with a
+// retry message) instead of leaving it stuck at the last percentage.
+export async function downloadAndInstallApk(info, onProgress) {
+  try {
+    return await downloadAndInstallApkInner(info, onProgress);
+  } catch (e) {
+    emitProgress({ kind: 'apk', label: 'Download failed — tap to retry', pct: 0, done: true });
+    throw e;
+  }
+}
+export async function downloadAndApplyOta(info, onProgress) {
+  try {
+    return await downloadAndApplyOtaInner(info, onProgress);
+  } catch (e) {
+    emitProgress({ kind: 'ota', label: 'Update failed — tap to retry', pct: 0, done: true });
+    throw e;
+  }
 }

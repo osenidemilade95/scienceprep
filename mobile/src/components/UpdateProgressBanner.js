@@ -75,6 +75,7 @@ export default function UpdateProgressBanner() {
   // Press-and-drag the bar body to move it; a tap (no move) toggles the
   // blue selection outline with resize handles.
   const bodyPan = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponderCapture: () => true,
     onMoveShouldSetPanResponder: () => true,
     onPanResponderGrant: () => {
       startRef.current = rectRef.current || defaultRect();
@@ -91,9 +92,11 @@ export default function UpdateProgressBanner() {
       if (!movedRef.current) setSelected((sv) => !sv);
       else persist();
     },
+    onPanResponderTerminate: () => { if (!movedRef.current) setSelected((sv) => !sv); },
   }), [applyRect, persist]);
 
   const resizePans = useMemo(() => HANDLES.map((hd) => PanResponder.create({
+    onStartShouldSetPanResponderCapture: () => true,
     onMoveShouldSetPanResponder: () => true,
     onPanResponderGrant: () => { startRef.current = rectRef.current || defaultRect(); },
     onPanResponderMove: (_, g) => {
