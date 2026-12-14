@@ -23,6 +23,7 @@ export function defaultProgress() {
     lastTopic: null,            // { subjectId, topicId, at }
     lastSubject: null,
     xp: 0,
+    qotd: null,                  // { date, sid, tid, qi, chosen } for today
   };
 }
 function mergeProgress(base, extra) {
@@ -33,6 +34,8 @@ function mergeProgress(base, extra) {
   out.assignmentDone = { ...((base && base.assignmentDone) || {}), ...(extra.assignmentDone || {}) };
   const dates = new Set([...((base && base.activityDates) || []), ...((extra && extra.activityDates) || [])]);
   out.activityDates = [...dates].sort();
+  const bq = base && base.qotd; const eq = extra && extra.qotd;
+  out.qotd = (eq && eq.date && (!bq || !bq.date || eq.date >= bq.date)) ? eq : (bq || eq || null);
   return out;
 }
 
@@ -90,6 +93,12 @@ export async function recordAnswered(questionId, correct, subjectId, topicId) {
     if (subjectId) p.lastSubject = subjectId;
     if (topicId) p.lastTopic = { subjectId: subjectId || null, topicId, at: new Date().toISOString() };
     p.xp = (p.xp || 0) + (correct ? 10 : 2);
+  });
+}
+export async function recordQotd(entry) {
+  if (!entry || !entry.sid || !entry.tid) return getProgress();
+  return mutateProgress((p) => {
+    p.qotd = { date: todayKey(), sid: entry.sid, tid: entry.tid, qi: Math.max(0, Math.floor(Number(entry.qi) || 0)), chosen: Math.max(0, Math.floor(Number(entry.chosen) || 0)) };
   });
 }
 export async function recordTopicComplete(subjectId, topicId, assignmentId) {

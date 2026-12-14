@@ -2,7 +2,7 @@
   "expo": {
     "name": "SciencePrep",
     "slug": "scienceprep",
-    "version": "1.0.5",
+    "version": "1.0.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "scienceprep",
@@ -26,7 +26,7 @@
     },
     "android": {
       "package": "com.scienceprep.app",
-      "versionCode": 7,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#123B2A"
@@ -36,7 +36,8 @@
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.RECEIVE_BOOT_COMPLETED",
-        "android.permission.VIBRATE"
+        "android.permission.VIBRATE",
+        "android.permission.REQUEST_INSTALL_PACKAGES"
       ]
     },
     "plugins": [
@@ -60,7 +61,7 @@
       "eas": {
         "projectId": "replace-after-eas-init"
       },
-      "bundleVersion": "1.0.5"
+      "bundleVersion": "1.0.7"
     },
     "runtimeVersion": "1.0.0",
     "owner": "osenidemilade95"

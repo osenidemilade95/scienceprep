@@ -90,7 +90,7 @@ export default function ProfileScreen({ navigation }) {
         setUpdateMsg('Quick update downloaded — restarting to apply…');
       } else {
         await downloadAndInstallApk(updateInfo, (pct) => setAppUpdatePct(pct));
-        setUpdateMsg('Download complete — installer opened. Tap Install to finish.');
+        setUpdateMsg('Download complete. If the installer did not open, allow "Install unknown apps" for SciencePrep in Android Settings, then tap Download & install again.');
       }
     } catch (e) {
       setUpdateMsg(`Update failed: ${e.message || 'please retry'}.`);

@@ -49,7 +49,7 @@ export async function checkForUpdate({ force = false } = {}) {
           latestVersion: latest, tag: latest,
           notes: String(sv.notes || '').slice(0, 600),
           apkUrl: sv.apkUrl ? (sv.apkUrl.startsWith('http') ? sv.apkUrl : base + sv.apkUrl) : null,
-          assetName: 'SciencePrep-latest.apk', source: 'server',
+          assetName: 'SciencePrep-latest.apk', source: 'server', apkSize: sv.apkSize || null,
         };
       }
     }
@@ -160,18 +160,54 @@ function resumable(url, dest, onProgress) {
     if (onProgress) onProgress(pct);
   });
 }
-export async function downloadAndInstallApk(info, onProgress) {
-  const dest = `${FileSystem.cacheDirectory}SciencePrep-update.apk`;
-  emitProgress({ kind: 'apk', label: 'Downloading app update', pct: 0 });
-  const dl = resumable(info.apkUrl, dest, (pct) => { emitProgress({ kind: 'apk', label: 'Downloading app update', pct }); if (onProgress) onProgress(pct); });
-  const res = await dl.downloadAsync();
-  if (!res || res.status !== 200) throw new Error('Download failed — please retry.');
-  emitProgress({ kind: 'apk', label: 'Opening installer…', pct: 100 });
-  if (Platform.OS === 'android') {
-    const uri = await FileSystem.getContentUriAsync(dest);
+async function openApkInstaller(dest) {
+  const uri = await FileSystem.getContentUriAsync(dest);
+  const launch = (async () => {
     try {
       await IntentLauncher.startActivityAsync('android.intent.action.VIEW', { data: uri, flags: 268435457, type: 'application/vnd.android.package-archive' });
-    } catch (_) { await Linking.openURL(uri); }
+    } catch (_) {
+      await Linking.openURL(uri);
+    }
+  })();
+  launch.catch(() => {});
+  // Never hang the UI if the installer intent does not settle.
+  await Promise.race([
+    launch,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('installer-timeout')), 15000)),
+  ]);
+}
+export async function downloadAndInstallApk(info, onProgress) {
+  const dest = `${FileSystem.cacheDirectory}SciencePrep-update.apk`;
+  // Reuse an already-downloaded update file instead of fetching it again.
+  let reuse = false;
+  try {
+    const meta = JSON.parse((await AsyncStorage.getItem('scienceprep_apk_update_v1')) || 'null');
+    const existing = await FileSystem.getInfoAsync(dest);
+    if (existing.exists && existing.size > 0 && meta && meta.version === info.latestVersion && (!info.apkSize || existing.size === info.apkSize)) reuse = true;
+  } catch (_) {}
+  if (!reuse) {
+    emitProgress({ kind: 'apk', label: 'Downloading app update', pct: 0 });
+    const dl = resumable(info.apkUrl, dest, (pct) => { emitProgress({ kind: 'apk', label: 'Downloading app update', pct }); if (onProgress) onProgress(pct); });
+    const res = await dl.downloadAsync();
+    if (!res || res.status !== 200) throw new Error('Download failed — please retry.');
+    try {
+      const finfo = await FileSystem.getInfoAsync(dest);
+      await AsyncStorage.setItem('scienceprep_apk_update_v1', JSON.stringify({ version: info.latestVersion, size: finfo.exists ? finfo.size : null }));
+    } catch (_) {}
+    if (onProgress) onProgress(100);
+  } else {
+    emitProgress({ kind: 'apk', label: 'Update already downloaded — opening installer', pct: 100 });
+    if (onProgress) onProgress(100);
+  }
+  emitProgress({ kind: 'apk', label: 'Opening installer…', pct: 100 });
+  if (Platform.OS === 'android') {
+    try {
+      await openApkInstaller(dest);
+    } catch (_) {
+      emitProgress({ kind: 'apk', label: 'Download complete — tap Download & install to retry the installer', pct: 100, done: true });
+      Alert.alert('Download complete', 'The update downloaded, but Android did not open the installer. If asked, allow "Install unknown apps" for SciencePrep in Android Settings, then tap Download & install again.');
+      return;
+    }
   }
   emitProgress({ kind: 'apk', label: 'Installer opened — tap Install to finish', pct: 100, done: true });
 }

@@ -9,7 +9,7 @@ import { catalogApi } from '../api';
 import { fetchAndCacheProgress, getCachedCatalog, getProgress, saveCachedCatalog, subjectProgress } from '../storage';
 import { loadLocalQuestionsFile } from '../offline';
 import { computeStreak, daysUntilJuly1, getAnswerIndex, hashSeed, profileOf, slugify, todayKey } from '../utils';
-import { recordAnswered } from '../storage';
+import { recordAnswered, recordQotd } from '../storage';
 
 export default function HomeScreen({ navigation }) {
   const { colors, styles } = useScreenTheme(makeStyles);
@@ -43,17 +43,34 @@ export default function HomeScreen({ navigation }) {
       let pool = [];
       for (const sid of subjects) {
         const local = await loadLocalQuestionsFile(sid);
-        if (local && local.length) { pool = local.map((q) => ({ ...q, subjectId: q.subjectId || sid })); break; }
+        if (local && local.length) {
+          const counts = {};
+          pool = local.map((q) => {
+            const tid = q.topicId || null;
+            const qi = tid ? ((counts[tid] = (counts[tid] || 0) + 1) - 1) : 0;
+            return { ...q, subjectId: q.subjectId || sid, topicId: tid, qi };
+          });
+          break;
+        }
       }
       if (!pool.length && catalog && catalog.subjects) {
         for (const [sid, s] of Object.entries(catalog.subjects)) {
-          const qs = (s.topics || []).flatMap((t) => (t.questions || []).map((q) => ({ ...q, subjectId: sid, topicId: t.id })));
+          const qs = (s.topics || []).flatMap((t) => (t.questions || []).map((q, qi) => ({ ...q, subjectId: sid, topicId: t.id, qi })));
           if (qs.length) { pool = qs; break; }
         }
       }
       if (active && pool.length) {
-        const idx = hashSeed(todayKey()) % pool.length;
-        setQotd(pool[idx]);
+        const prog = await getProgress().catch(() => null);
+        const stored = prog && prog.qotd && prog.qotd.date === todayKey() ? prog.qotd : null;
+        let pick = pool[hashSeed(todayKey()) % pool.length];
+        if (stored) {
+          const hit = pool.find((q) => q.subjectId === stored.sid && q.topicId === stored.tid && q.qi === stored.qi);
+          if (hit) pick = hit;
+        }
+        if (active) {
+          setQotd(pick);
+          if (stored && pick.subjectId === stored.sid && pick.topicId === stored.tid && pick.qi === stored.qi) setQotdPicked(stored.chosen);
+        }
       }
     })();
     return () => { active = false; };
@@ -141,7 +158,7 @@ export default function HomeScreen({ navigation }) {
           <View style={{ marginTop: 8 }}>
             <QuestionCard
               question={qotd} picked={qotdPicked} showResult={qotdPicked != null} indexLabel={qotd.subjectId ? String(qotd.subjectId) : undefined}
-              onPick={async (i) => { setQotdPicked(i); await recordAnswered(qotd.id, getAnswerIndex(qotd) === i, qotd.subjectId, qotd.topicId); setProgress(await getProgress()); }}
+              onPick={async (i) => { if (qotdPicked != null) return; setQotdPicked(i); await recordAnswered(qotd.id, getAnswerIndex(qotd) === i, qotd.subjectId, qotd.topicId); await recordQotd({ sid: qotd.subjectId, tid: qotd.topicId, qi: qotd.qi || 0, chosen: i }); setProgress(await getProgress()); }}
             />
           </View>
           {qotdPicked == null && <Text style={{ color: colors.muted, fontSize: 12 }}>Tap an option — works offline from your pack/cache.</Text>}
