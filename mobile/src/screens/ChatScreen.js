@@ -252,6 +252,12 @@ export default function ChatScreen({ navigation, route }) {
         } catch (se) {
           setStreamBubble(null);
           if (se && se.streamHandled) {
+            try {
+              const rr = await chatApi.aiReply(thread.id, { contextQuestionId: contextQuestionId || undefined, aiMode: payload.aiMode === 'review' ? 'review' : 'learn', aiModel: payload.aiModel || undefined });
+              const rth = (rr && (rr.thread || rr)) || null;
+              if (rth && messagesOf(rth).length) { setThread(rth); if (att) setPendingAtt(null); loadThreads(); return; }
+              if (rr && rr.aiError) setAiError(String(rr.aiError.message || rr.aiError));
+            } catch (_) {}
             setAiError(se.message || 'AI reply failed.');
             if (att) setPendingAtt(null);
             try { const full = await chatApi.thread(thread.id); const fth = (full && (full.thread || full)) || null; if (fth) setThread(fth); } catch (_) {}
@@ -394,7 +400,7 @@ export default function ChatScreen({ navigation, route }) {
             )}
             {!msgs.length && <EmptyState title={mode === 'ai' ? 'Ask your AI tutor anything' : 'Say hello to your teacher'} body={mode === 'ai' ? 'Course advice, lesson refinements and question help all render here.' : 'Be specific: topic, question, and what you tried.'} />}
             {msgs.map((m, i) => {
-              const mine = senderOf(m) === 'user' || m.mine;
+              const mine = senderOf(m) === 'user' || m.mine || (user && m.senderId && m.senderId === user.id);
               const isAi = senderOf(m) === 'ai' || senderOf(m) === 'assistant' || m.senderRole === 'ai';
               return (
                 <View key={m.id || i} style={[styles.bubbleRow, mine ? styles.rowRight : styles.rowLeft]}>
@@ -441,6 +447,11 @@ export default function ChatScreen({ navigation, route }) {
                   {streamBubble.body ? <MarkdownText text={splitQuiz(streamBubble.body).text} /> : <Text style={{ color: colors.muted, fontSize: 13 }}>Thinking…</Text>}
                 </View>
               </View>
+            )}
+            {mode === 'ai' && msgs.length && senderOf(msgs[msgs.length - 1]) !== 'ai' && senderOf(msgs[msgs.length - 1]) !== 'assistant' && !sending && (
+              <TouchableOpacity onPress={async () => { setSending(true); setAiError(''); try { const rr = await chatApi.aiReply(thread.id, { contextQuestionId: contextQuestionId || undefined, aiMode: 'learn', aiModel: tutorModel || undefined }); const rth = (rr && (rr.thread || rr)) || null; if (rth) setThread(rth); if (rr && rr.aiError) setAiError(String(rr.aiError.message || rr.aiError)); } catch (_) { setAiError('Still could not reach the AI tutor — check your connection and tap Retry again.'); } setSending(false); }} style={{ alignSelf: 'flex-start', marginBottom: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>
+                <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 13 }}>Retry AI reply</Text>
+              </TouchableOpacity>
             )}
             {sending && !streamBubble && <ActivityIndicator color={colors.primary} style={{ marginVertical: 10 }} />}
             <Text style={{ color: colors.faint, fontSize: 11, marginTop: 4 }}>Tap Attach to send a photo of your workings, a short video, or a PDF/text file.</Text>

@@ -139,16 +139,16 @@ export default function HomeScreen({ navigation }) {
 
       <View style={styles.quickRow}>
         <TouchableOpacity style={[styles.quick, { backgroundColor: colors.tealSoft }]} onPress={() => navigation.navigate('Chat', { mode: 'ai' })}>
-          <Ionicons name="sparkles" size={22} color={colors.primary} /><Text style={styles.quickText}>AI Tutor</Text>
+          <Ionicons name="bulb-outline" size={26} color={colors.primary} /><Text style={styles.quickText}>AI Tutor</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.quick, { backgroundColor: colors.surfaceAlt }]} onPress={() => navigation.navigate('Chat', { mode: 'teacher' })}>
-          <Ionicons name="school" size={22} color={colors.amberStrong} /><Text style={styles.quickText}>Teachers</Text>
+          <Ionicons name="person-outline" size={26} color={colors.amberStrong} /><Text style={styles.quickText}>Teachers</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.quick, { backgroundColor: colors.surfaceAlt }]} onPress={() => navigation.navigate('Classes')}>
-          <Ionicons name="people" size={22} color={colors.primary} /><Text style={styles.quickText}>My Classes</Text>
+          <Ionicons name="book-outline" size={26} color={colors.primary} /><Text style={styles.quickText}>My Classes</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.quick, { backgroundColor: colors.surfaceAlt }]} onPress={() => navigation.navigate('Profile')}>
-          <Ionicons name="download-outline" size={22} color={colors.primary} /><Text style={styles.quickText}>Offline packs</Text>
+          <Ionicons name="arrow-down-circle-outline" size={26} color={colors.primary} /><Text style={styles.quickText}>Offline packs</Text>
         </TouchableOpacity>
       </View>
 

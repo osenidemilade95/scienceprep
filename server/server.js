@@ -71,17 +71,17 @@ const TUTOR_MODELS = [
   { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B', provider: 'groq', setting: 'default' },
   { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B', provider: 'groq', setting: 'default' },
   { id: 'allam-2-7b', label: 'Allam 2 7B', provider: 'groq', setting: 'default' },
-  { id: 'opencode/muse-ember-1.1-free', label: 'Muse Ember 1.1 Free', provider: 'opencode', setting: 'max' },
+  { id: 'opencode/muse-ember-1.1-free', label: 'Muse Ember 1.1 Free · max', provider: 'opencode', setting: 'max' },
   { id: 'opencode/big-pickle', label: 'Big Pickle', provider: 'opencode', setting: 'default' },
-  { id: 'opencode/deepseek-v4.1-flash-free', label: 'DeepSeek V4.1 Flash Free', provider: 'opencode', setting: 'max' },
+  { id: 'opencode/deepseek-v4.1-flash-free', label: 'DeepSeek V4.1 Flash Free · max', provider: 'opencode', setting: 'max' },
   { id: 'opencode/flint-v1.1-free', label: 'Flint V1.1 Free', provider: 'opencode', setting: 'default' },
-  { id: 'opencode/hy4-flash-free', label: 'Hy4 Flash Free', provider: 'opencode', setting: 'high' },
+  { id: 'opencode/hy4-flash-free', label: 'Hy4 Flash Free · high', provider: 'opencode', setting: 'high' },
   { id: 'opencode/iceman-free', label: 'Iceman Free', provider: 'opencode', setting: 'default' },
   { id: 'opencode/mimo-v2.6-flash-free', label: 'Mimo V2.6 Flash Free', provider: 'opencode', setting: 'default' },
   { id: 'opencode/nemotron-3.5-lightning-free', label: 'Nemotron 3.5 Lightning Free', provider: 'opencode', setting: 'default' },
-  { id: 'opencode/nemotron-3.5-super-vl-free', label: 'Nemotron 3.5 Super VL Free', provider: 'opencode', setting: 'xhigh' },
-  { id: 'opencode/subq-savant-1.4-free', label: 'SubQ Savant 1.4 Free', provider: 'opencode', setting: 'max' },
-  { id: 'opencode/tidepool-alpha-free', label: 'Tidepool Alpha Free', provider: 'opencode', setting: 'max' },
+  { id: 'opencode/nemotron-3.5-super-vl-free', label: 'Nemotron 3.5 Super VL Free · xhigh', provider: 'opencode', setting: 'xhigh' },
+  { id: 'opencode/subq-savant-1.4-free', label: 'SubQ Savant 1.4 Free · max', provider: 'opencode', setting: 'max' },
+  { id: 'opencode/tidepool-alpha-free', label: 'Tidepool Alpha Free · max', provider: 'opencode', setting: 'max' },
 ];
 const AI_MODEL_ALLOWLIST = TUTOR_MODELS.map((m) => m.id);
 const AI_MODEL_LABELS = Object.fromEntries(TUTOR_MODELS.map((m) => [m.id, m.label]));
@@ -503,7 +503,9 @@ function stripTagsText(s) {
 async function prepareResearch(input, emit, threadId) {
   const empty = { context: '', sources: [], screenshot: null };
   const q = String((input && input.studentText) || '').trim();
-  const needs = /(search|browse|look up|find out|research|latest|current|today|news|recent|202[0-9]|website|online|what happened|who won)/i.test(q) || !(input && input.topic);
+  const researchWords = /(search|browse|look up|find out|research|latest|current|today|news|recent|202[0-9]|website|online|what happened|who won)/i.test(q);
+  const questionLike = q.length >= 12 && (q.includes('?') || /^(what|why|how|explain|define|list|describe|difference|meaning|compare)\b/i.test(q));
+  const needs = researchWords || (!(input && input.topic) && questionLike);
   if (!needs || !q) return empty;
   const deadline = Date.now() + 5 * 60 * 1000;
   const timeLeft = () => deadline - Date.now();

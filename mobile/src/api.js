@@ -157,6 +157,7 @@ export const chatApi = {
   thread: (id) => api.get(`/api/chat/threads/${encodeURIComponent(id)}`),
   send: (id, payload) => api.post(`/api/chat/threads/${encodeURIComponent(id)}/messages`, payload),
   aiModels: () => api.get('/api/me/ai-models'),
+  aiReply: (id, payload) => api.post(`/api/chat/threads/${encodeURIComponent(id)}/ai-reply`, payload),
 };
 export const meApi = {
   notifications: () => api.get('/api/me/notifications'),
