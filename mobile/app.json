@@ -2,7 +2,7 @@
   "expo": {
     "name": "SciencePrep",
     "slug": "scienceprep",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "scienceprep",
@@ -26,7 +26,7 @@
     },
     "android": {
       "package": "com.scienceprep.app",
-      "versionCode": 9,
+      "versionCode": 10,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#123B2A"
@@ -51,7 +51,9 @@
       ],
       [
         "expo-av"
-      ]
+      ],
+      "expo-image-picker",
+      "expo-document-picker"
     ],
     "web": {
       "favicon": "./assets/favicon.png"
@@ -61,7 +63,7 @@
       "eas": {
         "projectId": "replace-after-eas-init"
       },
-      "bundleVersion": "1.0.7"
+      "bundleVersion": "1.0.8"
     },
     "runtimeVersion": "1.0.0",
     "owner": "osenidemilade95"

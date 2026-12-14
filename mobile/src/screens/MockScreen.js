@@ -9,7 +9,7 @@ import { getCachedCatalog, recordAnswered, recordAssignmentDone, saveCachedCatal
 import { localQueue } from '../offline';
 import { getAnswerIndex, getQuestionText } from '../utils';
 
-const TOTAL_SECONDS = 20 * 60; // 20 questions ≈ 1 min each
+// Total time is chosen per mock: count × seconds-per-question (see setup).
 
 function fmt(sec) {
   const m = Math.floor(sec / 60); const s = sec % 60;
@@ -23,6 +23,9 @@ export default function MockScreen({ navigation, route }) {
   const [catalog, setCatalog] = useState(null);
   const [subjectId, setSubjectId] = useState(params.subjectId || null);
   const [topicId, setTopicId] = useState(params.topicId || null);
+  const [count, setCount] = useState(20);
+  const [secPerQ, setSecPerQ] = useState(60);
+  const totalSeconds = count * secPerQ;
   const [questions, setQuestions] = useState(null);
   const [answers, setAnswers] = useState({});
   const [current, setCurrent] = useState(0);
@@ -50,19 +53,20 @@ export default function MockScreen({ navigation, route }) {
   }, [startedAt, submitted]);
 
   const subjects = useMemo(() => (catalog && catalog.subjects ? Object.entries(catalog.subjects).map(([id, s]) => ({ id, ...s })) : []), [catalog]);
-  const left = Math.max(0, TOTAL_SECONDS - elapsed);
+  const topics = useMemo(() => { const s = subjects.find((x) => x.id === subjectId); return s ? (s.topics || []) : []; }, [subjects, subjectId]);
+  const left = Math.max(0, totalSeconds - elapsed);
 
   const start = async () => {
     if (!subjectId) { setError('Pick a subject for this mock.'); return; }
     setLoading(true); setError('');
     let qs = null;
     if (online) {
-      try { const res = await practiceApi.queue(subjectId, topicId || undefined, 20); qs = (res && (res.questions || res.queue)) || res; } catch (_) {}
+      try { const res = await practiceApi.queue(subjectId, topicId || undefined, count); qs = (res && (res.questions || res.queue)) || res; } catch (_) {}
     }
-    if (!qs || !qs.length) qs = await localQueue(subjectId, topicId, 20);
+    if (!qs || !qs.length) qs = await localQueue(subjectId, topicId, count);
     setLoading(false);
     if (!qs || !qs.length) { setError('No questions available for this mock yet. Download the questions pack in Profile, or try another subject.'); return; }
-    setQuestions(qs.slice(0, 20).map((q) => ({ ...q, subjectId: q.subjectId || subjectId, topicId: q.topicId || topicId })));
+    setQuestions(qs.slice(0, count).map((q) => ({ ...q, subjectId: q.subjectId || subjectId, topicId: q.topicId || topicId })));
     setAnswers({}); setCurrent(0); setSubmitted(false); setElapsed(0); setStartedAt(Date.now());
   };
 
@@ -74,6 +78,8 @@ export default function MockScreen({ navigation, route }) {
     if (params.assignmentId || params.asgId) await recordAssignmentDone(params.assignmentId || params.asgId);
     setSubmitted(true);
   };
+
+  useEffect(() => { if (startedAt && !submitted && elapsed >= totalSeconds) submit(); }, [elapsed, startedAt, submitted, totalSeconds]); // eslint-disable-line
 
   if (questions && !submitted) {
     const q = questions[current];
@@ -138,12 +144,25 @@ export default function MockScreen({ navigation, route }) {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.wrap}>
       <TouchableOpacity onPress={() => navigation.canGoBack() && navigation.goBack()}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 8 }}>← Back</Text></TouchableOpacity>
-      <ScreenHeader title="Mock exam" subtitle="20 questions · 20 minutes · navigator included. Works offline from packs." />
+      <ScreenHeader title="Mock exam" subtitle={`${count} questions · ${Math.round(totalSeconds / 60)} minutes · navigator included. Works offline from packs.`} />
       {!!error && <Text style={styles.error}>{error}</Text>}
       <Text style={styles.label}>Subject</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{subjects.map((s) => (<Chip key={s.id} label={s.name} selected={subjectId === s.id} onPress={() => setSubjectId(s.id)} />))}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{subjects.map((s) => (<Chip key={s.id} label={s.name} selected={subjectId === s.id} onPress={() => { setSubjectId(s.id); setTopicId(null); }} />))}</View>
+      {!!subjectId && (
+        <>
+          <Text style={styles.label}>Topic (optional — all topics if none picked)</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            <Chip label="All topics" selected={!topicId} onPress={() => setTopicId(null)} />
+            {topics.map((t) => (<Chip key={t.id} label={t.name} selected={topicId === t.id} onPress={() => setTopicId(t.id)} />))}
+          </View>
+        </>
+      )}
+      <Text style={styles.label}>Questions</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{[10, 20, 30, 50, 100].map((n) => (<Chip key={n} label={String(n)} selected={count === n} onPress={() => setCount(n)} />))}</View>
+      <Text style={styles.label}>Time per question</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{[{ v: 30, label: '30s' }, { v: 60, label: '1 min' }, { v: 90, label: '1.5 min' }, { v: 120, label: '2 min' }].map((o) => (<Chip key={o.v} label={o.label} selected={secPerQ === o.v} onPress={() => setSecPerQ(o.v)} />))}</View>
       {!subjects.length && <EmptyState title="Loading subjects…" body="If this stays empty, connect once to load the catalog." />}
-      {loading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 24 }} /> : <PrimaryButton title="Start 20-question mock" onPress={start} style={{ marginTop: 16 }} />}
+      {loading ? <ActivityIndicator color={colors.primary} style={{ marginTop: 24 }} /> : <PrimaryButton title={`Start ${count}-question mock`} onPress={start} style={{ marginTop: 16 }} />}
     </ScrollView>
   );
 }

@@ -5,8 +5,12 @@ import { AppContext } from '../context';
 import { AiNote, Card, EmptyState, GhostButton, PrimaryButton, ScreenHeader } from '../components';
 import MarkdownText from '../components/MarkdownText';
 import { Video, ResizeMode } from 'expo-av';
-import { chatApi, assetUrl, videoUrl, posterUrl } from '../api';
+import { chatApi, assetUrl, videoUrl, posterUrl, getToken } from '../api';
 import { getCachedCatalog } from '../storage';
+import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { localVideoUri } from '../offline';
 
 function messagesOf(thread) {
@@ -33,6 +37,17 @@ export default function ChatScreen({ navigation, route }) {
   const [aiError, setAiError] = useState('');
   const [videoUri, setVideoUri] = useState(null);
   const [showVideo, setShowVideo] = useState(false);
+  const [tutorModel, setTutorModel] = useState('openai/gpt-oss-120b');
+  const [tutorModels, setTutorModels] = useState([
+    { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B' },
+    { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B' },
+    { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B' },
+    { id: 'allam-2-7b', label: 'Allam 2 7B' },
+  ]);
+  const [showModels, setShowModels] = useState(false);
+  const [pendingAtt, setPendingAtt] = useState(null);
+  const [showAttach, setShowAttach] = useState(false);
+  const [tokenStr, setTokenStr] = useState('');
   const [catalogNames, setCatalogNames] = useState({});
   const scrollRef = useRef(null);
   const subjectId = params.subjectId || null;
@@ -45,6 +60,21 @@ export default function ChatScreen({ navigation, route }) {
   const loadTeachers = async () => {
     try { const r = await chatApi.teachers(); setTeachers((r && (r.teachers || r)) || []); } catch (_) {}
   };
+  useEffect(() => {
+    (async () => {
+      try { const tok = await getToken(); if (tok) setTokenStr(tok); } catch (_) {}
+      try {
+        const r = await chatApi.aiModels();
+        const list = (r && r.models) || [];
+        if (list.length) setTutorModels(list);
+        const storedModel = await AsyncStorage.getItem('scienceprep_tutor_model_v1').catch(() => null);
+        const initial = (storedModel && list.some((x) => x.id === storedModel)) ? storedModel : ((r && r.current) || (list[0] && list[0].id) || 'openai/gpt-oss-120b');
+        setTutorModel(initial);
+      } catch (_) {
+        try { const sm = await AsyncStorage.getItem('scienceprep_tutor_model_v1'); if (sm) setTutorModel(sm); } catch (_) {}
+      }
+    })();
+  }, []);
   useEffect(() => {
     loadThreads(); loadTeachers();
     (async () => {
@@ -83,15 +113,55 @@ export default function ChatScreen({ navigation, route }) {
     try { const full = await chatApi.thread(th.id); setThread((full && (full.thread || full)) || th); } catch (_) {}
   };
 
+  const setAttachment = (name, mime, dataUrl, size, localUri) => {
+    setPendingAtt({ name: name || 'attachment', mime: mime || 'application/octet-stream', dataUrl, size: size || 0, localUri: localUri || null });
+    setShowAttach(false); setError('');
+  };
+  const pickPhoto = async (fromCamera) => {
+    try {
+      const perm = fromCamera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) { setError('Permission denied — allow photo access to attach a picture.'); return; }
+      const res = fromCamera
+        ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], base64: true, quality: 0.7 })
+        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], base64: true, quality: 0.7 });
+      if (res.canceled || !res.assets || !res.assets[0]) return;
+      const a = res.assets[0];
+      if (a.fileSize && a.fileSize > 4 * 1024 * 1024) { setError('That picture is larger than 4 MB — please choose a smaller one.'); return; }
+      setAttachment(a.fileName || 'photo.jpg', a.mimeType || 'image/jpeg', 'data:' + (a.mimeType || 'image/jpeg') + ';base64,' + a.base64, a.fileSize || 0, a.uri);
+    } catch (_) { setError('Could not attach that picture.'); }
+  };
+  const pickVideo = async () => {
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) { setError('Permission denied — allow photo access to attach a video.'); return; }
+      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['videos'], base64: true, quality: 0.7 });
+      if (res.canceled || !res.assets || !res.assets[0]) return;
+      const a = res.assets[0];
+      if (a.fileSize && a.fileSize > 8 * 1024 * 1024) { setError('That video is larger than 8 MB — please choose a shorter one.'); return; }
+      setAttachment(a.fileName || 'video.mp4', a.mimeType || 'video/mp4', 'data:' + (a.mimeType || 'video/mp4') + ';base64,' + a.base64, a.fileSize || 0, a.uri);
+    } catch (_) { setError('Could not attach that video.'); }
+  };
+  const pickDocument = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'text/plain', 'text/markdown', 'text/csv', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], copyToCacheDirectory: true, multiple: false });
+      if (!res || res.canceled || !res.assets || !res.assets[0]) return;
+      const a = res.assets[0];
+      if (a.size && a.size > 4 * 1024 * 1024) { setError('That file is larger than 4 MB.'); return; }
+      const b64 = await FileSystem.readAsStringAsync(a.uri, { encoding: FileSystem.EncodingType.Base64 });
+      setAttachment(a.name || 'document', a.mimeType || 'application/pdf', 'data:' + (a.mimeType || 'application/pdf') + ';base64,' + b64, a.size || 0, a.uri);
+    } catch (_) { setError('Could not attach that file.'); }
+  };
+
   const send = async () => {
     const body = input.trim();
-    if (!body || !thread || !thread.id || sending) return;
+    const att = pendingAtt;
+    if ((!body && !att) || !thread || !thread.id || sending) return;
     if (!online) { setError('You are offline — messages will send when you reconnect.'); return; }
     setInput(''); setSending(true); setError(''); setAiError('');
-    const optimistic = { id: `local-${Date.now()}`, body, senderRole: 'user', role: 'user', createdAt: new Date().toISOString() };
+    const optimistic = { id: `local-${Date.now()}`, body, senderRole: 'user', role: 'user', createdAt: new Date().toISOString(), attachment: att ? { id: 'local', name: att.name, mime: att.mime, size: att.size, localUri: att.localUri, kind: (att.mime || '').startsWith('image/') ? 'image' : (att.mime || '').startsWith('video/') ? 'video' : 'doc' } : null };
     setThread((t) => ({ ...t, messages: [...messagesOf(t), optimistic] }));
     try {
-      const payload = { body, contextQuestionId: contextQuestionId || undefined, aiMode: mode === 'ai' ? 'tutor' : undefined };
+      const payload = { body, contextQuestionId: contextQuestionId || undefined, aiMode: mode === 'ai' ? 'tutor' : undefined, aiModel: mode === 'ai' ? (tutorModel || undefined) : undefined, attachment: att ? { name: att.name, mime: att.mime, dataUrl: att.dataUrl } : undefined };
       const res = await chatApi.send(thread.id, payload);
       const data = res || {};
       if (data.aiError) setAiError(String(data.aiError.message || data.aiError));
@@ -105,6 +175,7 @@ export default function ChatScreen({ navigation, route }) {
           return last ? { ...prev, messages: [...messagesOf(prev), last] } : prev;
         });
       }
+      if (att) setPendingAtt(null);
       loadThreads();
     } catch (e) {
       setError(e.message || 'Message failed to send.');
@@ -156,8 +227,8 @@ export default function ChatScreen({ navigation, route }) {
             {threads.map((th) => (
               <Card key={th.id} onPress={() => openThread(th)} style={{ marginBottom: 10 }}>
                 <Text style={{ color: colors.text, fontWeight: '800' }}>{th.mode === 'ai' ? '🤖 AI Tutor' : `🧑‍🏫 ${th.teacherName || th.teacherId || 'Teacher'}`}</Text>
-                <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{[catalogNames[th.subjectId] || th.subjectId, catalogNames[th.topicId] || th.topicId].filter(Boolean).join(' · ') || 'General'} · {messagesOf(th).length} messages</Text>
-                {!!messagesOf(th).length && <View style={{ marginTop: 4 }}><MarkdownText text={bodyOf(messagesOf(th)[messagesOf(th).length - 1]).slice(0, 120)} /></View>}
+                <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{[catalogNames[th.subjectId] || th.subjectId, catalogNames[th.topicId] || th.topicId].filter(Boolean).join(' · ') || 'General'} · {typeof th.messageCount === 'number' ? th.messageCount : messagesOf(th).length} messages</Text>
+                {(() => { const lb = messagesOf(th).length ? bodyOf(messagesOf(th)[messagesOf(th).length - 1]) : ((th.lastMessage && th.lastMessage.body) || ''); return lb ? (<View style={{ marginTop: 4 }}><MarkdownText text={lb.slice(0, 120)} /></View>) : null; })()}
               </Card>
             ))}
           </View>
@@ -189,6 +260,25 @@ export default function ChatScreen({ navigation, route }) {
         {view === 'thread' && thread && (
           <View>
             <TouchableOpacity onPress={() => { setView('threads'); loadThreads(); }}><Text style={{ color: colors.primary, fontWeight: '800', marginBottom: 10 }}>← All chats</Text></TouchableOpacity>
+            {mode === 'ai' && (
+              <View style={{ marginBottom: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700' }}>Tutor model:</Text>
+                  <TouchableOpacity onPress={() => setShowModels((sv) => !sv)} style={[styles.modelBtn, { borderColor: colors.line, backgroundColor: colors.surface }]}>
+                    <Text style={{ color: colors.text, fontSize: 13, fontWeight: '700' }}>{(tutorModels.find((x) => x.id === tutorModel) || {}).label || tutorModel || 'Default'} ▾</Text>
+                  </TouchableOpacity>
+                </View>
+                {showModels && (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                    {tutorModels.map((m) => (
+                      <TouchableOpacity key={m.id} onPress={() => { setTutorModel(m.id); setShowModels(false); AsyncStorage.setItem('scienceprep_tutor_model_v1', m.id).catch(() => {}); }} style={[styles.modelChip, { borderColor: colors.line, backgroundColor: m.id === tutorModel ? colors.primary : colors.surface }]}>
+                        <Text style={{ color: m.id === tutorModel ? colors.inverseText : colors.text, fontSize: 12, fontWeight: '700' }}>{m.label}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+              </View>
+            )}
             {!!videoUri && (
               <View style={[styles.videoCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
                 <TouchableOpacity onPress={() => setShowVideo((s) => !s)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -213,6 +303,11 @@ export default function ChatScreen({ navigation, route }) {
                   <View style={[styles.bubble, { backgroundColor: mine ? colors.primary : isAi ? colors.tealSoft : colors.surface, borderColor: colors.line }]}>
                     {!mine && <Text style={styles.sender}>{isAi ? 'AI Tutor' : 'Teacher'}</Text>}
                     {(isAi || !mine) ? <MarkdownText text={bodyOf(m)} /> : <Text style={{ color: colors.inverseText, fontSize: 14, lineHeight: 20 }}>{bodyOf(m)}</Text>}
+                    {!!m.attachment && (m.attachment.kind === 'image' ? (
+                      <Image source={{ uri: m.attachment.url ? assetUrl(m.attachment.url) : m.attachment.localUri, headers: tokenStr ? { Authorization: 'Bearer ' + tokenStr } : undefined }} style={styles.attImage} resizeMode="cover" />
+                    ) : (
+                      <View style={styles.attChip}><Text style={{ color: colors.primary, fontSize: 12, fontWeight: '700' }}>{m.attachment.kind === 'video' ? 'Video' : 'File'}: {m.attachment.name}{m.attachment.size ? ' · ' + Math.max(1, Math.round(m.attachment.size / 1024)) + ' KB' : ''}</Text></View>
+                    ))}
                     {isAi && !!videoUri && (
                       <TouchableOpacity onPress={() => { setShowVideo(true); if (scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: true }); }} style={{ marginTop: 8 }}>
                         <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 13 }}>▶ Watch the lesson video</Text>
@@ -223,21 +318,40 @@ export default function ChatScreen({ navigation, route }) {
               );
             })}
             {sending && <ActivityIndicator color={colors.primary} style={{ marginVertical: 10 }} />}
-            <Text style={{ color: colors.faint, fontSize: 11, marginTop: 4 }}>Attachments (photos of workings) are coming in a later version — type the question/options instead.</Text>
+            <Text style={{ color: colors.faint, fontSize: 11, marginTop: 4 }}>Tap Attach to send a photo of your workings, a short video, or a PDF/text file.</Text>
           </View>
         )}
       </ScrollView>
 
       {view === 'thread' && (
-        <View style={[styles.composer, { backgroundColor: colors.surface, borderTopColor: colors.line }]}>
-          <TextInput
-            value={input} onChangeText={setInput} placeholder={mode === 'ai' ? 'Ask the AI tutor…' : 'Message your teacher…'}
-            placeholderTextColor={colors.faint} style={[styles.input, { borderColor: colors.line, color: colors.text, backgroundColor: colors.bg }]}
-            multiline onSubmitEditing={send} returnKeyType="send"
-          />
-          <TouchableOpacity onPress={send} disabled={!input.trim() || sending || !online} style={[styles.sendBtn, { backgroundColor: colors.primary, opacity: input.trim() && online ? 1 : 0.45 }]}>
-            <Text style={{ color: colors.inverseText, fontWeight: '800' }}>Send</Text>
-          </TouchableOpacity>
+        <View style={[{ backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: 1, padding: 12 }]}>
+          {!!pendingAtt && (
+            <View style={styles.pendingRow}>
+              <Text style={{ color: colors.text, fontSize: 12, fontWeight: '700', flex: 1 }} numberOfLines={1}>{pendingAtt.name}{pendingAtt.size ? ' · ' + Math.max(1, Math.round(pendingAtt.size / 1024)) + ' KB' : ''}</Text>
+              <TouchableOpacity onPress={() => setPendingAtt(null)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Text style={{ color: colors.danger, fontWeight: '800' }}>Remove</Text></TouchableOpacity>
+            </View>
+          )}
+          {showAttach && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+              <TouchableOpacity onPress={() => pickPhoto(true)} style={[styles.attachOpt, { borderColor: colors.line }]}><Text style={{ color: colors.text, fontSize: 12, fontWeight: '700' }}>Take photo</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => pickPhoto(false)} style={[styles.attachOpt, { borderColor: colors.line }]}><Text style={{ color: colors.text, fontSize: 12, fontWeight: '700' }}>Photo library</Text></TouchableOpacity>
+              <TouchableOpacity onPress={pickVideo} style={[styles.attachOpt, { borderColor: colors.line }]}><Text style={{ color: colors.text, fontSize: 12, fontWeight: '700' }}>Video</Text></TouchableOpacity>
+              <TouchableOpacity onPress={pickDocument} style={[styles.attachOpt, { borderColor: colors.line }]}><Text style={{ color: colors.text, fontSize: 12, fontWeight: '700' }}>PDF / file</Text></TouchableOpacity>
+            </View>
+          )}
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
+            <TouchableOpacity onPress={() => setShowAttach((sv) => !sv)} style={[styles.attachBtn, { borderColor: colors.line, backgroundColor: showAttach ? colors.primary : colors.bg }]}>
+              <Text style={{ color: showAttach ? colors.inverseText : colors.primary, fontSize: 12, fontWeight: '800' }}>Attach</Text>
+            </TouchableOpacity>
+            <TextInput
+              value={input} onChangeText={setInput} placeholder={mode === 'ai' ? 'Ask the AI tutor…' : 'Message your teacher…'}
+              placeholderTextColor={colors.faint} style={[styles.input, { borderColor: colors.line, color: colors.text, backgroundColor: colors.bg }]}
+              multiline onSubmitEditing={send} returnKeyType="send"
+            />
+            <TouchableOpacity onPress={send} disabled={(!input.trim() && !pendingAtt) || sending || !online} style={[styles.sendBtn, { backgroundColor: colors.primary, opacity: (input.trim() || pendingAtt) && online ? 1 : 0.45 }]}>
+              <Text style={{ color: colors.inverseText, fontWeight: '800' }}>Send</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       )}
       {!online && view === 'thread' && <Text style={{ color: colors.amberStrong, fontSize: 11, textAlign: 'center', paddingBottom: 6 }}>Offline — sending is disabled until you reconnect.</Text>}
@@ -261,4 +375,11 @@ const makeStyles = (colors) => StyleSheet.create({
   videoCard: { borderWidth: 1, borderRadius: 16, padding: 12, marginBottom: 12 },
   videoThumb: { width: 92, height: 54, borderRadius: 10 },
   videoPlayer: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12, marginTop: 12 },
+  modelBtn: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  modelChip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
+  attImage: { width: 220, height: 160, borderRadius: 10, marginTop: 8 },
+  attChip: { marginTop: 8, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: 'rgba(0,0,0,0.06)' },
+  attachBtn: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 12 },
+  attachOpt: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
+  pendingRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
 });

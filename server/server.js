@@ -64,6 +64,10 @@ const AI_MODELS = {
   refine: process.env.AI_REFINE_MODEL || GROQ_MODEL,
   generate: process.env.AI_GENERATE_MODEL || GROQ_MODEL,
 };
+// Models a student may pick for their own AI tutor chat (in-app switching).
+const AI_MODEL_ALLOWLIST = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b', 'allam-2-7b'];
+const AI_MODEL_LABELS = { 'openai/gpt-oss-120b': 'GPT-OSS 120B', 'openai/gpt-oss-20b': 'GPT-OSS 20B', 'qwen/qwen3.8-27b': 'Qwen 3.8 27B', 'allam-2-7b': 'Allam 2 7B' };
+function cleanAiModel(m) { const s = String(m || ''); return AI_MODEL_ALLOWLIST.includes(s) ? s : null; }
 const aiHits = new Map();
 function aiRateLimited(userId) {
   const now = Date.now();
@@ -261,7 +265,7 @@ function serializeThread(thread, viewer, withMessages) {
     teacherId: thread.teacherId || null, teacherName: teacher ? teacher.name : null,
     teacherOnline: teacher ? isOnlineNow(teacher) : false, teacherLastActiveAt: teacher ? (teacher.lastActiveAt || null) : null,
     studentId: thread.studentId, studentName: student ? student.name : (thread.studentName || ''),
-    createdAt: thread.createdAt, updatedAt: thread.updatedAt, unread,
+    createdAt: thread.createdAt, updatedAt: thread.updatedAt, unread, messageCount: (thread.messages || []).length,
     video: thread.topicId ? videoForTopic(thread.topicId) : null,
     lastMessage: last ? { body: String(last.body || '').replace(/\*\*/g, ''), senderRole: last.senderRole, createdAt: last.createdAt, hasAttachment: !!last.attachment } : null
   };
@@ -386,6 +390,7 @@ async function groqChatExplain(input) {
     studentAttachedPhoto: !!input.imageBuffer
   };
   const hasVideo = !!(topic && topic.id && videoForTopic(topic.id));
+  const tutorModel = cleanAiModel(input.model) || AI_MODELS.tutor;
   const system = [
     'You are the SciencePrep AI tutor inside a lesson help chat. A student has just finished (or is going through) this lesson and says they do not understand something.',
     'You are given the lesson material, the exercise prompts from this lesson (prompts only), the specific exercise the student is stuck on (if any), and the student\'s message.',
@@ -421,7 +426,7 @@ async function groqChatExplain(input) {
     userPayload.attachmentText = ((userPayload.attachmentText ? userPayload.attachmentText + '\n' : '') + note).slice(0, 5000);
   }
   const userText = JSON.stringify(userPayload);
-  const reply = await callGroqModel(AI_MODELS.tutor, [
+  const reply = await callGroqModel(tutorModel, [
     { role: 'system', content: system },
     { role: 'user', content: userText }
   ], 1000);
@@ -836,7 +841,7 @@ async function handleApi(req, res, pathname) {
     let bundle = null;
     try { bundle = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'app', 'ota-manifest.json'), 'utf8')); } catch (_) {}
     return sendJson(res, 200, {
-      version: '1.0.7',
+      version: '1.0.8',
       apkUrl: '/assets/app/SciencePrep-latest.apk',
       notes: 'In-app updates with progress, quick code-only updates, and fixes.',
       apkSize: (() => { try { return fs.statSync(path.join(__dirname, '..', 'assets', 'app', 'SciencePrep-latest.apk')).size; } catch (_) { return null; } })(),
@@ -1118,7 +1123,7 @@ async function handleApi(req, res, pathname) {
       const topicId = params.get('topicId') || '';
       let count = parseInt(params.get('count'), 10);
       if (!Number.isFinite(count)) count = 10;
-      count = Math.max(1, Math.min(50, count));
+      count = Math.max(1, Math.min(200, count));
       const answered = (user.progress && user.progress.answered) || {};
       const unseenPool = [];
       const seenPool = [];
@@ -1240,7 +1245,7 @@ async function handleApi(req, res, pathname) {
     }
 
     // --- Lesson help chat (student <-> teacher, and AI tutor threads) ---
-    async function doAiChatReply(thread, studentMsg, contextQuestionId, aiMode) {
+    async function doAiChatReply(thread, studentMsg, contextQuestionId, aiMode, aiModel) {
       const reviewMode = aiMode === 'review';
       const found = findTopic(thread.subjectId, thread.topicId);
       let exerciseCtx = null;
@@ -1268,7 +1273,7 @@ async function handleApi(req, res, pathname) {
         studentText: studentMsg.body || '',
         attachmentName: att ? att.name : null,
         attachmentText: att && att.textPreview ? att.textPreview : null,
-        imageBuffer, imageMime
+        imageBuffer, imageMime, model: aiModel || null
       });
       const aiMsg = {
         id: crypto.randomUUID(), senderId: 'ai', senderRole: 'ai',
@@ -1419,7 +1424,7 @@ async function handleApi(req, res, pathname) {
             aiError = 'The AI tutor is resting for a moment — tap Retry in a minute.';
           } else {
             try {
-              await doAiChatReply(thread, msg, body.contextQuestionId || null, body.aiMode === 'review' ? 'review' : 'learn');
+              await doAiChatReply(thread, msg, body.contextQuestionId || null, body.aiMode === 'review' ? 'review' : 'learn', cleanAiModel(body.aiModel));
             } catch (err) {
               aiError = err.message || 'AI reply failed.';
             }
@@ -1434,7 +1439,7 @@ async function handleApi(req, res, pathname) {
         if (aiRateLimited(user.id + ':chat')) return sendJson(res, 429, { error: 'The AI tutor is resting for a minute — please retry shortly.' });
         const body = await readBody(req).catch(e => { throw Object.assign(e, { status: 400 }); });
         try {
-          await doAiChatReply(thread, lastStudent, body.contextQuestionId || null, body.aiMode === 'review' ? 'review' : (lastStudent.aiMode || 'learn'));
+          await doAiChatReply(thread, lastStudent, body.contextQuestionId || null, body.aiMode === 'review' ? 'review' : (lastStudent.aiMode || 'learn'), cleanAiModel(body.aiModel));
           return sendJson(res, 200, { thread: serializeThread(thread, user, true), aiError: null });
         } catch (err) {
           return sendJson(res, 200, { thread: serializeThread(thread, user, true), aiError: err.message || 'AI reply failed.' });
@@ -1918,6 +1923,9 @@ async function handleApi(req, res, pathname) {
       topic.questions.push(q);
       persist();
       return sendJson(res, 201, { question: q });
+    }
+    if (pathname === '/api/me/ai-models' && method === 'GET') {
+      return sendJson(res, 200, { current: AI_MODELS.tutor, models: AI_MODEL_ALLOWLIST.map((id) => ({ id, label: AI_MODEL_LABELS[id] || id })) });
     }
     if (pathname === '/api/admin/ai/status' && method === 'GET') {
       return sendJson(res, 200, { configured: !!groqApiKey(), model: GROQ_MODEL, models: AI_MODELS });

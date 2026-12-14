@@ -1514,7 +1514,7 @@
     });
     html += '</div></section>';
     // Mock panel
-    html += '<section data-panel="mock" hidden><div class="card" style="max-width:640px"><h3>Timed mock exam</h3><p class="muted">All ' + st.total + ' questions from ' + s.topics.length + ' topics in one sitting, with a countdown timer, question navigator and flagging. Your answers are marked at the end with explanations.</p><p class="actions"><a class="btn btn-primary" href="#/subjects/' + s.id + '/mock">Start mock exam</a></p></div></section>';
+    html += '<section data-panel="mock" hidden><div class="card" style="max-width:640px"><h3>Timed mock exam</h3><p class="muted">20 questions by default (1 minute each) from ' + s.topics.length + ' topics, with a countdown timer, question navigator and flagging. Choose a different size or time per question on the <a href="#/practice">Practice tab</a>. Your answers are marked at the end with explanations.</p><p class="actions"><a class="btn btn-primary" href="#/subjects/' + s.id + '/mock?count=20&spq=60">Start 20-question mock</a></p></div></section>';
     render(html, 'courses');
     $all('[data-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1746,7 +1746,17 @@
   }
 
   function viewPractice() {
-    var html = '<h1>Practice</h1><p class="muted" style="max-width:70ch">Choose a subject to practise its topics with instant feedback. Newest year bands come first, then older ones.</p><div class="list">';
+    var html = '<h1>Practice</h1><p class="muted" style="max-width:70ch">Pick a subject, choose <strong>Study</strong> (instant feedback) or <strong>Mock</strong> (timed exam), choose how many questions — then start. Or browse a subject below.</p>';
+    var subjOpts = Object.keys(DATA.subjects).map(function (sid) { return '<option value="' + esc(sid) + '">' + esc(DATA.subjects[sid].name) + '</option>'; }).join('');
+    html += '<div class="card" style="margin-bottom:16px"><h3>Quick start</h3>' +
+      '<div class="field"><label class="flabel" for="pqSubject">Subject</label><select class="text-input" id="pqSubject">' + subjOpts + '</select></div>' +
+      '<div class="field"><label class="flabel" for="pqTopic">Topic (optional)</label><select class="text-input" id="pqTopic"><option value="">All topics</option></select></div>' +
+      '<div class="field"><label class="flabel" for="pqMode">Mode</label><select class="text-input" id="pqMode"><option value="study">Study — instant feedback</option><option value="mock">Mock — timed exam</option></select></div>' +
+      '<div class="field"><label class="flabel" for="pqCount">How many questions?</label><select class="text-input" id="pqCount"><option value="10">10</option><option value="20" selected>20</option><option value="30">30</option><option value="50">50</option><option value="100">100</option></select></div>' +
+      '<div class="field" id="pqSpqWrap" hidden><label class="flabel" for="pqSpq">Time per question (mock)</label><select class="text-input" id="pqSpq"><option value="30">30 sec</option><option value="60" selected>1 min</option><option value="90">1.5 min</option><option value="120">2 min</option></select></div>' +
+      '<p class="actions"><button type="button" class="btn btn-primary" id="pqStart">Start</button></p>' +
+      '<p class="small muted">Study practises one topic at a time (choose a topic, or the first topic is used). Mock runs a whole subject — or one topic — against the clock with a navigator.</p></div>';
+    html += '<div class="list">';
     Object.keys(DATA.subjects).forEach(function (sid) {
       var s = DATA.subjects[sid], st = subjectStats(sid);
       var sStatus = subjectStatusText(sid);
@@ -1756,6 +1766,27 @@
     });
     html += '</div>';
     render(html, 'practice');
+    var pqS = $('#pqSubject'), pqT = $('#pqTopic'), pqM = $('#pqMode'), pqC = $('#pqCount'), pqSpq = $('#pqSpq'), pqWrap = $('#pqSpqWrap'), pqBtn = $('#pqStart');
+    function fillPqTopics() {
+      var subj = pqS && DATA.subjects[pqS.value];
+      if (pqT && subj) pqT.innerHTML = '<option value="">All topics</option>' + subj.topics.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.name) + '</option>'; }).join('');
+    }
+    if (pqS && pqT) { fillPqTopics(); pqS.addEventListener('change', fillPqTopics); }
+    if (pqM && pqWrap) pqM.addEventListener('change', function () { pqWrap.hidden = pqM.value !== 'mock'; });
+    if (pqBtn) pqBtn.addEventListener('click', function () {
+      var sid = pqS.value, tid = pqT.value, mode = pqM.value, count = pqC.value;
+      if (mode === 'mock') {
+        if (tid) {
+          var mins = Math.max(1, Math.round(count * (parseInt(pqSpq.value, 10) || 60) / 60));
+          location.hash = '#/subjects/' + sid + '/topics/' + tid + '/test?mode=mock&minutes=' + mins;
+        } else {
+          location.hash = '#/subjects/' + sid + '/mock?count=' + count + '&spq=' + pqSpq.value;
+        }
+      } else {
+        var firstTid = tid || (DATA.subjects[sid] && DATA.subjects[sid].topics[0] && DATA.subjects[sid].topics[0].id);
+        if (firstTid) location.hash = '#/subjects/' + sid + '/topics/' + firstTid + '/test?mode=study';
+      }
+    });
   }
 
   function viewProgress() {
@@ -1841,7 +1872,16 @@
       (t.questions || []).forEach(function (q, qi) { items.push({ t: t, q: q, qi: qi }); });
     });
     if (!items.length) { render('<h1>No questions yet</h1><p><a href="#/subjects/' + s.id + '">Back to ' + esc(s.name) + '</a></p>', 'courses'); return; }
-    var M = { idx: 0, answers: {}, flagged: {}, left: Math.max(120, items.length * 60), done: false, auto: false, timer: 0 };
+    var wantCount = parseInt((qs && qs.get('count')) || '', 10);
+    var spq = parseInt((qs && qs.get('spq')) || '60', 10);
+    if ([30, 60, 90, 120].indexOf(spq) < 0) spq = 60;
+    if (!isNaN(wantCount) && wantCount > 0 && wantCount < items.length) {
+      var unseenM = [], seenM = [];
+      items.forEach(function (it) { ((progress.answered && progress.answered[s.id + ':' + it.t.id + ':' + it.qi] != null) ? seenM : unseenM).push(it); });
+      var shufM = function (a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = a[i]; a[i] = a[j]; a[j] = tmp; } return a; };
+      items = shufM(unseenM).concat(shufM(seenM)).slice(0, wantCount);
+    }
+    var M = { idx: 0, answers: {}, flagged: {}, left: Math.max(60, items.length * spq), done: false, auto: false, timer: 0 };
     function answeredCount() { return Object.keys(M.answers).length; }
     function headerHTML() {
       return '<div class="mock-head"><strong>' + esc(s.name) + ' mock exam</strong><span class="tag" style="background:var(--stage-2);color:var(--on-stage);border-color:var(--stage-2)">' + items.length + ' questions</span>' +
@@ -1959,7 +1999,7 @@
           (it.q.id ? '<div class="actions review-report-row"><button type="button" class="btn btn-quiet btn-sm" data-report-q="' + esc(it.q.id) + '" data-report-label="' + esc((it.t ? it.t.name : t.name) + ' — ' + it.q.q.slice(0, 80)) + '">Report this question for review</button><a class="btn btn-ghost btn-sm" href="#/chat?mode=review&subject=' + esc(s.id) + '&topic=' + esc(it.t ? it.t.id : t.id) + '&q=' + esc(it.q.id) + '&auto=1">' + ICON.spark + ' Get AI detailed step-by-step explanation for this answer</a></div>' : '') + '</div>';
       });
       var suggM = suggestNext();
-      html += '</div>' + suggestionCardHTML(suggM) + '<div class="actions"><a class="btn btn-primary" href="#/subjects/' + s.id + '/mock">Retry mock</a><a class="btn btn-ghost" href="#/subjects/' + s.id + '">Back to ' + esc(s.name) + '</a><a class="btn btn-ghost" href="#/progress">View progress</a></div>';
+      html += '</div>' + suggestionCardHTML(suggM) + '<div class="actions"><a class="btn btn-primary" href="#/subjects/' + s.id + '/mock?count=' + items.length + '&spq=' + spq + '">Retry mock</a><a class="btn btn-ghost" href="#/subjects/' + s.id + '">Back to ' + esc(s.name) + '</a><a class="btn btn-ghost" href="#/progress">View progress</a></div>';
       render(html, 'courses');
     }
     var html = crumb([{ label: 'Home', href: '#/' }, { label: s.name, href: '#/subjects/' + s.id }, { label: 'Mock exam', href: '#' }]);
@@ -4173,7 +4213,7 @@
       : (side === 'student' ? 'Type your message…' : 'Reply to the student…');
     wrap.innerHTML = '<section class="chat-pane" aria-label="Conversation">' +
       '<div class="chat-head"><div><h2>' + esc(opts.title || 'Conversation') + '</h2>' + (opts.subtitle ? '<p class="muted small" style="margin:2px 0 0">' + esc(opts.subtitle) + '</p>' : '') + '</div>' +
-      (currentThread.video ? '<span class="tag ok">Lesson video pinned</span>' : '') + '</div>' +
+      (currentThread.video ? '<span class="tag ok">Lesson video pinned</span>' : '') + (isAiThread ? '<label class="small" style="margin-inline-start:8px">Model <select id="chatModelSel" class="text-input" style="width:auto;display:inline-block;padding:4px 8px" aria-label="AI tutor model"></select></label>' : '') + '</div>' +
       (currentThread.video ? '<div class="chat-pane-video">' + chatVideoCardHTML(currentThread.video, currentThread.topicName) + '</div>' : '') +
       (opts.contextLabel ? '<div class="chat-context"><span><strong>About this exercise:</strong> ' + esc(opts.contextLabel) + '</span><button type="button" class="btn btn-quiet btn-sm chat-ctx-x" aria-label="Clear exercise context">' + ICON.x + '</button></div>' : '') +
       '<div class="chat-msgs" role="log" aria-live="polite"></div>' +
@@ -4187,6 +4227,17 @@
         : '<p class="muted small" style="padding:12px 16px;margin:0">You can read this conversation. Replies are turned off here.</p>') +
       '</section>';
     var msgsEl = $('.chat-msgs', wrap);
+    function currentAiModel() { try { return localStorage.getItem('scienceprep_tutor_model_v1') || ''; } catch (e) { return ''; } }
+    var modelSel = $('#chatModelSel', wrap);
+    if (modelSel) {
+      var fillModels = function (list, current) {
+        var chosen = currentAiModel() || current || '';
+        modelSel.innerHTML = list.map(function (m) { return '<option value="' + esc(m.id) + '"' + (m.id === chosen ? ' selected' : '') + '>' + esc(m.label || m.id) + '</option>'; }).join('');
+      };
+      fillModels([{ id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B' }, { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B' }, { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B' }, { id: 'allam-2-7b', label: 'Allam 2 7B' }], 'openai/gpt-oss-120b');
+      apiFetch('/api/me/ai-models').then(function (r) { if (r && r.models) fillModels(r.models, r.current); }).catch(function () {});
+      modelSel.addEventListener('change', function () { try { localStorage.setItem('scienceprep_tutor_model_v1', modelSel.value); } catch (e) {} });
+    }
     var errEl = $('.chat-errbar', wrap);
     var form = $('.chat-composer', wrap);
     var ta = $('.chat-text', wrap);
@@ -4215,7 +4266,7 @@
         rb.disabled = true;
         errEl.hidden = true;
         apiFetch('/api/chat/threads/' + encodeURIComponent(currentThread.id) + '/ai-reply', {
-          method: 'POST', body: { contextQuestionId: contextQuestionId, aiMode: opts.aiMode || 'learn' }, timeout: 90000
+          method: 'POST', body: { contextQuestionId: contextQuestionId, aiMode: opts.aiMode || 'learn', aiModel: currentAiModel() || undefined }, timeout: 90000
         }).then(function (r) {
           currentThread = r.thread;
           renderMsgs();
@@ -4251,7 +4302,8 @@
         body: text,
         attachment: pendingFile ? { name: pendingFile.name, mime: pendingFile.mime, dataUrl: pendingFile.dataUrl } : null,
         contextQuestionId: contextQuestionId,
-        aiMode: opts.aiMode === 'review' ? 'review' : 'learn'
+        aiMode: opts.aiMode === 'review' ? 'review' : 'learn',
+        aiModel: currentAiModel() || undefined
       };
       clearPending();
       return apiFetch('/api/chat/threads/' + encodeURIComponent(currentThread.id) + '/messages', { method: 'POST', body: payload, timeout: 90000 })
@@ -4458,7 +4510,7 @@
         box.innerHTML = list.map(function (t) {
           var last = t.lastMessage;
           var preview = last ? (last.body || (last.hasAttachment ? 'Sent a file' : '')) : 'No messages yet';
-          return '<button type="button" class="chat-list-row" data-thread="' + esc(t.id) + '"><span class="grow"><strong>' + esc(chatThreadTitle(t)) + '</strong><br><span class="muted small">' + esc(preview.slice(0, 90)) + '</span></span>' +
+          return '<button type="button" class="chat-list-row" data-thread="' + esc(t.id) + '"><span class="grow"><strong>' + esc(chatThreadTitle(t)) + '</strong><br><span class="muted small">' + esc(preview.slice(0, 90)) + (typeof t.messageCount === 'number' ? ' · ' + t.messageCount + ' messages' : '') + '</span></span>' +
             (t.unread > 0 ? '<span class="tag warn">' + t.unread + ' new</span>' : '') + '</button>';
         }).join('');
       }).catch(function () { box.innerHTML = '<p class="muted small">Could not load conversations.</p>'; });
